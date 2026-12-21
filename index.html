@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="fr" class="theme-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Europae Filius — Atlas de la civilisation européenne</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    [hidden] { display: none !important; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      background: #0b1322; color: #f1f5f9; -webkit-font-smoothing: antialiased;
+    }
+    :root {
+      --glass: rgba(15, 22, 36, 0.78); --glass-strong: rgba(13, 19, 32, 0.93);
+      --glass-subtle: rgba(255, 255, 255, 0.065); --glass-hover: rgba(255, 255, 255, 0.13);
+      --seg-active: rgba(255, 255, 255, 0.18); --bd: rgba(255, 255, 255, 0.15); --div: rgba(255, 255, 255, 0.10);
+      --fg: #f8fafc; --fg2: #cbd5e1; --fg3: #94a3b8;
+      --gold: #d5b26e; --gold-soft: rgba(213, 178, 110, 0.22); --gold-bd: rgba(213, 178, 110, 0.45);
+      --sh: 0 14px 36px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --play-bg: #f8fafc; --play-fg: #0f172a; --blur: blur(22px) saturate(165%);
+    }
+    html.theme-light {
+      --glass: rgba(250, 251, 254, 0.86); --glass-strong: rgba(255, 255, 255, 0.95);
+      --glass-subtle: rgba(15, 23, 42, 0.055); --glass-hover: rgba(15, 23, 42, 0.10);
+      --seg-active: #ffffff; --bd: rgba(15, 23, 42, 0.12); --div: rgba(15, 23, 42, 0.09);
+      --fg: #0f172a; --fg2: #334155; --fg3: #64748b;
+      --gold: #8a6624; --gold-soft: rgba(138, 102, 36, 0.14); --gold-bd: rgba(138, 102, 36, 0.40);
+      --sh: 0 12px 32px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --play-bg: #0f172a; --play-fg: #f8fafc;
+    }
+
+    #app, #map-wrap { position: fixed; inset: 0; overflow: hidden; }
+    #map { position: absolute; inset: 0; width: 100%; height: 100%; background: #0d192b; z-index: 1; }
+    html.theme-light #map { background: #a8c7e0; }
+    #map-static-canvas, #map-flow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none !important; }
+    #map-static-canvas { z-index: 410; }
+    #map-flow-canvas { z-index: 415; }
+    .leaflet-control-attribution { display: none !important; }
+
+    .lg { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--bd); box-shadow: var(--sh); }
+    .lgs { background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--bd); box-shadow: var(--sh); }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--bd); background: var(--glass-subtle); color: var(--fg);
+      border-radius: 99px; cursor: pointer; font: inherit; transition: background 0.16s, border-color 0.16s, transform 0.12s;
+    }
+    .pill:hover { background: var(--glass-hover); }
+    .pill:active { transform: scale(0.96); }
+
+    /* TOP-LEFT UNIFIED DASHBOARD */
+    #unified-dashboard {
+      position: fixed; top: 14px; left: 14px; z-index: 620;
+      width: 396px; max-width: calc(100vw - 28px); max-height: calc(100% - 112px);
+      border-radius: 22px; display: flex; flex-direction: column; overflow: hidden; transition: max-height 0.24s ease;
+    }
+    #unified-dashboard.collapsed { max-height: 112px; }
+    .dash-header { padding: 14px 15px 13px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--div); flex-shrink: 0; }
+    #unified-dashboard.collapsed .dash-header { border-bottom-color: transparent; }
+    .brand-logo { width: 50px; height: 50px; border-radius: 14px; flex-shrink: 0; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25); }
+    .brand-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .brand-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; color: var(--fg); }
+    .brand-sub { font-size: 12px; font-weight: 500; color: var(--fg2); line-height: 1.25; }
+    .brand-pub-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; flex-wrap: nowrap; white-space: nowrap; font-size: 11.2px; color: var(--fg3); }
+    .brand-pub-link { color: var(--fg); font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--gold-bd); }
+    .brand-pub-link:hover { color: var(--gold); }
+    .pub-sep { width: 1px; height: 12px; background: var(--div); flex-shrink: 0; }
+    .journal-socials { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .soc-btn {
+      width: 21px; height: 21px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--glass-subtle); border: 0.5px solid var(--bd); color: var(--fg2); text-decoration: none; transition: all 0.16s;
+    }
+    .soc-btn:hover { background: var(--gold-soft); border-color: var(--gold-bd); color: var(--gold); transform: translateY(-1px); }
+    #btn-dash-toggle {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--bd); background: var(--glass-subtle); color: var(--fg); cursor: pointer;
+    }
+    #btn-dash-toggle:hover { background: var(--glass-hover); }
+
+    .mob-summary {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 15px 10px; border-top: 1px solid var(--div); background: transparent; border-left: 0; border-right: 0; border-bottom: 0;
+      color: var(--fg); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; width: 100%; text-align: left;
+    }
+    .dash-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    #unified-dashboard.collapsed .dash-body { display: none; }
+    .dash-tools { padding: 9px 14px 8px; border-bottom: 1px solid var(--div); flex-shrink: 0; }
+    .seg { display: grid; gap: 3px; padding: 3px; border-radius: 11px; background: var(--glass-subtle); border: 0.5px solid var(--div); }
+    .seg-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-b { border: 0; background: transparent; color: var(--fg2); font-size: 11.4px; font-weight: 600; padding: 5px 6px; border-radius: 8px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .seg-b.active { background: var(--seg-active); color: var(--fg); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+
+    .dash-scroll { padding: 11px 14px 14px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+    .era-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .era-yr { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; color: var(--gold); line-height: 1.1; }
+    .era-stp { font-size: 11px; font-weight: 700; color: var(--fg3); }
+    .era-ti { font-size: 13.8px; font-weight: 700; color: var(--fg); line-height: 1.3; margin-top: 2px; }
+    .era-desc { margin: 0; font-size: 12px; line-height: 1.48; color: var(--fg2); }
+    .ed-note { border-left: 2px solid var(--gold); padding: 6px 10px; border-radius: 0 9px 9px 0; background: var(--glass-subtle); font-size: 11.3px; line-height: 1.44; color: var(--fg2); }
+    .flow-leg { display: flex; flex-wrap: wrap; gap: 6px 11px; padding: 7px 10px; border-radius: 11px; background: var(--glass-subtle); border: 0.5px solid var(--div); font-size: 10.6px; font-weight: 600; color: var(--fg2); }
+    .flow-leg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .flow-leg-sw { width: 14px; height: 3.5px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+    .t-list { display: flex; flex-direction: column; gap: 5px; }
+    .t-card { padding: 8px 10px; border-radius: 12px; background: var(--glass-subtle); border: 0.5px solid var(--div); cursor: pointer; transition: background 0.14s, border-color 0.14s; }
+    .t-card:hover, .t-card.hi { background: var(--glass-hover); border-color: var(--gold-bd); }
+    .t-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .t-name { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--fg); }
+    .t-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .t-tag { font-size: 9.8px; font-weight: 700; color: var(--fg3); padding: 2px 6px; border-radius: 99px; background: var(--glass-subtle); }
+    .t-sub { font-size: 11px; color: var(--fg3); margin-top: 2px; line-height: 1.35; }
+
+    /* TOP-RIGHT SQUIRCLE TOOLBAR */
+    #top-actions { position: fixed; top: 14px; right: 14px; z-index: 640; display: flex; align-items: center; gap: 8px; }
+    .sq-btn { width: 46px; height: 46px; border-radius: 14px; position: relative; display: inline-flex; align-items: center; justify-content: center; color: var(--fg); cursor: pointer; transition: transform 0.14s, background 0.16s, border-color 0.16s; }
+    .sq-btn:hover { background: var(--glass-hover); border-color: var(--gold-bd); }
+    .sq-btn:active { transform: scale(0.95); }
+    #btn-settings svg { transition: transform 0.3s ease; }
+    #btn-settings:hover svg { transform: rotate(35deg); }
+    .flt-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    #btn-share { height: 46px; padding: 0 16px; border-radius: 14px; gap: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg); font-size: 13px; font-weight: 700; cursor: pointer; border-color: var(--gold-bd); transition: transform 0.14s, background 0.16s; }
+    #btn-share:hover { background: var(--gold-soft); }
+    #btn-share:active { transform: scale(0.96); }
+
+    /* ZOOM CONTROLS */
+    #zoom-ctrl { position: fixed; right: 14px; bottom: 108px; z-index: 620; display: flex; flex-direction: column; gap: 6px; }
+    .zm-btn { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg); font-size: 18px; font-weight: 600; cursor: pointer; }
+    .zm-btn:hover { background: var(--glass-hover); }
+
+    /* BOTTOM PLAYER DOCK */
+    #player-dock {
+      position: fixed; bottom: 14px; left: 424px; right: 72px; z-index: 680;
+      max-width: 780px; margin: 0 auto; border-radius: 20px; padding: 9px 14px 11px;
+      display: flex; flex-direction: column; gap: 8px; transition: left 0.25s ease;
+    }
+    body.dash-collapsed #player-dock { left: 14px; }
+    .p-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .p-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    #btn-play {
+      width: 40px; height: 40px; border-radius: 13px; border: 0; flex-shrink: 0;
+      background: var(--play-bg); color: var(--play-fg); position: relative;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28); transition: transform 0.12s;
+    }
+    #btn-play:active { transform: scale(0.93); }
+    #btn-play .ico-pause { display: none; }
+    #btn-play.is-playing .ico-play { display: none; }
+    #btn-play.is-playing .ico-pause { display: block; }
+    .p-som-wrap { display: inline-flex; align-items: center; gap: 2px; min-width: 0; padding: 3px 5px; border-radius: 12px; background: var(--glass-subtle); border: 0.5px solid var(--div); }
+    .ch-step-btn { width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent; color: var(--fg2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .ch-step-btn:hover { background: var(--glass-hover); color: var(--fg); }
+    .som-trigger { display: inline-flex; align-items: center; gap: 6px; min-width: 0; border: 0; background: transparent; color: var(--fg); font-size: 12.2px; font-weight: 700; padding: 4px 6px; border-radius: 8px; cursor: pointer; }
+    .som-trigger:hover { background: var(--glass-hover); }
+    .som-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 250px; }
+    .som-chv { color: var(--gold); font-size: 10px; }
+    .som-sep { width: 1px; height: 16px; background: var(--div); margin: 0 3px; flex-shrink: 0; }
+    .som-cnt { border: 0; background: transparent; color: var(--fg2); font-size: 11.4px; font-weight: 700; padding: 4px 7px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .som-cnt:hover { background: var(--glass-hover); color: var(--fg); }
+    #btn-speed { height: 32px; padding: 0 10px; border-radius: 10px; font-size: 11.6px; font-weight: 700; flex-shrink: 0; }
+
+    /* YOUTUBE-STYLE SEGMENTED CHAPTER BAR */
+    .scrubber-shell { position: relative; padding: 6px 0 2px; }
+    #yt-scrubber { position: relative; display: flex; align-items: center; gap: 3px; height: 18px; cursor: pointer; touch-action: none; user-select: none; }
+    .yt-seg { position: relative; height: 5px; border-radius: 99px; background: var(--glass-hover); overflow: hidden; transition: height 0.14s ease; }
+    #yt-scrubber:hover .yt-seg.is-hov, #yt-scrubber.dragging .yt-seg.is-hov { height: 9px; }
+    .yt-fill { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-radius: 99px; pointer-events: none; }
+    .yt-hov-fill { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,0.28); border-radius: 99px; pointer-events: none; }
+    .yt-thumb { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: var(--gold); border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.45); transform: translate(-50%,-50%); pointer-events: none; transition: transform 0.12s; }
+    #yt-scrubber:hover .yt-thumb, #yt-scrubber.dragging .yt-thumb { transform: translate(-50%,-50%) scale(1.22); }
+    #scrub-preview { position: absolute; bottom: 26px; left: 0; transform: translateX(-50%); pointer-events: none; padding: 7px 11px; border-radius: 12px; min-width: 195px; max-width: 280px; z-index: 710; }
+    .sp-ch { font-size: 10px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.04em; }
+    .sp-yr { font-size: 13px; font-weight: 800; color: var(--fg); margin-top: 1px; }
+    .sp-ti { font-size: 11px; color: var(--fg2); margin-top: 1px; line-height: 1.3; }
+
+    /* MODALS, SWITCHES, TOOLTIP, TOAST */
+    #backdrop { position: fixed; inset: 0; z-index: 840; background: rgba(4,8,16,0.45); backdrop-filter: blur(4px); }
+    .modal-sheet { position: fixed; z-index: 900; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 36px); }
+    #modal-sommaire { bottom: 98px; left: 50%; transform: translateX(-50%); width: 460px; max-width: calc(100vw - 24px); max-height: 70vh; }
+    #modal-filters { top: 72px; right: 14px; width: 326px; max-width: calc(100vw - 28px); }
+    #modal-settings { top: 72px; right: 14px; width: 316px; max-width: calc(100vw - 28px); }
+    #modal-share { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 560px; max-width: calc(100vw - 24px); }
+    .sh-hdr { padding: 13px 15px 11px; border-bottom: 1px solid var(--div); flex-shrink: 0; }
+    .btn-close-x { width: 34px; height: 34px; border-radius: 11px; padding: 0; flex-shrink: 0; }
+
+    .sw26 { position: relative; display: inline-flex; width: 48px; height: 26px; flex-shrink: 0; }
+    .sw26 input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .sw26-t { position: absolute; inset: 0; border-radius: 99px; background: var(--glass-hover); border: 1px solid var(--bd); transition: background 0.2s, border-color 0.2s; }
+    .sw26-k { position: absolute; top: 1px; left: 1px; width: 26px; height: 22px; border-radius: 99px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.32); transition: transform 0.2s cubic-bezier(.2,.8,.2,1); }
+    .sw26 input:checked + .sw26-t { background: var(--gold); border-color: var(--gold); }
+    .sw26 input:checked + .sw26-t .sw26-k { transform: translateX(18px); }
+
+    .cat-chip { padding: 6px 10px; border-radius: 10px; font-size: 11.4px; font-weight: 700; border: 1px solid var(--bd); background: var(--glass-subtle); color: var(--fg2); cursor: pointer; }
+    .cat-chip.active { background: var(--gold-soft); border-color: var(--gold-bd); color: var(--fg); }
+
+    #hover-tooltip { position: fixed; z-index: 780; pointer-events: none; max-width: 280px; padding: 8px 11px; border-radius: 13px; }
+    .ht-badge { font-size: 9.8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+    .ht-title { font-size: 13px; font-weight: 800; color: var(--fg); margin-top: 2px; }
+    .ht-sub { font-size: 11.2px; color: var(--fg2); margin-top: 2px; line-height: 1.35; }
+    #inspect-card { position: fixed; bottom: 102px; left: 50%; transform: translateX(-50%); z-index: 820; width: 340px; max-width: calc(100vw - 24px); padding: 12px 14px; border-radius: 18px; }
+    #toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 950; padding: 8px 15px; border-radius: 99px; font-size: 12.2px; font-weight: 700; }
+
+    @media (max-width: 820px) {
+      #unified-dashboard { top: 10px; left: 10px; right: 10px; width: auto; max-width: none; max-height: calc(100% - 118px); }
+      #unified-dashboard.collapsed { max-height: 146px; }
+      #unified-dashboard.collapsed .mob-summary { display: flex; }
+      .brand-logo { width: 46px; height: 46px; border-radius: 12px; }
+      .brand-title { font-size: 16.5px; }
+      .brand-sub { font-size: 11.4px; }
+      #top-actions { top: auto; bottom: 112px; right: 10px; flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+      #btn-share { width: 46px; padding: 0; }
+      #btn-share span { display: none; }
+      .sq-btn { width: 46px; height: 46px; }
+      #zoom-ctrl { display: none; }
+      #player-dock, body.dash-collapsed #player-dock { left: 10px; right: 10px; bottom: 10px; padding: 8px 11px 10px; }
+      .som-lbl { max-width: 135px; }
+      #modal-filters, #modal-settings { top: auto; bottom: 108px; right: 10px; left: 10px; width: auto; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="map-wrap">
+    <div id="map"></div>
+    <canvas id="map-static-canvas"></canvas>
+    <canvas id="map-flow-canvas"></canvas>
+  </div>
+
+  <!-- TOP-LEFT UNIFIED LIQUID GLASS DASHBOARD -->
+  <aside id="unified-dashboard" class="lg ui-stop">
+    <div class="dash-header">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="100%" height="100%">
+          <defs>
+            <linearGradient id="bgSq" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1b3a6e"/><stop offset="100%" stop-color="#0b1730"/></linearGradient>
+            <linearGradient id="goldH" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f6e0a8"/><stop offset="100%" stop-color="#c69643"/></linearGradient>
+          </defs>
+          <rect width="64" height="64" fill="url(#bgSq)"/>
+          <circle cx="32" cy="32" r="21" fill="none" stroke="rgba(213,178,110,0.34)" stroke-width="1"/>
+          <g fill="#f0d28c">
+            <circle cx="32" cy="11" r="1.4"/><circle cx="42.5" cy="13.8" r="1.4"/><circle cx="50.2" cy="21.5" r="1.4"/>
+            <circle cx="53" cy="32" r="1.4"/><circle cx="50.2" cy="42.5" r="1.4"/><circle cx="42.5" cy="50.2" r="1.4"/>
+            <circle cx="32" cy="53" r="1.4"/><circle cx="21.5" cy="50.2" r="1.4"/><circle cx="13.8" cy="42.5" r="1.4"/>
+            <circle cx="11" cy="32" r="1.4"/><circle cx="13.8" cy="21.5" r="1.4"/><circle cx="21.5" cy="13.8" r="1.4"/>
+          </g>
+          <path d="M24 20h16M24 44h16" stroke="url(#goldH)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M26 21c0 5.5 6 8.5 6 11s-6 5.5-6 11h12c0-5.5-6-8.5-6-11s6-5.5 6-11z" fill="url(#goldH)" fill-opacity="0.22" stroke="url(#goldH)" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M28.5 41.5h7L32 35.5z" fill="#f6e0a8"/>
+        </svg>
+      </div>
+      <div class="brand-meta">
+        <div class="brand-top-row">
+          <div class="brand-title">Europae Filius</div>
+          <button id="btn-dash-toggle" type="button" title="Replier / Déplier" aria-label="Replier / Déplier">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+          </button>
+        </div>
+        <div id="txSub" class="brand-sub">Atlas de la civilisation européenne</div>
+        <div class="brand-pub-row">
+          <span id="txProp">Proposé par</span>
+          <a href="https://www.lhumain.info" target="_blank" rel="noopener noreferrer" class="brand-pub-link">L’humain</a>
+          <span class="pub-sep" aria-hidden="true"></span>
+          <span class="journal-socials">
+            <a href="https://www.lhumain.info" target="_blank" rel="noopener noreferrer" class="soc-btn" title="Instagram · L’humain" aria-label="Instagram"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+            <a href="https://www.lhumain.info" target="_blank" rel="noopener noreferrer" class="soc-btn" title="X · L’humain" aria-label="X"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 2h3.3l-7.2 8.2L22.8 22h-6.6l-5.2-6.8L5 22H1.7l7.7-8.8L1.2 2H8l4.7 6.2L18.2 2z"/></svg></a>
+            <a href="https://www.lhumain.info" target="_blank" rel="noopener noreferrer" class="soc-btn" title="Telegram · L’humain" aria-label="Telegram"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 4L3 11.5l6.5 2.4L19 6.5l-7.2 8.7V20l3.3-3.1 4.2 2.9z"/></svg></a>
+            <a href="https://www.lhumain.info" target="_blank" rel="noopener noreferrer" class="soc-btn" title="TikTok · L’humain" aria-label="TikTok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v11a4 4 0 1 1-3-3.87"/><path d="M14 4a5 5 0 0 0 5 5"/></svg></a>
+            <a href="https://www.lhumain.info" target="_blank" rel="noopener noreferrer" class="soc-btn" title="Newsletter · L’humain" aria-label="Newsletter"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></a>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <button id="mob-summary" type="button" class="mob-summary">
+      <span id="mob-sum-tx">3500 av. J.-C. · Contexte &amp; Royaumes</span>
+      <span style="color:var(--gold)">▾</span>
+    </button>
+
+    <div class="dash-body">
+      <div class="dash-tools">
+        <div class="seg seg-3" role="tablist">
+          <button type="button" data-lvl="both" class="lvl-b seg-b active"><span id="txLvM">Mixte</span></button>
+          <button type="button" data-lvl="nat" class="lvl-b seg-b"><span id="txLvN">Nations</span></button>
+          <button type="button" data-lvl="bloc" class="lvl-b seg-b"><span id="txLvB">Blocs</span></button>
+        </div>
+      </div>
+      <div class="dash-scroll">
+        <div>
+          <div class="era-head">
+            <span id="dYr" class="era-yr tnum">3500 av. J.-C.</span>
+            <span id="dStp" class="era-stp tnum">1 / 36</span>
+          </div>
+          <div id="dTi" class="era-ti"></div>
+        </div>
+        <p id="ctx-desc" class="era-desc"></p>
+        <div id="ctx-repere" class="ed-note"></div>
+        <div id="ctx-flow-leg" class="flow-leg" hidden></div>
+        <div id="ctx-list" class="t-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOP-RIGHT SQUIRCLE TOOLBAR: FILTRES -> REGLAGES -> PARTAGER -->
+  <div id="top-actions" class="ui-stop">
+    <button id="btn-filters" type="button" class="sq-btn lg" title="Filtres & couches" aria-label="Filtres">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      <span id="flt-dot" class="flt-dot" hidden></span>
+    </button>
+    <button id="btn-settings" type="button" class="sq-btn lg" title="Réglages" aria-label="Réglages">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+    </button>
+    <button id="btn-share" type="button" class="lg" title="Partager une affiche" aria-label="Partager">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+      <span id="txShareBtn">Partager</span>
+    </button>
+  </div>
+
+  <!-- ZOOM CONTROLS -->
+  <div id="zoom-ctrl" class="ui-stop">
+    <button id="zm-in" type="button" class="zm-btn lg" title="Zoom avant">+</button>
+    <button id="zm-out" type="button" class="zm-btn lg" title="Zoom arrière">−</button>
+    <button id="zm-fit" type="button" class="zm-btn lg" title="Recentrer l’époque">⌖</button>
+  </div>
+
+  <!-- BOTTOM PLAYER DOCK -->
+  <footer id="player-dock" class="lg ui-stop">
+    <div class="p-row-top">
+      <div class="p-left">
+        <button id="btn-play" type="button" title="Lecture / Pause (Espace)" aria-label="Lecture / Pause">
+          <svg class="ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.2v13.6c0 .9 1 1.4 1.8.9l10.6-6.8c.7-.4.7-1.4 0-1.8L8.8 4.3C8 3.8 7 4.3 7 5.2z"/></svg>
+          <svg class="ico-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.4"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.4"/></svg>
+        </button>
+        <div class="p-som-wrap">
+          <button id="btn-prev" type="button" class="ch-step-btn" title="Étape précédente" aria-label="Étape précédente"><svg width="14" height="14" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14.5 6.5 9 12l5.5 5.5"/></svg></button>
+          <button id="btn-sommaire" type="button" class="som-trigger" title="Ouvrir le sommaire">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <span id="dEra" class="som-lbl">I · Origines &amp; Âge du Bronze</span>
+            <span class="som-chv">▾</span>
+          </button>
+          <button id="btn-next" type="button" class="ch-step-btn" title="Étape suivante" aria-label="Étape suivante"><svg width="14" height="14" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9.5 6.5 15 12l-5.5 5.5"/></svg></button>
+          <span class="som-sep" aria-hidden="true"></span>
+          <button id="step-counter" type="button" class="som-cnt tnum" title="Ouvrir le sommaire">1/36</button>
+        </div>
+      </div>
+      <button id="btn-speed" type="button" class="pill tnum" title="Vitesse de lecture">1×</button>
+    </div>
+
+    <div class="scrubber-shell">
+      <div id="scrub-preview" class="lgs" hidden>
+        <div id="sp-ch" class="sp-ch"></div>
+        <div id="sp-yr" class="sp-yr tnum"></div>
+        <div id="sp-ti" class="sp-ti"></div>
+      </div>
+      <div id="yt-scrubber" role="slider" tabindex="0" aria-label="Frise chronologique chapitrée" aria-valuemin="0" aria-valuemax="35" aria-valuenow="0">
+        <div id="yt-thumb" class="yt-thumb"></div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="backdrop" hidden></div>
+
+  <!-- MODAL: SOMMAIRE -->
+  <section id="modal-sommaire" class="modal-sheet lgs ui-stop" hidden>
+    <div class="sh-hdr">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px">
+        <strong id="txSomT" style="font-size:13.6px">Sommaire de l’atlas (36 étapes)</strong>
+        <button type="button" data-close="1" class="btn-close-x pill" aria-label="Fermer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="seg seg-2">
+        <button type="button" data-sc="all" class="sc-b seg-b active"><span id="txScA">Tout l’atlas (36)</span></button>
+        <button type="button" data-sc="chap" class="sc-b seg-b"><span id="txScC">Chapitre actif</span></button>
+      </div>
+    </div>
+    <div id="somList" class="scroll-y" style="padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+
+  <!-- MODAL: FILTRES -->
+  <section id="modal-filters" class="modal-sheet lgs ui-stop" hidden>
+    <div class="sh-hdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <strong id="txFltT" style="font-size:13.6px">Filtres &amp; couches</strong>
+      <button type="button" data-close="1" class="btn-close-x pill" aria-label="Fermer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="scroll-y" style="padding:12px 15px 15px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button type="button" data-cat="e" class="cat-chip active"><span id="txCatE">États &amp; Empires</span></button>
+        <button type="button" data-cat="c" class="cat-chip active"><span id="txCatC">Peuples &amp; Aires</span></button>
+        <button type="button" data-cat="o" class="cat-chip active"><span id="txCatO">Outre-mer</span></button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:12.4px">
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span id="txSwW">Frontières du monde</span><span class="sw26"><input type="checkbox" data-opt="worldBorders" checked class="osw"/><span class="sw26-t"><span class="sw26-k"></span></span></span></label>
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span id="txSwF">Flux &amp; migrations</span><span class="sw26"><input type="checkbox" data-opt="flowsOn" checked class="osw"/><span class="sw26-t"><span class="sw26-k"></span></span></span></label>
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span id="txSwAnim">Animation des flux</span><span class="sw26"><input type="checkbox" data-opt="animFlows" checked class="osw"/><span class="sw26-t"><span class="sw26-k"></span></span></span></label>
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span id="txSwHov">Infos au survol</span><span class="sw26"><input type="checkbox" data-opt="hover" checked class="osw"/><span class="sw26-t"><span class="sw26-k"></span></span></span></label>
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span id="txSwC">Cités &amp; ports</span><span class="sw26"><input type="checkbox" data-opt="cities" checked class="osw"/><span class="sw26-t"><span class="sw26-k"></span></span></span></label>
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span id="txSwL">Noms sur la carte</span><span class="sw26"><input type="checkbox" data-opt="labels" checked class="osw"/><span class="sw26-t"><span class="sw26-k"></span></span></span></label>
+      </div>
+      <div id="flt-flow-leg" class="flow-leg"></div>
+      <button id="rstFlt" type="button" class="pill" style="padding:7px 12px;font-size:11.6px;font-weight:700"><span id="txRst">Réinitialiser les filtres</span></button>
+    </div>
+  </section>
+
+  <!-- MODAL: REGLAGES -->
+  <section id="modal-settings" class="modal-sheet lgs ui-stop" hidden>
+    <div class="sh-hdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <strong id="txSetT" style="font-size:13.6px">Réglages</strong>
+      <button type="button" data-close="1" class="btn-close-x pill" aria-label="Fermer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="padding:13px 15px 15px;display:flex;flex-direction:column;gap:13px;font-size:12.4px">
+      <div>
+        <div id="txThL" style="font-size:10.4px;font-weight:700;color:var(--fg3);margin-bottom:6px;letter-spacing:0.05em">APPARENCE</div>
+        <div class="seg seg-3">
+          <button type="button" data-th="system" class="th-b seg-b active"><span id="txThS">Système</span></button>
+          <button type="button" data-th="light" class="th-b seg-b"><span id="txThLi">Clair</span></button>
+          <button type="button" data-th="dark" class="th-b seg-b"><span id="txThD">Sombre</span></button>
+        </div>
+      </div>
+      <div>
+        <div id="txLgL" style="font-size:10.4px;font-weight:700;color:var(--fg3);margin-bottom:6px;letter-spacing:0.05em">LANGUE</div>
+        <div class="seg seg-2">
+          <button type="button" data-lg="fr" class="lg-b seg-b active">Français</button>
+          <button type="button" data-lg="en" class="lg-b seg-b">English</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+        <span id="txCam">Recadrage caméra auto</span>
+        <span class="sw26"><input type="checkbox" data-opt="cam" checked class="osw"/><span class="sw26-t"><span class="sw26-k"></span></span></span>
+      </label>
+    </div>
+  </section>
+
+  <!-- MODAL: EDITORIAL SHARE STUDIO -->
+  <section id="modal-share" class="modal-sheet lgs ui-stop" hidden>
+    <div class="sh-hdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <strong id="txShT" style="font-size:13.8px">Studio d’Affiche · Partage</strong>
+      <button type="button" data-close="1" class="btn-close-x pill" aria-label="Fermer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="scroll-y" style="padding:13px 15px 15px;display:flex;flex-direction:column;gap:11px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="seg seg-2">
+          <button type="button" data-rt="16:9" class="rt-b seg-b active">Paysage 16:9</button>
+          <button type="button" data-rt="9:16" class="rt-b seg-b">Story 9:16</button>
+        </div>
+        <div class="seg seg-2">
+          <button type="button" data-pt="dark" class="pt-b seg-b active">Nuit Impériale</button>
+          <button type="button" data-pt="light" class="pt-b seg-b">Parchemin Clair</button>
+        </div>
+      </div>
+      <div style="background:rgba(0,0,0,0.28);border-radius:14px;padding:8px;display:flex;justify-content:center;border:1px solid var(--div)">
+        <canvas id="poster-cv" style="max-width:100%;max-height:310px;border-radius:10px;display:block"></canvas>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btn-dl-png" type="button" class="pill" style="flex:1;padding:10px 14px;font-weight:700;background:var(--gold-soft);border-color:var(--gold-bd)">Télécharger PNG HD</button>
+        <button id="btn-cp-lnk" type="button" class="pill" style="padding:10px 14px;font-weight:700">Copier le lien</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOVER TOOLTIP & TOUCH INSPECT -->
+  <div id="hover-tooltip" class="lgs" hidden></div>
+  <div id="inspect-card" class="lgs ui-stop" hidden>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <div>
+        <div id="ic-badge" class="ht-badge"></div>
+        <div id="ic-title" class="ht-title"></div>
+      </div>
+      <button type="button" data-close-ic="1" class="btn-close-x pill" aria-label="Fermer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="ic-sub" class="ht-sub" style="margin-top:5px"></div>
+  </div>
+  <div id="toast" class="lgs" hidden></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  /* ===== 1. BILINGUAL TEXTS & 8 CHAPTERS ===== */
+  const TX = {
+    sub: ["Atlas de la civilisation européenne", "Atlas of European Civilization"],
+    prop: ["Proposé par", "Presented by"],
+    lvM: ["Mixte", "Mixed"], lvN: ["Nations", "Nations"], lvB: ["Blocs", "Blocs"],
+    shareBtn: ["Partager", "Share"],
+    somT: ["Sommaire de l’atlas (36 étapes)", "Atlas Contents (36 stages)"],
+    scA: ["Tout l’atlas (36)", "Full Atlas (36)"], scC: ["Chapitre actif", "Active Chapter"],
+    fltT: ["Filtres & couches", "Filters & Layers"],
+    catE: ["États & Empires", "States & Empires"], catC: ["Peuples & Aires", "Peoples & Spheres"], catO: ["Outre-mer", "Overseas"],
+    swW: ["Frontières du monde", "World borders"], swF: ["Flux & migrations", "Flows & migrations"],
+    swAnim: ["Animation des flux", "Flow animation"], swHov: ["Infos au survol", "Hover inspection"],
+    swC: ["Cités & ports", "Cities & ports"], swL: ["Noms sur la carte", "Map labels"],
+    rst: ["Réinitialiser les filtres", "Reset filters"], setT: ["Réglages", "Settings"],
+    thL: ["APPARENCE", "APPEARANCE"], thS: ["Système", "System"], thLi: ["Clair", "Light"], thD: ["Sombre", "Dark"],
+    lgL: ["LANGUE", "LANGUAGE"], cam: ["Recadrage caméra auto", "Auto camera framing"],
+    shT: ["Studio d’Affiche · Partage", "Poster Studio · Share"],
+    flowB: {
+      mig: ["➜ Migrations terrestres", "➜ Land Migrations"],
+      sea: ["⛵ Routes maritimes", "⛵ Maritime Routes"],
+      migsea: ["⛵ Migrations outre-mer", "⛵ Overseas Migrations"],
+      war: ["⚔ Campagnes & fronts", "⚔ Campaigns & Fronts"],
+      line: ["━ Lignes géopolitiques", "━ Geopolitical Lines"]
+    },
+    catB: { e: ["Empire / État", "Empire / State"], c: ["Peuple / Aire", "People / Sphere"], o: ["Outre-mer", "Overseas"] }
+  };
+
+  const CHAPS = [
+    ["I", "Origines & Âge du Bronze", "Origins & Bronze Age"],
+    ["II", "Alexandre & République romaine", "Alexander & Roman Republic"],
+    ["III", "Empire romain & Grandes Migrations", "Roman Empire & Great Migrations"],
+    ["IV", "Moyen Âge, Vikings & Royaumes", "Middle Ages, Vikings & Kingdoms"],
+    ["V", "Grandes Découvertes & Océanie", "Age of Discovery & Oceania"],
+    ["VI", "Napoléon, Nations & Grande Émigration", "Napoleon, Nations & Emigration"],
+    ["VII", "Guerres mondiales & Reconstruction", "World Wars & Reconstruction"],
+    ["VIII", "Guerre froide & Civilisation européenne", "Cold War & European Civilization"]
+  ];
+
+  /* ===== 2. COMPACT REUSABLE GEOGRAPHY & ISO GROUPS ===== */
+  const P = {
+    mega: [[[48.5,-5],[55.5,-7],[58,-2],[51,1.5],[47,-2],[43,-9],[37,-9],[39,-3],[44,0]]],
+    neol: [[[49,16],[48,26],[42,29],[38,24],[41,14],[46,12]]],
+    yamn: [[[52,32],[53,48],[46,48],[44,32],[47,26]]],
+    cord: [[[58,12],[59,28],[51,28],[50,10],[54,8]]],
+    bell: [[[54,-6],[54,10],[44,10],[37,-9],[43,-9],[49,-5]]],
+    mino: [[[35.6,23.5],[35.6,26.4],[34.9,26.3],[35,23.5]]],
+    myce: [[[40.2,20.5],[40.2,26.8],[36.2,26.5],[36.4,21.5]]],
+    urnf: [[[51,6],[51,20],[45,20],[45,4],[48,4]]],
+    grk:  [[[41.5,20],[41,28],[36,28],[36.5,21]],[[40.5,14],[40.5,18.5],[37,15.5],[38,12.5]]],
+    celt: [[[51,-5],[51,16],[44,16],[42,-2],[46,-4]]],
+    brit: [[[58.5,-6],[58.5,-1],[50.2,1.6],[50.2,-5.5]],[[55.3,-10.3],[55.3,-5.4],[51.4,-6],[51.4,-10.2]]],
+    germ: [[[57,8],[57,19],[50.5,19],[50.5,7]]],
+    pun:  [[[37.5,8],[37.5,11.5],[33.5,11.5],[34,7.5]],[[41,8.2],[41,9.8],[38.8,9.8],[38.8,8.2]]],
+    alex: [[[42,20],[42,46],[29,46],[29,29],[36,22]]],
+    r264: [[[44.2,10.2],[43.8,13.8],[40.2,18.5],[37.9,15.6],[41.2,13.2]]],
+    r146: [[[45.5,7.5],[42,25],[36.5,24],[36,10],[36.5,-6],[42.5,-8.5],[43.6,3.5]]],
+    r44:  [[[51,2],[51,7],[46,14],[42,26],[36,36],[31,32],[36,10],[36,-8],[43,-9],[49,-4]]],
+    r117: [[[55,-4],[55,1],[51,7],[47,26],[42,42],[33,44],[30,30],[36,10],[36,-9],[43,-9],[49,-5]]],
+    w395: [[[54.8,-4],[54.8,1],[51,7],[46,18],[42,19],[36,10],[36,-9],[43,-9],[49,-5]]],
+    e395: [[[45,19],[43,40],[31,36],[30,25],[36,20]]],
+    frk:  [[[52,2],[52,11],[45,11],[43,-1],[48,-4]]],
+    vis:  [[[43.5,-9],[43.5,3.3],[36,-5.5],[37,-9]]],
+    slav: [[[55,13],[55,34],[44,30],[44,18],[49,13]]],
+    caro: [[[53.5,6],[53.5,14],[46,16],[42,13],[43,3],[48,-4]]],
+    byz:  [[[43,20],[42,40],[36,37],[36,21]]],
+    vik:  [[[65,5],[65,20],[55,18],[55,8]],[[66,-24],[66,-13],[63,-13],[63,-24]]],
+    hre:  [[[54.5,6],[54.5,15.5],[45.5,16],[44,9],[48,6]]],
+    fra:  [[[51,2],[50,6],[43,7],[43,-1.5],[48.5,-4.5]]],
+    eng:  [[[55.5,-3.5],[55.5,1.8],[50.1,1.6],[50.1,-5.5]]],
+    sco:  [[[58.6,-5.5],[58.6,-1.8],[55.2,-2.2],[55.2,-5.5]]],
+    cast: [[[43.5,-8],[43,-1.5],[37.5,-2],[37,-7.5]]],
+    arag: [[[42.8,-1.5],[42.5,3.3],[38,0],[39.5,-1.5]]],
+    port: [[[42,-8.8],[42,-6.5],[37,-7.5],[37,-9]]],
+    pol:  [[[54.5,15],[54.5,23.5],[49.5,23],[49.5,15.5]]],
+    hun:  [[[49,16.5],[48.5,24.5],[45,23],[45.5,16]]],
+    rus:  [[[60,29],[60,42],[48,40],[48,26]]],
+    spAm: [[[32,-115],[30,-82],[8,-76],[-38,-72],[-38,-56],[10,-62],[22,-98]]],
+    brzC: [[[2,-50],[-28,-48],[-28,-38],[-6,-34]]],
+    naCo: [[[52,-82],[52,-54],[28,-80],[30,-96],[44,-92]]],
+    napF: [[[53.8,9.9],[51.2,7],[46,14],[41.8,13],[43.4,-1.8],[48.8,-4.8],[51,1.6]]],
+    napA: [[[55,10],[55,23],[45,22],[41,16],[42,-8],[37,-8],[43,-1]]]
+  };
+
+  const ISO = {
+    eu5:    ["250","724","620","826","372","276","380","528","056","756","040","203","616","348","208","752","578","246","300","642","100","191","705","703","440","428","233"],
+    eu27:   ["250","276","380","724","620","056","528","442","372","208","752","246","040","616","203","703","348","642","100","300","191","705","440","428","233","196","470"],
+    euAs:   ["826","756","578","352","804","688","070","499","807","008","498","238"],
+    ru26:   ["643","112"],
+    na26:   ["840","124","304"],
+    anz:    ["036","554"],
+    coneS:  ["032","858","152","076","188"],
+    iberoM: ["484","170","604","862","218","068","600","192","214","591","320","340","222","558"],
+    wBlc:   ["250","276","380","826","724","620","056","528","442","372","208","578","352","300","792","840","124"],
+    eBlc:   ["643","804","112","616","203","703","348","642","100","440","428","233"],
+    ent:    ["250","826","372","380","643","804","112","688","056","620","642","300"],
+    cen:    ["276","040","348","203","703","191","705","100","792"],
+    axe:    ["276","380","040","203","703","348","642","100","250","056","528","208","578","616","300","688","191","804","112"],
+    deIt:   ["276","380"]
+  };
+
+  const NAT_META = {
+    "250":["France","France","Paris · Français",[46.6,2.3]],"276":["Allemagne","Germany","Berlin · Allemand",[51.2,10.4]],
+    "380":["Italie","Italy","Rome · Italien",[42.8,12.5]],"724":["Espagne","Spain","Madrid · Espagnol",[40.4,-3.7]],
+    "620":["Portugal","Portugal","Lisbonne · Portugais",[39.6,-8.0]],"826":["Royaume-Uni","United Kingdom","Londres · Anglais",[54.2,-2.2]],
+    "372":["Irlande","Ireland","Dublin · Anglais, Irlandais",[53.3,-8.0]],"056":["Belgique","Belgium","Bruxelles · FR, NL, DE",[50.7,4.5]],
+    "528":["Pays-Bas","Netherlands","Amsterdam · Néerlandais",[52.3,5.3]],"756":["Suisse","Switzerland","Berne · DE, FR, IT",[46.8,8.2]],
+    "040":["Autriche","Austria","Vienne · Allemand",[47.6,14.1]],"616":["Pologne","Poland","Varsovie · Polonais",[52.1,19.3]],
+    "203":["Tchéquie","Czechia","Prague · Tchèque",[49.8,15.5]],"348":["Hongrie","Hungary","Budapest · Hongrois",[47.2,19.4]],
+    "300":["Grèce","Greece","Athènes · Grec",[39.1,22.0]],"752":["Suède","Sweden","Stockholm · Suédois",[62.0,15.5]],
+    "578":["Norvège","Norway","Oslo · Norvégien",[61.5,9.5]],"208":["Danemark","Denmark","Copenhague · Danois",[56.0,9.5]],
+    "246":["Finlande","Finland","Helsinki · Finnois",[64.0,26.0]],"352":["Islande","Iceland","Reykjavik · Islandais",[64.9,-18.6]],
+    "804":["Ukraine","Ukraine","Kiev · Ukrainien",[49.0,31.4]],"643":["Russie","Russia","Moscou · Russe",[60.0,60.0]],
+    "840":["États-Unis","United States","Washington · Anglais",[39.5,-98.5]],"124":["Canada","Canada","Ottawa · Anglais, Français",[56.5,-106.0]],
+    "076":["Brésil","Brazil","Brasília · Portugais",[-10.5,-52.0]],"032":["Argentine","Argentina","Buenos Aires · Espagnol",[-35.0,-64.0]],
+    "858":["Uruguay","Uruguay","Montevideo · Espagnol",[-32.8,-56.0]],"152":["Chili","Chile","Santiago · Espagnol",[-33.5,-70.6]],
+    "484":["Mexique","Mexico","Mexico · Espagnol",[23.5,-102.0]],"170":["Colombie","Colombia","Bogota · Espagnol",[4.6,-74.1]],
+    "604":["Pérou","Peru","Lima · Espagnol, Quechua",[-10.0,-75.5]],
+    "036":["Australie","Australia","Canberra · Anglais",[-25.5,134.0]],
+    "554":["Nouvelle-Zélande","New Zealand","Wellington · Anglais, Maori",[-41.5,172.5]]
+  };
+
+  /* ===== 3. ALL 36 HISTORICAL SCENES (-3500 TO 2026) ===== */
+  const T = (kind, cat, col, key, ctr, nf, ne, df, de) => ({ kind, cat, col, key, ctr, nf, ne, df, de });
+  const F = (pts, type, nf, ne, df, de) => ({ pts, type, nf, ne, df, de });
+  const E = (yr, ch, bounds, tf, te, df, de, rf, re, items, flows, cities) => ({ yr, ch, bounds, tf, te, df, de, rf, re, items, flows, cities });
+
+  const SCENES = [
+    E(-3500,0,[[34,-11],[60,34]],"Néolithique & Europe mégalithique","Neolithic & Megalithic Europe",
+      "L’agriculture venue d’Anatolie gagne le Danube et la Méditerranée tandis que la façade atlantique érige Carnac, Newgrange et Stonehenge.",
+      "Farming from Anatolia spreads along the Danube and Mediterranean while Atlantic Europe builds Carnac, Newgrange, and Stonehenge.",
+      "Deux grands courants de peuplement néolithique convergent en Europe occidentale.",
+      "Two major Neolithic migration streams converge across Western Europe.",
+      [T("halo","c","#10B981","mega",[49.5,-3],"Europe mégalithique","Megalithic Europe","Carnac, Newgrange, Stonehenge.","Carnac, Newgrange, Stonehenge."),
+       T("halo","c","#F59E0B","neol",[46,20],"Europe danubienne & Cucuteni","Danubian & Cucuteni","Villages agricoles du Danube aux Carpates.","Farming villages from Danube to Carpathians.")],
+      [F([[39,30],[42.5,24],[46.5,19],[49.5,10]],"mig","Diffusion néolithique (Danube)","Neolithic Danube Stream","Expansion des premiers agriculteurs d’Anatolie vers le Danube et le Rhin.","Spread of early farmers from Anatolia along the Danube."),
+       F([[38,24],[39,16],[42,5],[39,-3]],"sea","Courant Cardial (Méditerranée)","Cardial Mediterranean Stream","Navigation côtière néolithique jusqu’en Italie et Ibérie.","Coastal Neolithic navigation to Italy and Iberia.")],
+      [[47.58,-3.08,"Carnac","Carnac"],[51.18,-1.83,"Stonehenge","Stonehenge"],[53.69,-6.47,"Newgrange","Newgrange"]]),
+
+    E(-2600,0,[[35,-11],[61,48]],"Indo-Européens : Yamnaya, Cordée & Campaniforme","Indo-Europeans: Yamnaya, Corded Ware & Bell Beaker",
+      "Les pasteurs cavaliers Yamnaya venus des steppes pontiques diffusent les langues indo-européennes, la roue et la métallurgie du cuivre.",
+      "Yamnaya steppe pastoralists spread Indo-European languages, wheeled wagons, and copper metallurgy across Europe.",
+      "Céramique cordée au Nord et culture campaniforme à l’Ouest redessinent le peuplement européen.",
+      "Corded Ware in the North and Bell Beaker in the West reshape European ancestry.",
+      [T("halo","c","#EF4444","yamn",[48.5,38],"Steppes Yamnaya","Yamnaya Steppe","Foyer pastoral pontique indo-européen.","Pontic steppe Indo-European homeland."),
+       T("halo","c","#F97316","cord",[54.5,18],"Céramique cordée","Corded Ware","Synthèse steppe-Europe du Nord et Baltique.","Northern and Baltic synthesis."),
+       T("halo","c","#3B82F6","bell",[47,1],"Culture campaniforme","Bell Beaker Culture","Réseau métallurgique de l’Ibérie à la Bretagne.","Metallurgical network from Iberia to Britain.")],
+      [F([[48.5,40],[47.5,27],[48,18],[51.5,11]],"mig","Migrations Yamnaya (Steppes)","Yamnaya Steppe Migration","Vague migratoire majeure des steppes pontiques vers l’Europe centrale.","Major pastoralist migration from the Pontic steppe into Central Europe."),
+       F([[51,18],[55,14],[58,20]],"mig","Céramique cordée → Nord","Corded Ware → North","Diffusion vers la Baltique et la Scandinavie.","Expansion toward the Baltic and Scandinavia."),
+       F([[40,-5],[47,-1],[52,-2]],"mig","Campaniforme → Bretagne","Bell Beaker → Britain","Peuplement campaniforme jusqu’en Grande-Bretagne et Irlande.","Bell Beaker settlement reaching Britain and Ireland.")],
+      [[48.5,35,"Steppes pontiques","Pontic Steppe"],[51.18,-1.83,"Stonehenge","Stonehenge"]]),
+
+    E(-1600,0,[[33,-10],[58,34]],"Crète minoenne, Mycènes & Europe du Bronze","Minoan Crete, Mycenae & Bronze Age Europe",
+      "Les palais minoens de Crète (Cnossos) dominent la Méditerranée orientale tandis que les routes de l’étain et de l’ambre relient Cornouailles, Baltique et Égée.",
+      "Minoan palaces of Crete (Knossos) lead Eastern Mediterranean trade while tin and amber routes link Cornwall, the Baltic, and the Aegean.",
+      "En Europe centrale, la culture d’Únětice (disque de Nebra) maîtrise le bronze et l’astronomie.",
+      "In Central Europe, the Únětice culture (Nebra sky disk) masters bronze and astronomy.",
+      [T("empire","e","#0EA5E9","mino",[35.3,25],"Civilisation minoenne","Minoan Civilization","Thalassocratie crétoise centrée sur Cnossos.","Cretan thalassocracy at Knossos."),
+       T("halo","c","#F59E0B","urnf",[49.5,13],"Europe du Bronze (Únětice)","Bronze Age Europe","Métallurgie du bronze et disque de Nebra.","Bronze metallurgy and Nebra disk."),
+       T("halo","c","#10B981","brit",[52.5,-2.5],"Îles Britanniques (Étain)","British Isles (Tin)","Mines d’étain de Cornouailles.","Cornish tin mines.")],
+      [F([[50.2,-5.2],[47,-2],[43.3,5.4],[35.3,25.1]],"sea","Route maritime de l’étain","Maritime Tin Route","Galères acheminant l’étain britannique vers la Méditerranée.","Galleys carrying British tin to the Mediterranean."),
+       F([[54.5,19],[49,15],[45.5,13.5],[37.5,23.5]],"mig","Route de l’ambre","Amber Road","Échanges continentaux de la Baltique jusqu’à l’Adriatique et l’Égée.","Overland amber trade from the Baltic to the Aegean.")],
+      [[35.3,25.16,"Cnossos","Knossos"],[51.28,11.52,"Nebra","Nebra"]]),
+
+    E(-1200,0,[[33,-10],[58,35]],"Âge du Bronze final, Troie & Peuples de la Mer","Late Bronze Age, Troy & Sea Peoples",
+      "Les royaumes grecs mycéniens unifient l’Égée face à Troie tandis que les Champs d’Urnes forgent la matrice des peuples celtes et italiques.",
+      "Mycenaean Greek kingdoms dominate the Aegean opposite Troy while the Urnfield culture shapes Celtic and Italic peoples.",
+      "Les bouleversements des Peuples de la Mer clôturent l’Âge du Bronze en Méditerranée.",
+      "The upheavals of the Sea Peoples close the Mediterranean Bronze Age.",
+      [T("empire","e","#0284C7","myce",[37.7,22.8],"Royaumes mycéniens","Mycenaean Kingdoms","Citadelles de Mycènes et Pylos (Linéaire B).","Citadels of Mycenae and Pylos."),
+       T("halo","c","#F59E0B","urnf",[48.5,12],"Champs d’Urnes","Urnfield Culture","Grande aire culturelle du Rhin au Danube.","Major Rhine-to-Danube cultural sphere."),
+       T("halo","c","#F97316","germ",[54.5,12],"Foyer nordique","Nordic Bronze Age","Germanie du Nord et Scandinavie.","Northern Germania and Scandinavia.")],
+      [F([[37.7,22.8],[39.9,26.2]],"war","Expédition de Troie","Trojan Expedition","Rivalité égéenne entre citadelles mycéniennes et Troade.","Aegean rivalry between Mycenae and Troy."),
+       F([[48.5,14],[47,6],[45,1]],"mig","Diffusion Champs d’Urnes","Urnfield Spread","Expansion culturelle et démographique vers la Gaule et l’Italie.","Cultural and demographic spread toward Gaul and Italy.")],
+      [[37.73,22.75,"Mycènes","Mycenae"],[39.96,26.24,"Troie","Troy"]]),
+
+    E(-800,0,[[33,-10],[58,35]],"Colonisation grecque, Étrusques & Celtes (Hallstatt)","Greek Colonization, Etruscans & Celts",
+      "L’alphabet grec naît au VIIIe siècle, Homère compose ses épopées, les Étrusques bâtissent leurs cités et Hallstatt inaugure l’âge du Fer celte.",
+      "The Greek alphabet emerges, Homer composes the epics, Etruscans build cities, and Hallstatt launches the Celtic Iron Age.",
+      "Les Phéniciens fondent Carthage (-814) et les Grecs essaiment vers l’Italie et la Provence.",
+      "Phoenicians found Carthage (814 BCE) while Greeks settle southern Italy and Provence.",
+      [T("empire","e","#2563EB","grk",[38.2,23],"Cités grecques","Greek Poleis","Athènes, Sparte, Corinthe, Milet.","Athens, Sparta, Corinth, Miletus."),
+       T("halo","c","#22C55E","celt",[47.8,10],"Civilisation de Hallstatt","Hallstatt Culture","Princes celtes du sel et du fer.","Celtic salt and iron chiefdoms."),
+       T("halo","o","#D97706","pun",[36.8,10.2],"Carthage phénicienne","Phoenician Carthage","Comptoir fondé depuis Tyr (-814).","Founded from Tyre (814 BCE).")],
+      [F([[38,23.7],[37.5,15],[43.3,5.4]],"sea","Galères grecques → Italie & Massalia","Greek Galleys → Italy & Massalia","Fondation de Syracuse, Cumes et Massalia (-600).","Founding of Syracuse, Cumae, and Massalia."),
+       F([[33.3,35.2],[36.8,10.3],[36.5,-6.3]],"sea","Routes phéniciennes","Phoenician Routes","Navigation de Tyr jusqu’à Carthage et Gadès.","Navigation from Tyre to Carthage and Gades.")],
+      [[37.98,23.73,"Athènes","Athens"],[36.85,10.32,"Carthage (-814)","Carthage"]]),
+
+    E(-450,0,[[33,-10],[58,36]],"Athènes classique, Sparte & Celtes de La Tène","Classical Athens, Sparta & La Tène Celts",
+      "Athènes invente la démocratie, la philosophie et le théâtre, tandis que la civilisation celte de La Tène rayonne de la Gaule jusqu’en Bretagne.",
+      "Athens pioneers democracy, philosophy, and drama while La Tène Celtic culture spreads from Gaul to Britain.",
+      "La jeune République romaine rédige la Loi des Douze Tables (-450).",
+      "The young Roman Republic codifies the Twelve Tables (450 BCE).",
+      [T("empire","e","#2563EB","grk",[38,23.7],"Athènes & Sparte","Athens & Sparta","Apogée du Parthénon, de la philosophie et des arts.","Peak of the Parthenon, philosophy, and arts."),
+       T("halo","c","#22C55E","celt",[47.5,5.5],"Celtes de La Tène","La Tène Celts","Art celtique et oppida de la Gaule au Danube.","Celtic art from Gaul to the Danube."),
+       T("halo","c","#10B981","brit",[52.6,-2],"Îles Britanniques celtes","Celtic British Isles","Royaumes insulaires liés à la Gaule.","Insular realms linked to Gaul.")],
+      [F([[47.2,7],[49,2],[52,-1.5]],"mig","Rayonnement de La Tène","La Tène Expansion","Diffusion des peuples et de l’art celtes vers la Gaule et la Bretagne.","Spread of Celtic peoples and La Tène art to Gaul and Britain.")],
+      [[37.97,23.73,"Athènes (Parthénon)","Athens"],[41.89,12.48,"Rome","Rome"]]),
+
+    E(-323,1,[[28,-10],[57,48]],"Empire d’Alexandre le Grand & Voyage de Pythéas","Alexander the Great & Pytheas’s Voyage",
+      "À la mort d’Alexandre (-323), le grec de la Koinè unit l’Orient jusqu’à Alexandrie tandis que Pythéas de Marseille explore la Bretagne et la mer du Nord.",
+      "At Alexander’s death (323 BCE), Koine Greek links the East to Alexandria while Pytheas explores Britain and the North Sea.",
+      "Les Celtes atteignent leur extension maximale de l’Atlantique au Danube.",
+      "Celtic peoples reach their widest geographic span from the Atlantic to the Danube.",
+      [T("empire","e","#7C3AED","alex",[37.5,33],"Empire d’Alexandre","Alexander’s Empire","De la Macédoine à l’Égypte et Babylone.","From Macedon to Egypt and Babylon."),
+       T("empire","e","#DC2626","r264",[41.5,13.5],"République romaine","Roman Republic","Essor de Rome en Italie centrale.","Rise of Rome in central Italy."),
+       T("halo","c","#22C55E","celt",[47,5],"Monde celte","Celtic World","Apogée celte en Europe occidentale et centrale.","Celtic peak across Western and Central Europe.")],
+      [F([[40.7,22.5],[38.5,33],[31.2,29.9],[33.3,44.4]],"war","Campagne d’Alexandre","Alexander’s Campaign","Conquête de l’Empire perse de la Macédoine à Babylone.","Conquest of the Persian Empire from Macedon to Babylon."),
+       F([[43.3,5.37],[48.5,-5.2],[54.5,-4.5],[57,7]],"sea","Voyage de Pythéas (-325)","Pytheas’s Voyage","Navigation autour de la Bretagne jusqu’aux mers du Nord.","Circumnavigation of Britain to the North Sea.")],
+      [[31.2,29.91,"Alexandrie","Alexandria"],[41.89,12.48,"Rome","Rome"]]),
+
+    E(-264,1,[[32,-11],[57,36]],"Rome & Carthage : Guerres puniques","Rome & Carthage: Punic Wars",
+      "Rome unifie l’Italie péninsulaire jusqu’à Messine et entre en rivalité maritime directe avec Carthage (Première Guerre punique).",
+      "Rome unifies peninsular Italy to Messina, entering direct naval rivalry with Carthage (First Punic War).",
+      "Gaule indépendante, Bretagne brittonique et Germanie poursuivent leur développement au nord des Alpes.",
+      "Independent Gaul, Brittonic Britain, and Germania thrive north of the Alps.",
+      [T("empire","e","#DC2626","r264",[41.8,13.5],"République romaine","Roman Republic","Italie péninsulaire unifiée.","Unified peninsular Italy."),
+       T("halo","o","#D97706","pun",[36.8,10.3],"Empire de Carthage","Carthaginian Empire","Afrique du Nord, Sardaigne et Sicile occidentale.","North Africa, Sardinia, western Sicily."),
+       T("halo","c","#22C55E","celt",[47.2,2.5],"Gaule indépendante","Independent Gaul","Confédérations gauloises.","Gaulish confederations.")],
+      [F([[37.6,-1],[44.8,6.8],[41.3,16.3]],"war","Traversée d’Hannibal (-218)","Hannibal’s Crossing","Marche de l’armée carthaginoise d’Hispanie à travers les Alpes.","Carthaginian army crossing the Alps into Italy.")],
+      [[41.89,12.48,"Rome","Rome"],[36.85,10.32,"Carthage","Carthage"]]),
+
+    E(-146,1,[[31,-11],[57.5,36]],"Hégémonie romaine en Méditerranée","Roman Hegemony in the Mediterranean",
+      "En 146 av. J.-C., Rome détruit Carthage et Corinthe, devenant la puissance dominante de la Méditerranée et fondant la synthèse gréco-romaine.",
+      "In 146 BCE, Rome destroys Carthage and Corinth, securing Mediterranean dominance and forging Greco-Roman civilization.",
+      "La Gaule indépendante intensifie ses échanges commerciaux avec Rome.",
+      "Independent Gaul deepens commercial ties with Rome.",
+      [T("empire","e","#DC2626","r146",[41.5,13],"République romaine (-146)","Roman Republic (146 BCE)","Italie, Grèce, Macédoine, Afrique et Hispanie.","Italy, Greece, Macedon, Africa, Hispania."),
+       T("halo","c","#22C55E","celt",[47.2,2.4],"Gaule indépendante","Independent Gaul","Oppida gaulois prospères.","Prosperous Gaulish oppida."),
+       T("halo","c","#F97316","germ",[53,12],"Germanie libre","Free Germania","Peuples germaniques du Nord.","Northern Germanic peoples.")],
+      [],[[41.89,12.48,"Rome","Rome"],[37.94,22.93,"Corinthe (-146)","Corinth (-146)"]]),
+
+    E(-44,1,[[29,-11],[57.5,40]],"Jules César, Gaule & Monde celtique","Julius Caesar, Gaul & Celtic World",
+      "Jules César conquiert la Gaule jusqu’au Rhin (Alésia -52) et franchit la Manche, intégrant l’Europe atlantique à la sphère romaine.",
+      "Julius Caesar conquers Gaul to the Rhine (Alesia 52 BCE) and crosses the Channel, integrating Atlantic Europe into Rome’s sphere.",
+      "Le Rhin devient la frontière durable face à la Germanie libre ; la Bretagne reste indépendante jusqu’en +43.",
+      "The Rhine becomes the enduring frontier facing Free Germania; Britain remains independent until 43 CE.",
+      [T("empire","e","#DC2626","r44",[44.2,4.5],"Rome sous César (-44)","Rome under Caesar (44 BCE)","Gaule jusqu’au Rhin, Hispanie, Italie, Grèce, Levant.","Gaul to the Rhine, Hispania, Italy, Greece, Levant."),
+       T("halo","c","#10B981","brit",[52.6,-2],"Royaumes brittoniques","Brittonic Kingdoms","Bretagne et Irlande indépendantes.","Independent Britain and Ireland."),
+       T("halo","c","#F97316","germ",[52.6,12.2],"Germanie libre","Free Germania","Suèves, Chérusques et Goths au-delà du Rhin.","Tribes east of the Rhine.")],
+      [F([[44.5,6],[47.54,4.5],[51.5,-0.2]],"war","Campagnes de César","Caesar’s Campaigns","Guerre des Gaules (Alésia -52) et débarquements en Bretagne.","Gallic Wars (Alesia 52 BCE) and landings in Britain.")],
+      [[41.89,12.48,"Rome","Rome"],[47.54,4.5,"Alésia (-52)","Alesia"]]),
+
+    E(14,2,[[29,-11],[58,41]],"Auguste & Pax Romana","Augustus & Pax Romana",
+      "Premier empereur, Auguste inaugure deux siècles de Pax Romana et fixe le Limes sur le Rhin et le Danube après Teutobourg (9 apr. J.-C.).",
+      "First Emperor Augustus ushers in two centuries of Pax Romana and fixes the Rhine–Danube Limes after Teutoburg (9 CE).",
+      "La Germanie libre d’Arminius et la Bretagne restent hors de l’Empire.",
+      "Arminius’s Free Germania and Britain remain outside the Empire.",
+      [T("empire","e","#DC2626","r44",[41.9,13.5],"Empire romain d’Auguste","Augustan Roman Empire","Pax Romana jusqu’au Rhin et au Danube.","Pax Romana to the Rhine and Danube."),
+       T("halo","c","#F97316","germ",[52.6,12.5],"Germanie libre (Arminius)","Free Germania (Arminius)","Chérusques, Marcomans et Goths.","Cherusci, Marcomanni, Goths."),
+       T("halo","c","#10B981","brit",[52.6,-2],"Bretagne & Hibernie","Britain & Hibernia","Indépendantes jusqu’en 43.","Independent until 43 CE.")],
+      [],[[41.89,12.48,"Rome","Rome"],[52.41,8.13,"Teutobourg (9)","Teutoburg"]]),
+
+    E(117,2,[[29,-11],[58.5,46]],"Apogée de Trajan : Britannia & Dacie","Peak under Trajan: Britannia & Dacia",
+      "Sous Trajan (117) et Hadrien, l’Empire atteint son apogée de la Britannia (mur d’Hadrien, 122) à la Dacie et à l’Euphrate.",
+      "Under Trajan (117) and Hadrian, Rome peaks from Hadrian’s Wall (122) to Dacia and Mesopotamia.",
+      "Calédonie picte (Écosse), Hibernie (Irlande) et Germanie libre demeurent au-delà du Limes.",
+      "Pictish Scotland, Ireland, and Free Germania remain beyond the Limes.",
+      [T("empire","e","#DC2626","r117",[41.9,14.5],"Empire romain (Apogée)","Roman Empire (Peak)","Britannia, Gaule, Hispanie, Italie, Dacie, Orient.","Maximum imperial extent under Roman law."),
+       T("halo","c","#F97316","germ",[53,13.5],"Germanie libre & Scandinavie","Free Germania & Scandinavia","Peuples germaniques et nordiques.","Germanic and Nordic peoples.")],
+      [],[[41.89,12.48,"Rome","Rome"],[51.51,-0.09,"Londinium","Londinium"],[54.99,-2.6,"Mur d’Hadrien","Hadrian’s Wall"]]),
+
+    E(285,2,[[29.5,-11],[58.5,42]],"Dioclétien & Tétrarchie","Diocletian & Tetrarchy",
+      "Dioclétien réorganise l’Empire en Tétrarchie avec des capitales proches des frontières (Trèves, Milan, Sirmium, Nicomédie) face aux Francs, Alamans et Goths.",
+      "Diocletian establishes the Tetrarchy with frontier capitals (Trier, Milan, Sirmium, Nicomedia) facing Franks, Alamanni, and Goths.",
+      "Les confédérations germaniques se structurent durablement au nord du Rhin et du Danube.",
+      "Germanic confederations consolidate north of the Rhine and Danube.",
+      [T("empire","e","#DC2626","w395",[44.5,6],"Occident romain (Tétrarchie)","Western Roman Tetrarchy","Capitales à Trèves et Milan.","Capitals at Trier and Milan."),
+       T("empire","e","#9333EA","e395",[39.5,27],"Orient romain (Tétrarchie)","Eastern Roman Tetrarchy","Capitales à Sirmium et Nicomédie.","Capitals at Sirmium and Nicomedia."),
+       T("halo","c","#F97316","germ",[52.5,12],"Francs, Alamans & Goths","Franks, Alamanni & Goths","Nouvelles confédérations germaniques.","New Germanic confederations.")],
+      [],[[49.75,6.64,"Trèves","Trier"],[45.46,9.19,"Milan","Milan"]]),
+
+    E(395,2,[[29.5,-11],[58,42]],"Partage Orient/Occident & Grandes Migrations","East/West Partition & Great Migrations",
+      "L’Empire se divise entre Occident latin (Ravenne) et Orient grec (Constantinople) tandis que la poussée des Huns déclenche les Grandes Migrations.",
+      "The Empire splits into Latin West (Ravenna) and Greek East (Constantinople) as Hunnic pressure triggers the Great Migrations.",
+      "Les Goths franchissent le Danube et les confédérations germaniques pressent le Rhin.",
+      "Goths cross the Danube while Germanic confederations press the Rhine frontier.",
+      [T("empire","e","#DC2626","w395",[44.2,6.2],"Empire romain d’Occident","Western Roman Empire","Occident latin confronté aux migrations.","Latin West facing migrations."),
+       T("empire","e","#9333EA","e395",[39,28.5],"Empire romain d’Orient","Eastern Roman Empire","Orient prospère centré sur Constantinople.","Prosperous East at Constantinople."),
+       T("halo","c","#F97316","germ",[52.5,11],"Francs, Alamans & Saxons","Franks, Alamanni & Saxons","Peuples franchissant le Rhin.","Peoples crossing the Rhine.")],
+      [F([[48,40],[47.5,25],[46.5,19]],"mig","Poussée des Huns","Hunnic Advance","Arrivée des Huns depuis les steppes, déclenchant les Grandes Migrations.","Hunnic advance from the steppes triggering the Great Migrations."),
+       F([[45,28],[42.5,22],[41.9,12.5]],"mig","Goths → Danube & Italie","Goths → Danube & Italy","Franchissement du Danube par les Wisigoths en marche vers Rome.","Visigoths crossing the Danube toward Italy."),
+       F([[51.5,9.5],[49.5,5],[47.5,2]],"mig","Francs & Alamans → Gaule","Franks & Alamanni → Gaul","Franchissement du Rhin vers la Gaule romaine.","Crossing the Rhine into Roman Gaul.")],
+      [[44.41,12.2,"Ravenne","Ravenna"],[41.01,28.97,"Constantinople","Constantinople"]]),
+
+    E(476,2,[[30.5,-11],[58,40]],"Chute de Rome, Royaumes germaniques & Anglo-Saxons","Fall of Rome, Germanic Kingdoms & Anglo-Saxons",
+      "La déposition de Romulus Augustule (476) ouvre l’ère des royaumes romano-germaniques (Francs, Wisigoths, Anglo-Saxons) tandis que Byzance perdure.",
+      "The fall of Western imperial rule (476) opens the era of Romano-Germanic kingdoms while the Eastern Empire endures.",
+      "Les Angles, Saxons et Jutes traversent la mer du Nord vers la Grande-Bretagne.",
+      "Angles, Saxons, and Jutes cross the North Sea into Britain.",
+      [T("empire","e","#9333EA","e395",[39.2,29.2],"Empire romain d’Orient","Eastern Roman Empire","Continuité impériale à Constantinople.","Unbroken Eastern Roman state."),
+       T("empire","e","#2563EB","frk",[49.2,4.5],"Royaume des Francs (Clovis)","Frankish Kingdom (Clovis)","Noyau franc unifiant la Gaule.","Frankish realm uniting Gaul."),
+       T("empire","e","#F59E0B","vis",[40.8,-4],"Royaume wisigoth","Visigothic Kingdom","Aquitaine et Hispanie.","Aquitaine and Hispania.")],
+      [F([[55,9.5],[52.5,0.5]],"migsea","Angles & Saxons → Bretagne","Anglo-Saxons → Britain","Traversée de la mer du Nord depuis le Jutland vers l’Angleterre.","North Sea migration from Jutland into Britain."),
+       F([[44,12],[43.5,1],[40.5,-4]],"mig","Wisigoths → Hispanie","Visigoths → Hispania","Installation wisigothique de l’Italie jusqu’en Hispanie.","Visigothic settlement from Italy into Hispania."),
+       F([[49,14],[43,1],[36.5,-5.5],[36.8,10.2]],"mig","Vandales → Afrique","Vandals → North Africa","Grande migration des Vandales du Rhin jusqu’à Carthage.","Vandal migration from the Rhine to Carthage.")],
+      [[44.41,12.2,"Ravenne (476)","Ravenna"],[41.01,28.97,"Constantinople","Constantinople"]]),
+
+    E(565,3,[[30,-11],[58,41]],"Justinien & Grande Expansion slave","Justinian & Great Slavic Expansion",
+      "Byzance tient la Méditerranée orientale, les Francs unifient la Gaule, les Lombards entrent en Italie (568) et les Slaves peuplent l’Europe centrale et les Balkans.",
+      "Byzantium holds the East, Franks unify Gaul, Lombards enter Italy (568), and Slavs populate Central Europe and the Balkans.",
+      "L’expansion slave du VIe siècle redessine durablement la carte linguistique de l’Elbe aux Balkans.",
+      "The 6th-century Slavic expansion permanently reshapes Central and Eastern Europe.",
+      [T("empire","e","#8B5CF6","e395",[38.5,24],"Empire byzantin (Justinien)","Byzantine Empire (Justinian)","Méditerranée orientale et Italie byzantine.","Eastern Mediterranean and Byzantine Italy."),
+       T("empire","e","#2563EB","frk",[48.4,4.8],"Regnum Francorum","Regnum Francorum","Gaule mérovingienne et Germanie du Sud.","Merovingian Gaul and South Germania."),
+       T("halo","c","#F97316","slav",[51.5,22],"Grande aire slave","Great Slavic Sphere","Peuplement slave de l’Elbe aux Balkans.","Slavic settlement from Elbe to Balkans.")],
+      [F([[52,27],[52.5,14]],"mig","Expansion slave → Elbe","Slavic Expansion → Elbe","Peuplement slave de l’Europe centrale jusqu’à l’Elbe.","Slavic settlement across Central Europe to the Elbe."),
+       F([[50,27],[44,21]],"mig","Expansion slave → Balkans","Slavic Expansion → Balkans","Installation des peuples slaves au sud du Danube.","Slavic settlement south of the Danube."),
+       F([[47.5,17],[45.5,10.5]],"mig","Lombards → Italie (568)","Lombards → Italy (568)","Migration des Lombards de Pannonie vers la plaine du Pô.","Lombard migration from Pannonia into Northern Italy.")],
+      [[41.01,28.97,"Constantinople","Constantinople"],[48.85,2.35,"Paris","Paris"]]),
+
+    E(800,3,[[33,-11],[62,42]],"Empire carolingien de Charlemagne","Carolingian Empire of Charlemagne",
+      "Couronné à Rome en 800, Charlemagne fédère l’Occident latin de l’Èbre à l’Elbe tandis que la Renaissance carolingienne diffuse l’écriture minuscule et les écoles.",
+      "Crowned in Rome in 800, Charlemagne unites the Latin West from the Ebro to the Elbe while the Carolingian Renaissance revives learning.",
+      "En 793, le raid de Lindisfarne annonce l’ouverture de l’ère viking sur les mers du Nord.",
+      "The 793 raid on Lindisfarne heralds the opening of the Viking Age.",
+      [T("empire","e","#2563EB","caro",[49,7],"Empire carolingien (800)","Carolingian Empire (800)","Aix-la-Chapelle, cœur de l’Occident latin.","Aachen, heart of the Latin West."),
+       T("empire","e","#8B5CF6","byz",[39.5,28],"Empire byzantin","Byzantine Empire","Orient chrétien orthodoxe.","Eastern Orthodox Empire."),
+       T("halo","c","#06B6D4","vik",[60,12],"Monde scandinave","Scandinavian World","Essor maritime des Vikings.","Maritime rise of the Vikings.")],
+      [F([[59,5.5],[55.6,-1.8],[53,-6]],"sea","Drakkars vikings (793)","Viking Drakkars (793)","Navigation rapide des drakkars vers Lindisfarne et l’Irlande.","Longship raids toward Lindisfarne and Ireland.")],
+      [[50.78,6.08,"Aix-la-Chapelle","Aachen"],[41.89,12.48,"Rome (800)","Rome (800)"]]),
+
+    E(1000,3,[[34,-60],[68,45]],"Vikings, Vinland, Saint-Empire & Rus’ de Kiev","Vikings, Vinland, Holy Roman Empire & Kievan Rus’",
+      "Autour de l’an Mil naissent la France capétienne, le Saint-Empire, l’Angleterre, la Pologne, la Hongrie et la Rus’ de Kiev, tandis que Leif Erikson atteint le Vinland.",
+      "Around 1000 emerge Capetian France, the Holy Roman Empire, England, Poland, Hungary, and Kievan Rus’, while Leif Erikson reaches Vinland.",
+      "Les drakkars norrois relient Terre-Neuve jusqu’à Constantinople via les fleuves russes.",
+      "Norse longships span from Newfoundland to Constantinople via Russian rivers.",
+      [T("empire","e","#2563EB","fra",[47.5,2.5],"Royaume de France","Kingdom of France","Dynastie capétienne (987).","Capetian monarchy (987)."),
+       T("empire","e","#F59E0B","hre",[50.5,10.5],"Saint-Empire romain","Holy Roman Empire","Confédération impériale d’Europe centrale.","Central European imperial realm."),
+       T("empire","e","#EF4444","eng",[52.5,-1.5],"Royaume d’Angleterre","Kingdom of England","Monarchie anglo-saxonne.","Anglo-Saxon monarchy."),
+       T("empire","e","#10B981","rus",[53.5,33],"Rus’ de Kiev","Kievan Rus’","Christianisée en 988 sur la route des Varègues.","Christianized in 988 along the Varangian route.")],
+      [F([[61,5],[64,-18],[61,-45],[51.6,-55.5]],"migsea","Drakkars → Vinland (~1000)","Drakkars → Vinland (~1000)","Peuplement de l’Islande, du Groenland et expédition au Vinland.","Settlement of Iceland, Greenland, and voyage to Vinland."),
+       F([[59.3,18],[58.5,31],[50.4,30.5],[41,29]],"sea","Varègues → Kiev & Byzance","Varangians → Kiev & Byzantium","Route fluviale suédoise vers la Rus’ de Kiev et Constantinople.","Swedish river route to Kievan Rus’ and Constantinople.")],
+      [[51.59,-55.53,"Vinland (~1000)","Vinland"],[50.45,30.52,"Kiev","Kiev"],[48.85,2.35,"Paris","Paris"]]),
+
+    E(1215,3,[[34,-11],[62,40]],"Mosaïque médiévale, Magna Carta & Ostsiedlung","Medieval Mosaic, Magna Carta & Ostsiedlung",
+      "Les universités (Bologne, Paris, Oxford) et les cathédrales gothiques fleurissent ; la Magna Carta (1215) limite le pouvoir royal tandis que l’Ostsiedlung peuple l’Est.",
+      "Universities (Bologna, Paris, Oxford) and Gothic cathedrals flourish; Magna Carta (1215) limits royal power while Ostsiedlung settles Central-Eastern Europe.",
+      "En Ibérie, la Reconquista progresse vers le sud après Las Navas de Tolosa (1212).",
+      "In Iberia, the Reconquista advances southward after Las Navas de Tolosa (1212).",
+      [T("empire","e","#2563EB","fra",[47.5,2.5],"Royaume de France","Kingdom of France","Essor de Paris et des cathédrales gothiques.","Rise of Paris and Gothic cathedrals."),
+       T("empire","e","#F59E0B","hre",[50.5,11],"Saint-Empire romain","Holy Roman Empire","Villes libres et ligues marchandes.","Imperial cities and trade leagues."),
+       T("empire","e","#EF4444","eng",[52.5,-1.5],"Angleterre (Magna Carta)","England (Magna Carta)","Charte des libertés de 1215.","1215 Charter of Liberties."),
+       T("empire","e","#0EA5E9","sco",[56.8,-4],"Royaume d’Écosse","Kingdom of Scotland","Monarchie écossaise indépendante.","Independent Scottish kingdom."),
+       T("empire","e","#D97706","cast",[40.5,-4.5],"Castille & León","Castile & León","Cœur de la Reconquista ibérique.","Heart of the Iberian Reconquista."),
+       T("empire","e","#F97316","arag",[41,0.5],"Couronne d’Aragon","Crown of Aragon","Puissance méditerranéenne.","Mediterranean power."),
+       T("empire","e","#10B981","port",[39.5,-8],"Portugal","Portugal","Royaume atlantique indépendant (1143).","Independent Atlantic kingdom (1143)."),
+       T("empire","e","#EC4899","pol",[52,19],"Pologne","Poland","Royaume piast d’Europe centrale.","Central European Piast realm."),
+       T("empire","e","#8B5CF6","hun",[47,19.5],"Hongrie","Hungary","Royaume de Hongrie et Croatie.","Kingdom of Hungary and Croatia.")],
+      [F([[51,10],[52.5,15.5],[54,20]],"mig","Ostsiedlung (vers l’Est)","Ostsiedlung (Eastward)","Peuplement rural et fondations urbaines germaniques en Europe centrale.","Germanic rural settlement and town foundations in Central Europe."),
+       F([[42.5,-4],[39.5,-4],[37.5,-5.5]],"mig","Reconquista ibérique","Iberian Reconquista","Avancée des royaumes chrétiens vers l’Andalousie.","Advance of Christian kingdoms toward Andalusia.")],
+      [[48.85,2.35,"Paris (Sorbonne)","Paris"],[51.75,-1.25,"Oxford","Oxford"],[44.49,11.34,"Bologne","Bologna"]]),
+
+    E(1350,3,[[34,-11],[63,40]],"Guerre de Cent Ans, Hanse & Peste noire","Hundred Years’ War, Hansa & Black Death",
+      "Malgré la Peste noire (1347–1352) et la Guerre de Cent Ans, la Ligue hanséatique au Nord et Venise/Florence au Sud tissent le premier réseau bancaire européen.",
+      "Despite the Black Death (1347–52) and Hundred Years’ War, the Hanseatic League and Venice/Florence build Europe’s first banking network.",
+      "L’humanisme italien (Pétrarque, Boccace) annonce la Renaissance.",
+      "Italian humanism (Petrarch, Boccaccio) heralds the Renaissance.",
+      [T("empire","e","#2563EB","fra",[47.5,2.5],"France","France","Royaume de France.","Kingdom of France."),
+       T("empire","e","#F59E0B","hre",[50.5,11],"Saint-Empire & Hanse","Holy Roman Empire & Hansa","Villes hanséatiques de Lübeck à Dantzig.","Hanseatic cities from Lübeck to Danzig."),
+       T("empire","e","#EF4444","eng",[52.5,-1.5],"Angleterre","England","Essor parlementaire.","Parliamentary growth."),
+       T("empire","e","#EC4899","pol",[52,19],"Pologne (Casimir III)","Poland (Casimir III)","Fondation de l’université de Cracovie (1364).","Founding of Krakow University (1364).")],
+      [F([[51.5,-0.1],[53.8,10.7],[59.4,24.7]],"sea","Cogues de la Hanse","Hanseatic Cogs","Commerce maritime de Londres et Bruges jusqu’à Novgorod.","Maritime trade from London and Bruges to Novgorod."),
+       F([[45.4,12.3],[38,20],[41,29]],"sea","Routes de Venise","Venetian Trade","Galères vénitiennes reliant l’Italie au Levant.","Venetian galleys linking Italy to the Levant.")],
+      [[45.44,12.32,"Venise","Venice"],[53.87,10.69,"Lübeck","Lübeck"],[43.77,11.25,"Florence","Florence"]]),
+
+    E(1500,4,[[-35,-90],[62,82]],"Grandes Découvertes : Colomb, Gama & Cabral","Age of Discovery: Columbus, Gama & Cabral",
+      "L’imprimerie de Gutenberg diffuse la Renaissance tandis que les caravelles de Colomb (1492), Vasco de Gama (1498) et Cabral (1500) ouvrent les océans.",
+      "Gutenberg’s press spreads the Renaissance while caravels of Columbus (1492), Gama (1498), and Cabral (1500) open the oceans.",
+      "Le traité de Tordesillas (1494) trace un méridien atlantique entre Espagne et Portugal.",
+      "The 1494 Treaty of Tordesillas draws an Atlantic meridian between Spain and Portugal.",
+      [T("treaty","e","#2563EB","eu5",[48.5,8],"Nations d’Europe (Renaissance)","European Nations (Renaissance)","Royaumes et républiques de la Renaissance.","Renaissance kingdoms and republics.")],
+      [F([[37.2,-6.9],[28,-16],[19.5,-71]],"sea","Caravelles de Colomb (1492)","Columbus’s Caravels (1492)","Première traversée atlantique vers les Antilles.","First Atlantic crossing to the Caribbean."),
+       F([[38.7,-9.1],[-34.4,18.5],[11.25,75.8]],"sea","Vasco de Gama (1498)","Vasco da Gama (1498)","Contournement de l’Afrique vers l’Inde.","Rounding Africa to reach India."),
+       F([[38.7,-9.1],[-16.4,-39.1]],"sea","Cabral · Brésil (1500)","Cabral · Brazil (1500)","Accostage portugais à Porto Seguro.","Portuguese landfall in Brazil."),
+       F([[55,-46.6],[-40,-46.6]],"line","Ligne de Tordesillas (1494)","Tordesillas Line (1494)","Méridien de partage atlantique entre Espagne et Portugal.","Atlantic meridian dividing Spanish and Portuguese spheres.")],
+      [[38.72,-9.14,"Lisbonne","Lisbon"],[18.47,-69.9,"Santo Domingo","Santo Domingo"]]),
+
+    E(1580,4,[[-48,-120],[64,135]],"Union ibérique, Réforme & Vice-royautés","Iberian Union, Reformation & Viceroyalties",
+      "Après Magellan et Elcano (1519–1522), Nouvelle-Espagne, Pérou et Brésil structurent un espace euro-américain relié par les galions et les premières universités.",
+      "After Magellan and Elcano (1519–22), New Spain, Peru, and Brazil forge a transatlantic Euro-American world.",
+      "Premiers flux durables de colons ibériques vers les Amériques.",
+      "First sustained Iberian settler flows to the Americas.",
+      [T("treaty","e","#2563EB","eu5",[48.5,8],"Nations d’Europe (XVIe s.)","European Nations (16th c.)","Europe de la Renaissance et des Réformes.","Renaissance and Reformation Europe."),
+       T("empire","o","#F59E0B","spAm",[16,-92],"Nouvelle-Espagne & Pérou","New Spain & Peru","Vice-royautés hispano-américaines.","Spanish American viceroyalties."),
+       T("empire","o","#10B981","brzC",[-13,-42],"Brésil portugais","Portuguese Brazil","Littoral sucrier de Bahia et Rio.","Coastal Portuguese Brazil.")],
+      [F([[37.3,-6],[14,-60],[19.4,-99.1]],"migsea","Galions ibériques → Amériques","Iberian Galleons → Americas","Installation de colons espagnols et portugais dans les Amériques.","Spanish and Portuguese settlers moving to the Americas."),
+       F([[37.3,-6],[-52,-70],[14.6,121]],"sea","Magellan-Elcano (1519–22)","Magellan-Elcano","Premier tour du monde ouvrant la route du Pacifique.","First circumnavigation opening the Pacific.")],
+      [[37.39,-5.98,"Séville","Seville"],[19.43,-99.13,"Mexico (1551)","Mexico City"]]),
+
+    E(1682,4,[[-42,-115],[65,120]],"Nouvelle-France, 13 Colonies, Cap (1652) & Sibérie","New France, 13 Colonies, Cape (1652) & Siberia",
+      "Québec (1608), Jamestown (1607), la Louisiane (1682), Le Cap (1652) et l’expansion russe en Sibérie déploient la civilisation européenne à l’échelle mondiale.",
+      "Quebec (1608), Jamestown (1607), Louisiana (1682), Cape Town (1652), and Russian expansion in Siberia extend European civilization globally.",
+      "Colons français, britanniques, néerlandais et russes ouvrent de vastes fronts de peuplement.",
+      "French, British, Dutch, and Russian settlers open vast new settlement frontiers.",
+      [T("treaty","e","#2563EB","eu5",[48.5,8],"Nations d’Europe (XVIIe s.)","European Nations (17th c.)","Siècle classique et révolution scientifique.","Classical Age and Scientific Revolution."),
+       T("empire","o","#4F46E5","naCo",[43,-74],"Nouvelle-France & 13 Colonies","New France & 13 Colonies","Saint-Laurent, Acadie et côte atlantique.","St. Lawrence and Atlantic coast."),
+       T("empire","o","#F59E0B","spAm",[10,-80],"Amérique espagnole","Spanish America","Du Mexique au Río de la Plata.","From Mexico to Río de la Plata.")],
+      [F([[46.2,-1.1],[46.8,-71.2],[38.6,-90.2]],"migsea","Voiliers → Nouvelle-France","Ships → New France","Traversées françaises vers le Saint-Laurent et le Mississippi.","French sailings to the St. Lawrence and Mississippi."),
+       F([[51.5,-0.1],[42.3,-71.1],[37.2,-76.7]],"migsea","Voiliers → 13 Colonies","Ships → 13 Colonies","Navigation britannique et néerlandaise vers l’Amérique du Nord.","British and Dutch sailings to North America."),
+       F([[55.7,37.6],[56.8,60.6],[52.3,104.3]],"mig","Expansion russe → Sibérie","Russian Expansion → Siberia","Poussée terrestre des cosaques et colons russes jusqu’au lac Baïkal.","Overland Russian movement across Siberia to Lake Baikal.")],
+      [[46.81,-71.21,"Québec (1608)","Quebec"],[-33.92,18.42,"Le Cap (1652)","Cape Town"]]),
+
+    E(1788,4,[[-46,-110],[65,160]],"États-Unis, Voyages de Cook & Sydney / Australie (1788)","US, Cook’s Voyages & Sydney / Australia (1788)",
+      "Les Lumières inspirent l’indépendance américaine (1776) et la Révolution française (1789), tandis que la First Fleet fonde Sydney en Australie (1788).",
+      "The Enlightenment inspires American independence (1776) and the French Revolution (1789), while the First Fleet founds Sydney (1788).",
+      "L’Australie entre dans le monde européen après les voyages de Cook et La Pérouse.",
+      "Australia enters the European world after the voyages of Cook and La Pérouse.",
+      [T("treaty","e","#2563EB","eu5",[48.5,8],"Europe des Lumières","Enlightenment Europe","Révolution industrielle naissante et Lumières.","Early Industrial Revolution and Enlightenment."),
+       T("empire","o","#4F46E5","naCo",[39,-78],"États-Unis (1776) & Canada","United States (1776) & Canada","Première république constitutionnelle moderne.","First modern constitutional republic."),
+       T("treaty","o","#10B981","anz",[-26,135],"Australie (Sydney 1788)","Australia (Sydney 1788)","Premier établissement européen en Océanie (First Fleet).","First European settlement in Oceania (First Fleet).")],
+      [F([[50.8,-1.1],[-22.9,-43.2],[-33.9,18.4],[-33.86,151.2]],"migsea","First Fleet → Sydney (1788)","First Fleet → Sydney (1788)","Navigation de onze navires fondant Sydney en Australie.","Eleven-ship fleet founding Sydney in Australia.")],
+      [[39.95,-75.16,"Philadelphie","Philadelphia"],[-33.86,151.21,"Sydney (1788)","Sydney (1788)"]]),
+
+    E(1812,5,[[34,-11],[62,42]],"Apogée de l’Empire napoléonien (1812)","Peak of the Napoleonic Empire (1812)",
+      "De Madrid à Varsovie, l’Empire napoléonien diffuse le Code civil, le système métrique et l’abolition de la féodalité, avant la campagne de Russie (1812).",
+      "From Madrid to Warsaw, Napoleon’s Empire spreads the Civil Code and metric system before the fateful 1812 Russian campaign.",
+      "Le Royaume-Uni maîtrise les mers tandis que l’éveil des nations modernes s’accélère.",
+      "Britain rules the seas while modern national movements awaken across Europe.",
+      [T("empire","e","#2563EB","napF",[48,4],"Empire français (130 dép.)","French Empire (130 dept.)","France, Belgique, Pays-Bas, Rhénanie, Rome.","France, Low Countries, Rhineland, Rome."),
+       T("empire","e","#60A5FA","napA",[49,15],"États alliés & vassaux","Allied & Vassal States","Confédération du Rhin, Italie, Varsovie, Espagne.","Confederation of the Rhine, Italy, Warsaw, Spain."),
+       T("empire","e","#EF4444","eng",[53,-2],"Royaume-Uni","United Kingdom","Puissance maritime chef de la coalition.","Naval power leading the coalition.")],
+      [F([[48.8,2.3],[52.5,13.4],[52.2,21],[55.75,37.6]],"war","Grande Armée → Moscou (1812)","Grande Armée → Moscow (1812)","Campagne de Russie de la Grande Armée (600 000 hommes).","1812 Russian campaign of the Grande Armée.")],
+      [[48.85,2.35,"Paris","Paris"],[55.75,37.62,"Moscou (1812)","Moscow (1812)"]]),
+
+    E(1840,5,[[-48,-125],[68,178]],"Europe des nations, Australie & Nouvelle-Zélande (1840)","Europe of Nations, Australia & New Zealand (1840)",
+      "Les républiques d’Amérique latine sont indépendantes, les chemins de fer transforment l’Europe et le traité de Waitangi (1840) ouvre la Nouvelle-Zélande.",
+      "Latin American republics gain independence, railways transform Europe, and the 1840 Treaty of Waitangi opens New Zealand.",
+      "Les premières grandes traversées maritimes vers l’Amérique du Nord et l’Océanie démarrent.",
+      "The first major ocean crossings to North America and Oceania begin.",
+      [T("treaty","e","#2563EB","eu5",[48.5,8],"Europe industrielle","Industrial Europe","Vapeur, chemins de fer et nations souveraines.","Steam, railways, and sovereign nations."),
+       T("treaty","o","#0EA5E9","na26",[41,-95],"États-Unis & Canada","United States & Canada","Conquête de l’Ouest.","Westward expansion."),
+       T("treaty","o","#D97706","coneS",[-24,-58],"Cône Sud & Brésil","Southern Cone & Brazil","Argentine, Uruguay, Chili, Brésil indépendants.","Independent Argentina, Uruguay, Chile, Brazil."),
+       T("treatySoft","o","#F59E0B","iberoM",[12,-85],"Aire ibéro-américaine métissée","Mestizo Ibero-America","Héritage linguistique et juridique ibérique.","Iberian linguistic and legal heritage."),
+       T("treaty","o","#10B981","anz",[-30,145],"Océanie européenne (Australie & NZ)","European Oceania (Australia & NZ)","Traité de Waitangi (1840) et colonies australiennes.","Treaty of Waitangi (1840) and Australian colonies.")],
+      [F([[53.3,-6.2],[43,-35],[40.7,-74]],"migsea","Traversées atlantiques (1840)","Atlantic Crossings (1840)","Premiers grands flux irlandais, britanniques et allemands vers l’Amérique.","Early Irish, British, and German sailings to North America."),
+       F([[51.5,-0.1],[-33.9,18.4],[-36.8,174.7]],"migsea","Voiliers → Australie & NZ (1840)","Ships → Australia & NZ (1840)","Peuplement britannique vers Sydney, Melbourne et Auckland.","British settlement voyages to Sydney, Melbourne, and Auckland.")],
+      [[51.51,-0.09,"Londres","London"],[-36.85,174.76,"Auckland (1840)","Auckland"]]),
+
+    E(1871,5,[[35,-11],[62,40]],"Unifications allemande & italienne (1871)","German & Italian Unifications (1871)",
+      "L’Italie achève son unité à Rome (1870) et l’Empire allemand est proclamé (1871), redessinant l’équilibre des puissances au cœur de l’Europe.",
+      "Italy completes unification in Rome (1870) and the German Empire is proclaimed (1871), reshaping the balance of power in Europe.",
+      "L’Europe des nations industrielles entre dans la Belle Époque.",
+      "Europe of industrial nation-states enters the Belle Époque.",
+      [T("treaty","e","#F59E0B","deIt",[48,11.5],"Allemagne & Italie unifiées","Unified Germany & Italy","Deux nouvelles grandes puissances nationales (1870–1871).","Two newly unified national powers (1870–71)."),
+       T("treaty","e","#2563EB","eu5",[48.5,5],"Nations d’Europe","European Nations","France, Royaume-Uni, Autriche-Hongrie, Espagne…","France, UK, Austria-Hungary, Spain…")],
+      [F([[45.5,12],[48.8,2.3],[51.5,7.5]],"mig","Exode rural & bassins industriels","Industrial Urban Migration","Mobilités internes vers Paris, la Ruhr et Londres.","Internal labor flows to Paris, the Ruhr, and London.")],
+      [[52.52,13.4,"Berlin (1871)","Berlin (1871)"],[41.89,12.48,"Rome (1870)","Rome (1870)"]]),
+
+    E(1900,5,[[-48,-135],[69,179]],"Grande Émigration européenne (1840–1914 · ~55–60 M)","Great European Emigration (1840–1914 · ~55–60M)",
+      "Entre 1840 et 1914, près de 55 à 60 millions d’Européens traversent les océans en paquebot, remodelant la démographie de l’Amérique du Nord, du Cône Sud et de l’Océanie.",
+      "Between 1840 and 1914, roughly 55–60 million Europeans cross the oceans by steamship, reshaping North America, the Southern Cone, and Oceania.",
+      "Ellis Island (New York), Buenos Aires, São Paulo, Sydney et le Transsibérien accueillent ce gigantesque mouvement.",
+      "Ellis Island (New York), Buenos Aires, São Paulo, Sydney, and the Trans-Siberian absorb this massive movement.",
+      [T("treaty","e","#2563EB","eu5",[49,10],"Europe (Foyer d’émigration)","Europe (Emigration Heartland)","Boom démographique et industrialisation.","Demographic boom and industrialization."),
+       T("treaty","o","#0EA5E9","na26",[42,-98],"Amérique du Nord (~35 M)","North America (~35M)","Ellis Island : Irlandais, Allemands, Italiens, Polonais, Nordiques.","Ellis Island: Irish, German, Italian, Polish, Nordic immigrants."),
+       T("treaty","o","#D97706","coneS",[-28,-60],"Cône Sud & Brésil (~12 M)","Southern Cone & Brazil (~12M)","Flux massifs d’Italie, d’Espagne et du Portugal vers l’Argentine, l’Uruguay et le Brésil.","Massive Italian, Spanish, and Portuguese inflows to Argentina, Uruguay, and Brazil."),
+       T("treatySoft","o","#F59E0B","iberoM",[14,-88],"Aire ibéro-américaine métissée","Mestizo Ibero-America","Héritage ibérique sur une base démographique majoritairement amérindienne et métissée.","Iberian heritage on a predominantly Indigenous and Mestizo base."),
+       T("treaty","o","#10B981","anz",[-28,138],"Océanie européenne (~4 M)","European Oceania (~4M)","Fédération australienne (1901) et Nouvelle-Zélande.","Australian Federation (1901) and New Zealand.")],
+      [F([[53.5,9.9],[51,-20],[40.7,-74]],"migsea","Paquebots (~35M) → USA & Canada","Steamships (~35M) → USA & Canada","Plus grand flux migratoire transatlantique vers Ellis Island et Québec.","Largest transatlantic migration flow to Ellis Island and Quebec."),
+       F([[44.4,8.9],[25,-25],[-23.5,-46.6],[-34.6,-58.4]],"migsea","Paquebots (~12M) → Cône Sud","Steamships (~12M) → Southern Cone","Émigration italienne, espagnole et portugaise vers Rio, Montevideo et Buenos Aires.","Italian, Spanish, and Portuguese migration to Rio, Montevideo, and Buenos Aires."),
+       F([[51.5,-0.1],[30,32.5],[-33.86,151.2]],"migsea","Paquebots (~4M) → Australie & NZ","Steamships (~4M) → Australia & NZ","Migration britannique et irlandaise vers Sydney, Melbourne et Auckland.","British and Irish migration to Sydney, Melbourne, and Auckland."),
+       F([[55.7,37.6],[55,73],[52.3,104.3],[43.1,131.9]],"mig","~5M Russie → Sibérie","~5M Russia → Siberia","Peuplement agricole et urbain terrestre le long du Transsibérien.","Overland agricultural and urban settlement along the Trans-Siberian.")],
+      [[40.7,-74.04,"Ellis Island (NY)","Ellis Island"],[-34.6,-58.38,"Buenos Aires","Buenos Aires"],[-33.86,151.21,"Sydney","Sydney"]]),
+
+    E(1916,6,[[-45,-105],[64,160]],"Première Guerre mondiale (1914–1918)","World War I (1914–1918)",
+      "L’Europe se déchire entre la Triple-Entente (appuyée par les Dominions d’Australie, Nouvelle-Zélande et Canada) et les Empires centraux.",
+      "Europe tears itself apart between the Triple Entente (backed by Australia, New Zealand, and Canada) and the Central Powers.",
+      "Verdun, la Somme, l’ANZAC et le front de l’Est saignent toute une génération.",
+      "Verdun, the Somme, ANZAC, and the Eastern Front bleed an entire generation.",
+      [T("treaty","e","#2563EB","ent",[47,2],"Triple-Entente & Alliés","Triple Entente & Allies","France, Royaume-Uni, Russie, Italie, Serbie.","France, UK, Russia, Italy, Serbia."),
+       T("treaty","e","#DC2626","cen",[50,15],"Empires centraux","Central Powers","Empire allemand, Autriche-Hongrie, Bulgarie, Empire ottoman.","German, Austro-Hungarian, Ottoman Empires."),
+       T("treaty","o","#10B981","anz",[-28,140],"Dominions ANZAC (Australie & NZ)","ANZAC Dominions (Australia & NZ)","Corps expéditionnaire d’Australie et de Nouvelle-Zélande.","Australian and New Zealand Army Corps.")],
+      [F([[51.2,2.8],[49.2,5.4],[47.5,7.3]],"war","Front de l’Ouest (Verdun)","Western Front (Verdun)","Ligne de tranchées de la mer du Nord à la Suisse.","Trench line from the North Sea to Switzerland."),
+       F([[56.5,24],[52,25.5],[48,25]],"war","Front de l’Est","Eastern Front","Grand front mobile de la Baltique aux Carpates.","Vast Eastern Front from the Baltic to the Carpathians."),
+       F([[-33.8,151.2],[12,45],[39,26]],"sea","Convois ANZAC → Méditerranée","ANZAC Convoys → Mediterranean","Transport maritime des troupes australiennes et néo-zélandaises.","Maritime transport of Australian and New Zealand forces.")],
+      [[49.16,5.38,"Verdun (1916)","Verdun (1916)"],[52.52,13.4,"Berlin","Berlin"]]),
+
+    E(1922,6,[[35,-11],[64,48]],"Europe redessinée (1919–1922) & URSS","Redrawn Europe (1919–1922) & USSR",
+      "Les traités de 1919–1920 dissolvent quatre empires et font renaître la Pologne, la Tchécoslovaquie, les États baltes et la Finlande, tandis que l’URSS est proclamée (1922).",
+      "The 1919–20 treaties dissolve four empires, restoring Poland, Czechoslovakia, the Baltic states, and Finland, while the USSR is formed (1922).",
+      "D’importants déplacements de populations accompagnent le tracé des nouvelles frontières.",
+      "Major population movements accompany the redrawing of national borders.",
+      [T("treaty","e","#2563EB","eu5",[49,10],"Nouvelles nations européennes","New European Nations","Europe des États-nations de l’entre-deux-guerres.","Interwar Europe of nation-states."),
+       T("treaty","e","#E11D48","ru26",[56,40],"URSS (1922)","USSR (1922)","Union soviétique issue de la révolution de 1917.","Soviet Union born from the 1917 revolution.")],
+      [F([[38.4,27.1],[39.5,22.5]],"mig","Échange gréco-turc (1923)","Greek-Turkish Exchange","Déplacement de 1,5 million de personnes autour de la mer Égée.","Displacement of 1.5 million people across the Aegean.")],
+      [[46.2,6.14,"Genève (SDN)","Geneva (LoN)"],[52.23,21.01,"Varsovie","Warsaw"]]),
+
+    E(1942,6,[[-45,-105],[64,160]],"Seconde Guerre mondiale : Expansion de l’Axe (1942)","World War II: Peak Axis Expansion (1942)",
+      "À l’automne 1942, l’Allemagne nazie et l’Axe contrôlent l’Europe continentale de l’Atlantique jusqu’à Stalingrad, face au Royaume-Uni, à l’URSS, aux États-Unis et à l’Australie.",
+      "In autumn 1942, Nazi Germany and the Axis control continental Europe from the Atlantic to Stalingrad, facing the UK, USSR, USA, and Australia.",
+      "Les convois atlantiques et la défense du Pacifique préparent la libération du continent.",
+      "Atlantic convoys and Pacific defense prepare the liberation of Europe.",
+      [T("treaty","e","#DC2626","axe",[50,15],"Allemagne nazie & Europe de l’Axe","Nazi Germany & Axis Europe","Occupation et régimes alliés de l’Atlantique à la Volga.","Occupation and Axis allies from Atlantic to Volga."),
+       T("treaty","e","#2563EB","euAs",[54,-2],"Royaume-Uni & Alliés","United Kingdom & Allies","Bastion britannique et résistances européennes.","British bastion and European resistance."),
+       T("treaty","e","#E11D48","ru26",[57,44],"URSS (Front de l’Est)","USSR (Eastern Front)","Défense de Moscou, Léningrad et Stalingrad.","Defense of Moscow, Leningrad, and Stalingrad."),
+       T("treaty","o","#10B981","anz",[-28,140],"Alliés du Pacifique (Australie & NZ)","Pacific Allies (Australia & NZ)","Engagement allié dans le Pacifique et en Europe.","Allied engagement in the Pacific and Europe.")],
+      [F([[52.5,13.4],[50.4,30.5],[48.7,44.5]],"war","Offensive de l’Axe → Stalingrad","Axis Offensive → Stalingrad","Poussée allemande jusqu’à la Volga (tournant de 1942–43).","German advance to the Volga (1942–43 turning point)."),
+       F([[44.6,-63.5],[52,-25],[53.4,-3]],"sea","Convois alliés de l’Atlantique","Allied Atlantic Convoys","Ravitaillement vital entre l’Amérique du Nord et la Grande-Bretagne.","Vital supply convoys between North America and Britain.")],
+      [[48.7,44.51,"Stalingrad (1942)","Stalingrad"],[51.51,-0.09,"Londres","London"]]),
+
+    E(1948,6,[[35,-11],[63,45]],"Libération, Déplacements (1945–48) & Plan Marshall","Liberation, Displacements (1945–48) & Marshall Plan",
+      "Après 1945, la reconstruction démocratique s’engage à l’Ouest avec le Plan Marshall tandis que plus de 12 millions d’Européens sont déplacés par les nouvelles frontières.",
+      "After 1945, democratic reconstruction begins in the West with the Marshall Plan while over 12 million Europeans are displaced by new borders.",
+      "La déclaration Schuman (1950) pose les bases de l’unification européenne.",
+      "The 1950 Schuman Declaration lays the foundations of European unity.",
+      [T("treaty","e","#2563EB","wBlc",[48,4],"Europe occidentale (Plan Marshall)","Western Europe (Marshall Plan)","Reconstruction démocratique et coopération économique.","Democratic reconstruction and economic cooperation."),
+       T("treaty","e","#E11D48","eBlc",[54,28],"Europe orientale & URSS","Eastern Europe & USSR","Zone d’influence soviétique d’après-guerre.","Postwar Soviet sphere of influence.")],
+      [F([[54,19],[52.5,13.4],[51,9.5]],"mig","Déplacements d’après-guerre (1945–48)","Postwar Displacements (1945–48)","Plus de 12 millions de civils déplacés lors du redécoupage des frontières.","Over 12 million civilians displaced by postwar border changes.")],
+      [[48.85,2.35,"Paris (Plan Marshall)","Paris"],[52.52,13.4,"Berlin","Berlin"]]),
+
+    E(1961,7,[[-45,-125],[66,170]],"Guerre froide, Rideau de Fer & CEE","Cold War, Iron Curtain & EEC",
+      "Le Mur de Berlin (1961) matérialise le Rideau de Fer entre le bloc occidental (OTAN, CEE/RFA, Australie & NZ) et le Pacte de Varsovie (URSS/RDA).",
+      "The Berlin Wall (1961) solidifies the Iron Curtain between the Western bloc (NATO, EEC/FRG, Australia & NZ) and the Warsaw Pact (USSR/GDR).",
+      "Les Trente Glorieuses entraînent d’importantes migrations de travail du Sud vers le Nord de l’Europe.",
+      "Postwar growth drives major labor migrations from Southern to Northern Europe.",
+      [T("treaty","e","#2563EB","wBlc",[48,4],"Bloc occidental (CEE / RFA / OTAN)","Western Bloc (EEC / FRG / NATO)","Traité de Rome (1957), alliance atlantique et Guyane française.","1957 Treaty of Rome, Atlantic alliance, and French Guiana."),
+       T("treaty","e","#E11D48","eBlc",[55,34],"Bloc soviétique (RDA / Varsovie)","Soviet Bloc (GDR / Warsaw Pact)","URSS et démocraties populaires.","USSR and Eastern Bloc states."),
+       T("treaty","o","#10B981","anz",[-28,140],"Océanie européenne (Australie & NZ)","European Oceania (Australia & NZ)","Alliés occidentaux du Pacifique (ANZUS).","Western Pacific allies (ANZUS).")],
+      [F([[54,10.8],[50,12],[46.5,16.5],[42,26]],"line","Rideau de Fer (1961)","Iron Curtain (1961)","Frontière fortifiée divisant l’Europe de la Baltique à l’Adriatique.","Fortified ideological divide across Europe."),
+       F([[40,-4],[46,3],[50.8,7]],"mig","Migrations de travail (Sud → Nord)","Labor Migration (South → North)","Travailleurs italiens, espagnols et portugais vers la France, la Suisse et la RFA.","Southern European workers moving to France, Switzerland, and West Germany.")],
+      [[52.52,13.4,"Mur de Berlin (1961)","Berlin Wall (1961)"],[50.85,4.35,"Bruxelles (CEE)","Brussels (EEC)"],[4.94,-52.33,"Guyane (FR · CEE)","French Guiana (FR · EEC)"]]),
+
+    E(1992,7,[[-45,-125],[66,170]],"Chute du Mur, Réunification & Maastricht (1992)","Fall of the Wall, Reunification & Maastricht (1992)",
+      "La chute du Mur de Berlin (1989) et la fin de l’URSS (1991) réunifient le continent ; le traité de Maastricht (1992) fonde l’Union européenne, de Berlin jusqu’à la Guyane française.",
+      "The fall of the Berlin Wall (1989) and end of the USSR (1991) reunite the continent; the 1992 Maastricht Treaty founds the European Union.",
+      "La liberté de circulation s’ouvre à travers l’Europe centrale et orientale.",
+      "Freedom of movement opens across Central and Eastern Europe.",
+      [T("treaty","e","#3B82F6","eu27",[49,10],"Union européenne (Maastricht)","European Union (Maastricht)","Citoyenneté européenne, marché unique et Guyane française.","European citizenship, single market, and French Guiana."),
+       T("treaty","e","#60A5FA","euAs",[51,24],"Europe associée & post-1989","Associated Europe","Transition démocratique après 1989–1991.","Democratic transition after 1989–91."),
+       T("treaty","e","#8B5CF6","ru26",[57,42],"Fédération de Russie","Russian Federation","Russie post-soviétique.","Post-Soviet Russia."),
+       T("treaty","o","#10B981","anz",[-28,140],"Océanie européenne (Australie & NZ)","European Oceania (Australia & NZ)","Démocraties parlementaires d’héritage européen.","Parliamentary democracies of European heritage.")],
+      [F([[52.2,21],[52.5,13.4],[51.5,-0.1]],"mig","Mobilités Est → Ouest (post-1989)","East → West Mobility (post-1989)","Nouvelles mobilités professionnelles et étudiantes à travers l’Europe réunifiée.","New professional and student mobility across reunited Europe.")],
+      [[50.85,5.69,"Maastricht (1992)","Maastricht (1992)"],[4.94,-52.33,"Guyane (FR · UE)","French Guiana (FR · EU)"]]),
+
+    E(2004,7,[[35,-11],[66,46]],"Grand élargissement de l’UE à l’Est (2004)","Great EU Enlargement to the East (2004)",
+      "Dix nouveaux États d’Europe centrale, balte et méditerranéenne rejoignent l’Union européenne, consacrant la réunification pacifique du continent et l’essor d’Erasmus.",
+      "Ten Central European, Baltic, and Mediterranean states join the European Union, sealing the continent’s peaceful reunification and Erasmus mobility.",
+      "La libre circulation des personnes et des étudiants relie Lisbonne à Varsovie et Tallinn.",
+      "Free movement of citizens and students connects Lisbon to Warsaw and Tallinn.",
+      [T("treaty","e","#3B82F6","eu27",[49.5,14],"Union européenne élargie (2004)","Enlarged European Union (2004)","Intégration de la Pologne, Tchéquie, Hongrie, Pays baltes, Slovaquie, Slovénie…","Integration of Poland, Czechia, Hungary, Baltic states, Slovakia, Slovenia…"),
+       T("treaty","e","#60A5FA","euAs",[54,-2],"Europe associée (hors UE)","Associated Non-EU Europe","Norvège, Suisse, Islande, Balkans, Ukraine.","Norway, Switzerland, Iceland, Balkans, Ukraine."),
+       T("treaty","e","#8B5CF6","ru26",[57,42],"Europe orientale & Russie","Eastern Europe & Russia","Espace slave oriental.","Eastern Slavic sphere.")],
+      [F([[52.2,21],[50.8,4.3],[48.8,2.3]],"mig","Mobilités européennes & Erasmus","European & Erasmus Mobility","Libre circulation étudiante et professionnelle dans l’UE élargie.","Student and professional mobility across the enlarged EU.")],
+      [[52.23,21.01,"Varsovie (UE 2004)","Warsaw (EU 2004)"],[50.85,4.35,"Bruxelles","Brussels"]]),
+
+    E(2026,7,[[-48,-125],[68,175]],"2026 : Civilisation européenne & Nations souveraines","2026: European Civilization & Sovereign Nations",
+      "Plus de 5 500 ans après les mégalithes, la civilisation européenne articule nations souveraines, Union européenne (dont la Guyane française), Amérique du Nord, Océanie (Australie & Nouvelle-Zélande) et Cône Sud.",
+      "Over 5,500 years after megalithic Europe, European civilization links sovereign nations, the EU (including French Guiana), North America, Oceania (Australia & New Zealand), and the Southern Cone.",
+      "Nuance clé : la Guyane française est territoire de l’UE (contrairement au Guyana et au Suriname) ; en Amérique latine, le Cône Sud (peuplement européen massif) se distingue de l’aire ibéro-américaine métissée.",
+      "Key nuance: French Guiana is EU territory (unlike Guyana & Suriname); in Latin America, the Southern Cone (major European settlement) is distinct from Mestizo Ibero-America.",
+      [T("treaty","e","#3B82F6","eu27",[49,11],"Union européenne (27 + Guyane)","European Union (27 + French Guiana)","Union de 27 nations souveraines incluant la Guyane française (région ultrapériphérique).","Union of 27 sovereign nations including French Guiana (EU outermost region)."),
+       T("treaty","e","#60A5FA","euAs",[54.5,-2],"Europe associée (hors UE)","Associated Non-EU Europe","Royaume-Uni, Suisse, Norvège, Islande, Balkans, Ukraine.","UK, Switzerland, Norway, Iceland, Balkans, Ukraine."),
+       T("treaty","e","#8B5CF6","ru26",[56.5,42],"Europe orientale & Eurasie russe","Eastern Europe & Russian Eurasia","Russie et Biélorussie : espace slave oriental cyrillique.","Russia and Belarus: Eastern Slavic sphere."),
+       T("treaty","o","#0EA5E9","na26",[42,-98],"Amérique du Nord","North America","États-Unis, Canada et Groenland.","US, Canada, and Greenland."),
+       T("treaty","o","#10B981","anz",[-28,140],"Océanie européenne (Australie & NZ)","European Oceania (Australia & NZ)","Australie et Nouvelle-Zélande : nations souveraines d’origine et de tradition européennes.","Australia and New Zealand: sovereign nations of European origin and tradition."),
+       T("treaty","o","#D97706","coneS",[-28,-60],"Cône Sud & Brésil","Southern Cone & Brazil","Argentine, Uruguay, Chili, Brésil, Costa Rica : forte immigration européenne (XIXe–XXe s.).","Argentina, Uruguay, Chile, Brazil, Costa Rica: major European immigration."),
+       T("treatySoft","o","#F59E0B","iberoM",[12,-86],"Aire ibéro-américaine métissée","Mestizo Ibero-America","Héritage linguistique et juridique ibérique sur une base majoritairement amérindienne et métissée.","Iberian linguistic/legal heritage on a predominantly Indigenous & Mestizo base.")],
+      [F([[48.8,2.3],[50.8,4.3],[52.5,13.4],[45.5,9.2]],"mig","Mobilités Schengen & Erasmus","Schengen & Erasmus Mobility","Libre circulation étudiante, culturelle et professionnelle en Europe.","Free movement of students and citizens across Europe."),
+       F([[48.8,2.3],[45,-35],[40.7,-74]],"sea","Échanges transatlantiques (Nord)","North Atlantic Exchanges","Liaisons maritimes, économiques et culturelles Europe ↔ Amérique du Nord.","Maritime, economic, and cultural links between Europe and North America."),
+       F([[38.7,-9.1],[4.94,-52.33],[-34.6,-58.4]],"sea","Axe Europe ↔ Guyane & Cône Sud","Europe ↔ Guiana & Southern Cone","Échanges euro-atlantiques via la Guyane française (UE) vers le Brésil et l’Argentine.","Euro-Atlantic exchanges via French Guiana (EU) to Brazil and Argentina."),
+       F([[43.3,5.4],[29.9,32.5],[-33.86,151.21]],"sea","Liaison Europe ↔ Australie & NZ","Europe ↔ Australia & NZ Link","Échanges maritimes, scientifiques et culturels avec l’Océanie européenne.","Maritime, scientific, and cultural links with European Oceania.")],
+      [[48.85,2.35,"Paris","Paris"],[50.85,4.35,"Bruxelles","Brussels"],[4.94,-52.33,"Guyane (FR · UE)","French Guiana (FR · EU)"],[40.71,-74,"New York","New York"],[-35.28,149.13,"Canberra","Canberra"],[-41.29,174.78,"Wellington","Wellington"]])
+  ].map((s, i) => ({ ...s, idx: i, items: s.items.map((it, j) => ({ ...it, id: `${i}_${j}` })) }));
+
+  /* ===== 4. STATE & HELPERS ===== */
+  const S = {
+    idx: 0, lang: "fr", theme: "system", lvl: "both", somScope: "all",
+    playing: false, speed: 1, playToken: 0, rafPlay: 0, stepStartTime: 0,
+    cam: true, worldBorders: true, flowsOn: true, animFlows: true, hover: true, cities: true, labels: true,
+    cats: new Set(["e", "c", "o"]), hiId: null, hoverHit: null, ratio: "16:9", posterTheme: "dark",
+    flowRaf: 0, land: [], byIso: new Map(), isoBox: new Map()
+  };
+
+  const L0 = () => (S.lang === "en" ? 1 : 0);
+  const fmtYr = (y) => (y < 0 ? (L0() ? `${Math.abs(y)} BCE` : `${Math.abs(y)} av. J.-C.`) : String(y));
+  const isDarkTheme = () => S.theme === "dark" || (S.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+  /* ===== 5. LEAFLET BOOT & NATURAL EARTH 110m -> 50m LOADER ===== */
+  let map = null;
+  try {
+    map = L.map("map", { center: [46.5, 11], zoom: 4, minZoom: 2, maxZoom: 9, zoomControl: false, attributionControl: false, worldCopyJump: false, maxBoundsViscosity: 0.7 });
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}", { noWrap: true, maxNativeZoom: 8, maxZoom: 9 }).addTo(map);
+  } catch (_) {}
+
+  function unwrapRing(ring) {
+    if (!ring || ring.length < 3) return [];
+    const out = [[ring[0][0], ring[0][1]]];
+    for (let i = 1; i < ring.length; i++) {
+      let lo = ring[i][0], prev = out[i - 1][0];
+      while (lo - prev > 180) lo -= 360;
+      while (lo - prev < -180) lo += 360;
+      out.push([lo, ring[i][1]]);
+    }
+    if (Math.abs(out[out.length - 1][0] - out[0][0]) > 90) return [];
+    return out;
+  }
+
+  function ingestTopo(topo) {
+    if (!window.topojson || !topo || !topo.objects) return;
+    const fc = topojson.feature(topo, topo.objects.countries);
+    const land = [], byIso = new Map(), isoBox = new Map();
+    for (const f of fc.features) {
+      const id = String(f.id ?? "").padStart(3, "0");
+      if (id === "010") continue;
+      const geoms = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      const rings = [];
+      let minLo = 999, minLa = 999, maxLo = -999, maxLa = -999;
+      for (const poly of geoms) {
+        for (const r of poly) {
+          let ur = unwrapRing(r);
+          if (ur.length < 3) continue;
+          const avgLon = ur.reduce((s, p) => s + p[0], 0) / ur.length;
+          if ((id === "643" || id === "242") && avgLon < -150) ur = ur.map(p => [p[0] + 360, p[1]]);
+          for (const p of ur) {
+            if (p[0] < minLo) minLo = p[0]; if (p[0] > maxLo) maxLo = p[0];
+            if (p[1] < minLa) minLa = p[1]; if (p[1] > maxLa) maxLa = p[1];
+          }
+          rings.push(ur); land.push(ur);
+        }
+      }
+      if (rings.length) { byIso.set(id, rings); isoBox.set(id, [minLo, minLa, maxLo, maxLa]); }
+    }
+    S.land = land; S.byIso = byIso; S.isoBox = isoBox;
+    reqDraw();
+  }
+
+  function loadAtlas(urls, cb) {
+    const [u, ...rest] = urls;
+    if (!u) return;
+    fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }).then(cb).catch(() => loadAtlas(rest, cb));
+  }
+  loadAtlas(["https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json", "https://unpkg.com/world-atlas@2/countries-110m.json"], ingestTopo);
+  setTimeout(() => loadAtlas(["https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json", "https://unpkg.com/world-atlas@2/countries-50m.json"], ingestTopo), 1200);
+
+  /* ===== 6. DUAL-CANVAS ENGINE (STATIC 1:50m + 60 FPS ANIMATED FLOWS & SHIPS) ===== */
+  const staticCv = document.getElementById("map-static-canvas"), sctx = staticCv.getContext("2d");
+  const flowCv = document.getElementById("map-flow-canvas"), fctx = flowCv.getContext("2d");
+  const landMaskCv = document.createElement("canvas"), lmctx = landMaskCv.getContext("2d");
+  const terrBufCv = document.createElement("canvas"), tctx = terrBufCv.getContext("2d");
+  let staticDirty = true, curDpr = 1, curW = 0, curH = 0, rafDraw = 0;
+
+  const FLOW_CFG = {
+    mig:    { core: "#FFB703", pulse: "#FFF4CC", casing: "rgba(10,14,24,0.84)", coreW: 4.5, casingW: 9.0, dashSpd: 48, pktSpd: 54, spacing: 95, tipL: 14, tipW: 11 },
+    sea:    { core: "#38BDF8", pulse: "#E0F7FF", casing: "rgba(8,18,32,0.78)",  coreW: 3.8, casingW: 8.0, dashSpd: 36, pktSpd: 40, spacing: 140, tipL: 11, tipW: 9 },
+    migsea: { core: "#F59E0B", pulse: "#FEF3C7", casing: "rgba(18,12,4,0.82)",  coreW: 4.0, casingW: 8.4, dashSpd: 38, pktSpd: 42, spacing: 140, tipL: 11, tipW: 9 },
+    war:    { core: "#EF4444", pulse: "#FFE4E8", casing: "rgba(24,8,14,0.82)",  coreW: 4.4, casingW: 8.8, dashSpd: 52, pktSpd: 58, spacing: 90, tipL: 14, tipW: 11 },
+    line:   { core: "#A78BFA", pulse: "#F3E8FF", casing: "rgba(12,10,24,0.82)", coreW: 3.6, casingW: 7.4, dashSpd: 14, pktSpd: 0,  spacing: 0,  tipL: 0,  tipW: 0 }
+  };
+
+  function chaikin(pts, iters = 2) {
+    let cur = pts;
+    for (let k = 0; k < iters; k++) {
+      if (!cur || cur.length < 3) return cur;
+      const nxt = [];
+      for (let i = 0; i < cur.length; i++) {
+        const a = cur[i], b = cur[(i + 1) % cur.length];
+        nxt.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+        nxt.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+      }
+      cur = nxt;
+    }
+    return cur;
+  }
+
+  function traceRingSafe(c, ring, proj) {
+    let prevLon = null;
+    for (let i = 0; i < ring.length; i++) {
+      const lon = ring[i][0], lat = ring[i][1], p = proj(lat, lon);
+      if (i === 0 || (prevLon !== null && Math.abs(lon - prevLon) > 80)) c.moveTo(p.x, p.y);
+      else c.lineTo(p.x, p.y);
+      prevLon = lon;
+    }
+    c.closePath();
+  }
+
+  function sampleCurveByLength(sPts, rType) {
+    let pts = [];
+    if (rType === "line" || sPts.length < 2) {
+      pts = sPts.slice();
+    } else if (sPts.length === 2) {
+      const a = sPts[0], b = sPts[1], mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+      const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1;
+      const curve = Math.min(70, dist * 0.22);
+      const cx = mx - (dy / dist) * curve, cy = my + (dx / dist) * curve;
+      const steps = Math.max(18, Math.min(48, Math.round(dist / 8)));
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, mt = 1 - t;
+        pts.push({ x: mt * mt * a.x + 2 * mt * t * cx + t * t * b.x, y: mt * mt * a.y + 2 * mt * t * cy + t * t * b.y });
+      }
+    } else {
+      const ext = [sPts[0], ...sPts, sPts[sPts.length - 1]];
+      for (let i = 1; i < ext.length - 2; i++) {
+        const p0 = ext[i - 1], p1 = ext[i], p2 = ext[i + 1], p3 = ext[i + 2];
+        const seg = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const steps = Math.max(10, Math.min(26, Math.round(seg / 10)));
+        for (let k = 0; k < steps; k++) {
+          const t = k / steps, t2 = t * t, t3 = t2 * t;
+          pts.push({
+            x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+            y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+          });
+        }
+      }
+      pts.push(sPts[sPts.length - 1]);
+    }
+    const cumLen = [0];
+    let totalLen = 0;
+    for (let i = 1; i < pts.length; i++) {
+      totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      cumLen.push(totalLen);
+    }
+    return { pts, cumLen, totalLen };
+  }
+
+  function pointAtDist(pts, cumLen, dist) {
+    const total = cumLen[cumLen.length - 1] || 0;
+    const d = Math.max(0, Math.min(total, dist));
+    let lo = 0, hi = cumLen.length - 2;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (cumLen[mid] <= d && d <= cumLen[mid + 1]) { lo = mid; break; }
+      if (cumLen[mid] < d) lo = mid + 1; else hi = mid - 1;
+    }
+    const idx = Math.max(0, Math.min(cumLen.length - 2, lo));
+    const a = pts[idx], b = pts[idx + 1], seg = (cumLen[idx + 1] - cumLen[idx]) || 1;
+    const f = (d - cumLen[idx]) / seg;
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+  }
+
+  function drawArrowhead(c, x, y, ang, len, wid, fillCol, strokeCol, strokeW) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.beginPath(); c.moveTo(len * 0.48, 0); c.lineTo(-len * 0.52, -wid * 0.5); c.lineTo(-len * 0.24, 0); c.lineTo(-len * 0.52, wid * 0.5); c.closePath();
+    c.lineJoin = "round"; c.lineWidth = strokeW; c.strokeStyle = strokeCol; c.stroke();
+    c.fillStyle = fillCol; c.fill(); c.restore();
+  }
+
+  /* 4 era-authentic mast-up ship silhouettes with animated V-wake */
+  function drawShipIcon(c, x, y, ang, yr, isHov, tSec) {
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    const flipX = dx < 0 ? -1 : 1;
+    const tilt = Math.max(-0.32, Math.min(0.32, Math.atan2(dy, Math.abs(dx))));
+    const sc = isHov ? 1.24 : 1.0;
+    c.save(); c.translate(x, y); c.scale(flipX * sc, sc); c.rotate(tilt);
+
+    const wShift = (tSec * 8) % 6;
+    c.strokeStyle = "rgba(224,247,255,0.72)"; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(-9, 3.5); c.lineTo(-17 - wShift * 0.5, 0.5); c.moveTo(-9, 4.5); c.lineTo(-17 - wShift * 0.5, 7.2); c.stroke();
+    c.lineJoin = "round"; c.lineCap = "round";
+
+    if (yr < 700) {
+      c.fillStyle = "#B45309"; c.strokeStyle = "#0F172A"; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-10, 1); c.quadraticCurveTo(0, 6.5, 11, 0.5); c.lineTo(13, -3.5); c.lineTo(8, 1.5); c.lineTo(-9, 1.5); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#FFFBEB"; c.strokeStyle = "#0F172A"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-5.5, -9); c.quadraticCurveTo(2, -10, 6.5, -8.5); c.quadraticCurveTo(7.5, -4, 5, -1.5); c.lineTo(-4.5, -2); c.closePath(); c.fill(); c.stroke();
+    } else if (yr < 1400) {
+      c.fillStyle = "#92400E"; c.strokeStyle = "#0F172A"; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-11, -2); c.quadraticCurveTo(-8, 5, 0, 5); c.quadraticCurveTo(8, 5, 12, -4); c.lineTo(9, 1); c.lineTo(-8, 1); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#FEF3C7"; c.strokeStyle = "#0F172A"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-5, -10); c.lineTo(6, -10); c.quadraticCurveTo(7.5, -5.5, 5, -1.5); c.lineTo(-4.5, -1.5); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = "#DC2626"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-1, -9.5); c.lineTo(-0.5, -2); c.moveTo(3, -9.5); c.lineTo(3, -2); c.stroke();
+    } else if (yr < 1850) {
+      c.fillStyle = "#78350F"; c.strokeStyle = "#0F172A"; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-11, -3); c.lineTo(-6, -1); c.lineTo(10, -1); c.lineTo(13, -3.5); c.lineTo(8, 4.5); c.lineTo(-9, 4.5); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#FFFFFF"; c.strokeStyle = "#0F172A"; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(-5, -11); c.quadraticCurveTo(0, -12, 2, -10); c.quadraticCurveTo(3, -5, 1, -1.5); c.lineTo(-5, -1.5); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(3, -9.5); c.quadraticCurveTo(7.5, -10, 9.5, -8); c.quadraticCurveTo(10, -4.5, 8, -1.5); c.lineTo(3, -1.5); c.closePath(); c.fill(); c.stroke();
+    } else {
+      c.fillStyle = "#0F172A"; c.strokeStyle = "#E2E8F0"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-12, 0.5); c.lineTo(12, 0.5); c.lineTo(14.5, -2); c.lineTo(10, 4.8); c.lineTo(-10.5, 4.8); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#F8FAFC"; c.strokeStyle = "#0F172A"; c.lineWidth = 1;
+      c.fillRect(-8.5, -3.2, 16, 3.6); c.strokeRect(-8.5, -3.2, 16, 3.6);
+      c.fillStyle = "#EF4444"; c.fillRect(-5, -7.2, 3, 4); c.fillRect(0.5, -7.2, 3, 4);
+      const puff = (tSec * 6) % 5;
+      c.fillStyle = "rgba(248,250,252,0.75)";
+      c.beginPath(); c.arc(-5 - puff, -9 - puff * 0.3, 1.8, 0, Math.PI * 2); c.arc(0.5 - puff, -9 - puff * 0.3, 1.6, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  function drawAnimatedFlows(c, w, h, proj, isDark, sc, hoverHit, nowMs, isPoster = false) {
+    if (!S.flowsOn || !sc.flows || !sc.flows.length) return;
+    const tSec = (S.animFlows && !isPoster) ? nowMs * 0.001 : (isPoster ? 1.2 : 0);
+    const l = L0(), boxes = [];
+
+    for (let i = 0; i < sc.flows.length; i++) {
+      const fl = sc.flows[i], cfg = FLOW_CFG[fl.type] || FLOW_CFG.sea;
+      const isHov = !isPoster && hoverHit && hoverHit.kind === "flow" && hoverHit.index === i;
+      const sPts = fl.pts.map(p => proj(p[0], p[1]));
+      const { pts, cumLen, totalLen } = sampleCurveByLength(sPts, fl.type);
+      if (totalLen < 18) continue;
+
+      const trace = () => { c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for (let k = 1; k < pts.length; k++) c.lineTo(pts[k].x, pts[k].y); };
+      c.save(); c.lineCap = "round"; c.lineJoin = "round";
+      trace(); c.strokeStyle = cfg.casing; c.lineWidth = cfg.casingW + (isHov ? 2.5 : 0); c.stroke();
+
+      if (fl.type === "line") {
+        trace(); c.setLineDash([12, 8]); c.lineDashOffset = -(tSec * cfg.dashSpd);
+        c.strokeStyle = cfg.core; c.lineWidth = cfg.coreW; c.stroke(); c.setLineDash([]);
+      } else if (fl.type === "sea" || fl.type === "migsea") {
+        trace(); c.strokeStyle = isHov ? "#FDE68A" : cfg.core; c.globalAlpha = isHov ? 0.85 : 0.45; c.lineWidth = cfg.coreW + (isHov ? 1.4 : 0); c.stroke(); c.globalAlpha = 1;
+        trace(); c.setLineDash([9, 15]); c.lineDashOffset = -(tSec * cfg.dashSpd);
+        c.strokeStyle = cfg.pulse; c.lineWidth = 2.2; c.stroke(); c.setLineDash([]);
+        const spacing = Math.max(135, Math.min(220, totalLen / 2));
+        const offset = (tSec * cfg.pktSpd) % spacing;
+        let drawnShips = 0;
+        for (let d = offset; d < totalLen - 18 && drawnShips < 3; d += spacing) {
+          if (d < 16) continue;
+          const sp = pointAtDist(pts, cumLen, d);
+          drawShipIcon(c, sp.x, sp.y, sp.angle, sc.yr, isHov, tSec);
+          drawnShips++;
+        }
+        if (!drawnShips) {
+          const midShip = pointAtDist(pts, cumLen, totalLen * 0.5);
+          drawShipIcon(c, midShip.x, midShip.y, midShip.angle, sc.yr, isHov, tSec);
+        }
+        const endPt = pointAtDist(pts, cumLen, totalLen - 2);
+        drawArrowhead(c, endPt.x, endPt.y, endPt.angle, cfg.tipL, cfg.tipW, isHov ? "#FDE68A" : cfg.core, cfg.casing, 2.2);
+      } else {
+        trace(); c.strokeStyle = isHov ? "#FDE68A" : cfg.core; c.globalAlpha = isHov ? 0.9 : 0.6; c.lineWidth = cfg.coreW + (isHov ? 1.8 : 0); c.stroke(); c.globalAlpha = 1;
+        trace(); c.setLineDash([11, 17]); c.lineDashOffset = -(tSec * cfg.dashSpd);
+        c.strokeStyle = cfg.pulse; c.lineWidth = cfg.coreW * 0.68; c.stroke(); c.setLineDash([]);
+
+        const offset = (tSec * cfg.pktSpd) % cfg.spacing;
+        for (let d = offset; d < totalLen - 14; d += cfg.spacing) {
+          if (d < 10) continue;
+          for (const [d0, d1, al] of [[24, 15, 0.25], [15, 8, 0.55], [8, 2, 0.95]]) {
+            if (d - d0 < 0) continue;
+            const pA = pointAtDist(pts, cumLen, d - d0), pB = pointAtDist(pts, cumLen, d - d1);
+            c.beginPath(); c.moveTo(pA.x, pA.y); c.lineTo(pB.x, pB.y);
+            c.strokeStyle = cfg.pulse; c.globalAlpha = al; c.lineWidth = cfg.coreW * 0.88; c.stroke();
+          }
+          c.globalAlpha = 1;
+          const hd = pointAtDist(pts, cumLen, d);
+          drawArrowhead(c, hd.x, hd.y, hd.angle, cfg.tipL * 0.82, cfg.tipW * 0.82, cfg.pulse, cfg.casing, 2.2);
+        }
+        const orig = pts[0], pulseR = 6 + ((tSec * 1.4) % 1) * 12, pulseA = 1 - ((tSec * 1.4) % 1);
+        c.beginPath(); c.arc(orig.x, orig.y, pulseR, 0, Math.PI * 2);
+        c.strokeStyle = cfg.core; c.globalAlpha = pulseA * 0.85; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1;
+        c.beginPath(); c.arc(orig.x, orig.y, 4.2, 0, Math.PI * 2);
+        c.fillStyle = cfg.pulse; c.fill(); c.lineWidth = 1.6; c.strokeStyle = cfg.casing; c.stroke();
+        const endPt = pointAtDist(pts, cumLen, totalLen - 2);
+        drawArrowhead(c, endPt.x, endPt.y, endPt.angle, cfg.tipL, cfg.tipW, cfg.core, cfg.casing, 2.6);
+      }
+
+      if (S.labels && totalLen > 75) {
+        const mid = pointAtDist(pts, cumLen, totalLen * 0.5);
+        const icon = (fl.type === "sea" || fl.type === "migsea") ? "⛵ " : (fl.type === "war" ? "⚔ " : (fl.type === "line" ? "━ " : "➜ "));
+        const lbl = icon + (l ? fl.ne : fl.nf);
+        c.font = "700 10.6px -apple-system,BlinkMacSystemFont,sans-serif";
+        const tw = c.measureText(lbl).width + 14, th = 20;
+        const bx = mid.x - tw * 0.5, by = mid.y - th - 10;
+        const hit = boxes.some(b => !(bx + tw < b[0] || bx > b[2] || by + th < b[1] || by > b[3]));
+        if (!hit && bx > 8 && bx + tw < w - 8 && by > 8 && by + th < h - 8) {
+          boxes.push([bx - 4, by - 4, bx + tw + 4, by + th + 4]);
+          c.beginPath(); c.roundRect(bx, by, tw, th, 99);
+          c.fillStyle = isDark ? "rgba(11,17,30,0.88)" : "rgba(255,255,255,0.92)"; c.fill();
+          c.strokeStyle = cfg.core; c.lineWidth = 1.2; c.stroke();
+          c.fillStyle = isDark ? "#F8FAFC" : "#0F172A"; c.textAlign = "center"; c.textBaseline = "middle";
+          c.fillText(lbl, mid.x, by + th * 0.5 + 0.5);
+        }
+      }
+      c.restore();
+    }
+  }
+
+  function renderStaticLayers(c, w, h, dpr, proj, isDark, sc, hoverHit) {
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (landMaskCv.width !== pw || landMaskCv.height !== ph) {
+      landMaskCv.width = pw; landMaskCv.height = ph;
+      terrBufCv.width = pw; terrBufCv.height = ph;
+    }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+
+    lmctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lmctx.clearRect(0, 0, w, h);
+    if (S.land.length) {
+      lmctx.beginPath();
+      for (const r of S.land) traceRingSafe(lmctx, r, proj);
+      lmctx.fillStyle = "#000"; lmctx.fill("nonzero");
+    }
+
+    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tctx.clearRect(0, 0, w, h);
+    const vis = sc.items.filter(it => S.cats.has(it.cat));
+    const isModern = sc.yr >= 1840;
+
+    for (const it of vis) {
+      const isHi = S.hiId === it.id || (hoverHit && hoverHit.it && hoverHit.it.id === it.id);
+      tctx.save();
+      if ((it.kind === "treaty" || it.kind === "treatySoft") && ISO[it.key]) {
+        const isSoft = it.kind === "treatySoft";
+        for (const iso of ISO[it.key]) {
+          const rings = S.byIso.get(iso);
+          if (!rings) continue;
+          const isoHi = isHi || (hoverHit && hoverHit.iso === iso);
+          tctx.beginPath();
+          for (const r of rings) traceRingSafe(tctx, r, proj);
+          tctx.fillStyle = it.col;
+          tctx.globalAlpha = isoHi ? (isSoft ? 0.38 : 0.56) : (isSoft ? 0.22 : (S.lvl === "nat" ? 0.28 : 0.38));
+          tctx.fill("nonzero");
+          if (isSoft) tctx.setLineDash([4, 4]);
+          tctx.globalAlpha = isoHi ? 0.96 : (isSoft ? 0.52 : (S.lvl === "bloc" ? 0.32 : 0.78));
+          tctx.strokeStyle = isoHi ? "#FDE68A" : (isDark ? "rgba(255,255,255,0.58)" : "rgba(15,23,42,0.52)");
+          tctx.lineWidth = isoHi ? 1.9 : (isSoft ? 0.9 : 1.15);
+          tctx.stroke();
+          tctx.setLineDash([]);
+        }
+      } else if (P[it.key]) {
+        const polys = P[it.key].map(poly => chaikin(poly, 2));
+        const passes = it.kind === "halo" ? [[18, 0.11], [8, 0.17], [0, isHi ? 0.44 : 0.28]] : [[0, isHi ? 0.48 : 0.34]];
+        for (const [lw, al] of passes) {
+          tctx.beginPath();
+          for (const poly of polys) {
+            poly.forEach((pt, idx) => { const p = proj(pt[0], pt[1]); if (idx === 0) tctx.moveTo(p.x, p.y); else tctx.lineTo(p.x, p.y); });
+            tctx.closePath();
+          }
+          if (lw > 0) {
+            tctx.strokeStyle = it.col; tctx.globalAlpha = al; tctx.lineWidth = lw; tctx.lineJoin = "round"; tctx.stroke();
+          } else {
+            tctx.fillStyle = it.col; tctx.globalAlpha = al; tctx.fill("nonzero");
+            tctx.globalAlpha = isHi ? 0.96 : 0.8; tctx.strokeStyle = isHi ? "#FDE68A" : it.col; tctx.lineWidth = isHi ? 2.2 : 1.65; tctx.stroke();
+          }
+        }
+      }
+      tctx.restore();
+    }
+
+    if (S.land.length) {
+      tctx.save(); tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.globalCompositeOperation = "destination-in"; tctx.drawImage(landMaskCv, 0, 0); tctx.restore();
+    }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(terrBufCv, 0, 0); c.restore();
+
+    if (S.worldBorders && S.land.length) {
+      c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.beginPath();
+      for (const r of S.land) traceRingSafe(c, r, proj);
+      c.strokeStyle = isDark ? (isModern ? "rgba(255,255,255,0.36)" : "rgba(255,255,255,0.22)") : (isModern ? "rgba(20,35,60,0.34)" : "rgba(20,35,60,0.20)");
+      c.lineWidth = isModern ? 0.9 : 0.72;
+      c.stroke(); c.restore();
+    }
+
+    if ((sc.yr === 1000 || sc.yr === 1215 || sc.yr === 1350) && P.hre) {
+      c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const sm = chaikin(P.hre[0], 2);
+      c.beginPath();
+      sm.forEach((pt, idx) => { const p = proj(pt[0], pt[1]); if (idx === 0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y); });
+      c.closePath(); c.setLineDash([7, 5]); c.strokeStyle = "#F0D28C"; c.lineWidth = 2; c.stroke(); c.restore();
+    }
+
+    const l = L0(), lBoxes = [];
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (S.labels) {
+      c.save(); c.textAlign = "center"; c.textBaseline = "middle";
+      if (isModern && S.lvl !== "bloc") {
+        c.font = "600 10.4px -apple-system,BlinkMacSystemFont,sans-serif";
+        for (const [iso, meta] of Object.entries(NAT_META)) {
+          const p = proj(meta[3][0], meta[3][1]);
+          if (p.x < 30 || p.x > w - 30 || p.y < 30 || p.y > h - 30) continue;
+          const txt = meta[l], tw = c.measureText(txt).width + 8;
+          if (lBoxes.some(b => !(p.x + tw / 2 < b[0] || p.x - tw / 2 > b[2] || p.y + 8 < b[1] || p.y - 8 > b[3]))) continue;
+          lBoxes.push([p.x - tw / 2, p.y - 8, p.x + tw / 2, p.y + 8]);
+          c.lineWidth = 3; c.strokeStyle = isDark ? "rgba(8,14,26,0.88)" : "rgba(255,255,255,0.92)"; c.strokeText(txt, p.x, p.y);
+          c.fillStyle = isDark ? "#E2E8F0" : "#0F172A"; c.fillText(txt, p.x, p.y);
+        }
+      }
+      if (S.lvl !== "nat") {
+        c.font = "700 11.4px -apple-system,BlinkMacSystemFont,sans-serif";
+        for (const it of vis) {
+          const p = proj(it.ctr[0], it.ctr[1]);
+          if (p.x < 30 || p.x > w - 30 || p.y < 30 || p.y > h - 30) continue;
+          const txt = l ? it.ne : it.nf, tw = c.measureText(txt).width + 10;
+          if (lBoxes.some(b => !(p.x + tw / 2 < b[0] || p.x - tw / 2 > b[2] || p.y + 9 < b[1] || p.y - 9 > b[3]))) continue;
+          lBoxes.push([p.x - tw / 2, p.y - 9, p.x + tw / 2, p.y + 9]);
+          c.lineWidth = 3.2; c.strokeStyle = isDark ? "rgba(8,14,26,0.88)" : "rgba(255,255,255,0.92)"; c.strokeText(txt, p.x, p.y);
+          c.fillStyle = isDark ? "#F8FAFC" : "#0F172A"; c.fillText(txt, p.x, p.y);
+        }
+      }
+      c.restore();
+    }
+
+    if (S.cities) {
+      c.save();
+      for (const ct of sc.cities || []) {
+        const p = proj(ct[0], ct[1]);
+        if (p.x < 10 || p.x > w - 10 || p.y < 10 || p.y > h - 10) continue;
+        c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        c.fillStyle = "#F8FAFC"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = "#0F172A"; c.stroke();
+        if (S.labels) {
+          c.font = "600 10.5px -apple-system,BlinkMacSystemFont,sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
+          const txt = ct[2 + l];
+          c.lineWidth = 2.8; c.strokeStyle = isDark ? "rgba(8,14,26,0.88)" : "rgba(255,255,255,0.92)"; c.strokeText(txt, p.x + 7, p.y);
+          c.fillStyle = isDark ? "#E2E8F0" : "#0F172A"; c.fillText(txt, p.x + 7, p.y);
+        }
+      }
+      c.restore();
+    }
+  }
+
+  function reqDraw() {
+    staticDirty = true;
+    if (!rafDraw) rafDraw = requestAnimationFrame(() => { rafDraw = 0; draw(performance.now()); });
+  }
+
+  function draw(nowMs = performance.now()) {
+    if (!map) return;
+    const r = document.getElementById("map").getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 820 ? 1.5 : 2);
+    const w = Math.round(r.width), h = Math.round(r.height);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+
+    if (staticCv.width !== pw || staticCv.height !== ph) {
+      staticCv.width = pw; staticCv.height = ph; staticCv.style.width = w + "px"; staticCv.style.height = h + "px";
+      flowCv.width = pw; flowCv.height = ph; flowCv.style.width = w + "px"; flowCv.style.height = h + "px";
+      staticDirty = true;
+    }
+    curW = w; curH = h; curDpr = dpr;
+    const proj = (la, lo) => map.latLngToContainerPoint([la, lo]);
+
+    if (staticDirty) {
+      renderStaticLayers(sctx, w, h, dpr, proj, isDarkTheme(), SCENES[S.idx], S.hoverHit);
+      staticDirty = false;
+    }
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.clearRect(0, 0, w, h);
+    drawAnimatedFlows(fctx, w, h, proj, isDarkTheme(), SCENES[S.idx], S.hoverHit, nowMs, false);
+    ensureFlowAnimLoop();
+  }
+
+  function ensureFlowAnimLoop() {
+    const sc = SCENES[S.idx];
+    const shouldRun = S.flowsOn && S.animFlows && sc.flows && sc.flows.length > 0 && !document.hidden;
+    if (shouldRun && !S.flowRaf) {
+      const flowTick = (now) => {
+        const curSc = SCENES[S.idx];
+        if (!S.flowsOn || !S.animFlows || document.hidden || !curSc.flows || !curSc.flows.length) { S.flowRaf = 0; return; }
+        if (map && flowCv.width > 0 && curW > 0) {
+          fctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+          fctx.clearRect(0, 0, curW, curH);
+          drawAnimatedFlows(fctx, curW, curH, (la, lo) => map.latLngToContainerPoint([la, lo]), isDarkTheme(), curSc, S.hoverHit, now, false);
+        }
+        S.flowRaf = requestAnimationFrame(flowTick);
+      };
+      S.flowRaf = requestAnimationFrame(flowTick);
+    } else if (!shouldRun && S.flowRaf) {
+      cancelAnimationFrame(S.flowRaf); S.flowRaf = 0;
+    }
+  }
+  document.addEventListener("visibilitychange", ensureFlowAnimLoop);
+
+  /* ===== 7. HOVER INSPECTION & CLICK HIT-TESTING ===== */
+  function segDistPx(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+    if (!l2) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function hitTest(pt) {
+    const sc = SCENES[S.idx];
+    if (S.cities) {
+      for (const ct of sc.cities || []) {
+        const p = map.latLngToContainerPoint([ct[0], ct[1]]);
+        if (Math.hypot(pt.x - p.x, pt.y - p.y) <= 14) return { kind: "city", city: ct };
+      }
+    }
+    if (S.flowsOn && sc.flows) {
+      for (let i = 0; i < sc.flows.length; i++) {
+        const fl = sc.flows[i], sPts = fl.pts.map(p => map.latLngToContainerPoint([p[0], p[1]]));
+        const { pts } = sampleCurveByLength(sPts, fl.type);
+        for (let k = 0; k < pts.length - 1; k++) {
+          if (segDistPx(pt.x, pt.y, pts[k].x, pts[k].y, pts[k + 1].x, pts[k + 1].y) <= 14) return { kind: "flow", index: i, flow: fl };
+        }
+      }
+    }
+    if (sc.yr >= 1840 && S.lvl !== "bloc") {
+      for (const [iso, meta] of Object.entries(NAT_META)) {
+        const p = map.latLngToContainerPoint(meta[3]);
+        if (Math.hypot(pt.x - p.x, pt.y - p.y) <= 30) return { kind: "nation", iso, meta };
+      }
+    }
+    let best = null, bestD = 84;
+    for (const it of sc.items.filter(x => S.cats.has(x.cat))) {
+      const p = map.latLngToContainerPoint(it.ctr), d = Math.hypot(pt.x - p.x, pt.y - p.y);
+      if (d < bestD) { bestD = d; best = it; }
+    }
+    return best ? { kind: "item", it: best } : null;
+  }
+
+  const tipEl = document.getElementById("hover-tooltip");
+  function hitMeta(hit) {
+    const l = L0();
+    if (hit.kind === "flow") return [TX.flowB[hit.flow.type][l], l ? hit.flow.ne : hit.flow.nf, l ? hit.flow.de : hit.flow.df];
+    if (hit.kind === "city") return [l ? "Historical City" : "Cité historique", hit.city[2 + l], fmtYr(SCENES[S.idx].yr)];
+    if (hit.kind === "nation") return [l ? "Sovereign Nation" : "Nation souveraine", hit.meta[l], hit.meta[2]];
+    return [TX.catB[hit.it.cat][l], l ? hit.it.ne : hit.it.nf, l ? hit.it.de : hit.it.df];
+  }
+
+  if (map) {
+    map.on("mousemove", (e) => {
+      if (!S.hover) return;
+      const hit = hitTest(e.containerPoint);
+      const key = hit ? `${hit.kind}_${hit.index ?? hit.iso ?? hit.it?.id ?? ""}` : "";
+      const prevKey = S.hoverHit ? `${S.hoverHit.kind}_${S.hoverHit.index ?? S.hoverHit.iso ?? S.hoverHit.it?.id ?? ""}` : "";
+      S.hoverHit = hit;
+      map.getContainer().style.cursor = hit ? "pointer" : "";
+      if (!hit) { tipEl.hidden = true; } else {
+        const [b, t, s] = hitMeta(hit);
+        tipEl.innerHTML = `<div class="ht-badge">${b}</div><div class="ht-title">${t}</div><div class="ht-sub">${s}</div>`;
+        tipEl.hidden = false;
+        tipEl.style.left = Math.max(10, Math.min(window.innerWidth - tipEl.offsetWidth - 14, e.originalEvent.clientX + 16)) + "px";
+        tipEl.style.top = Math.max(10, Math.min(window.innerHeight - tipEl.offsetHeight - 14, e.originalEvent.clientY + 16)) + "px";
+      }
+      if (key !== prevKey) reqDraw();
+    });
+    map.on("mouseout", () => { S.hoverHit = null; tipEl.hidden = true; reqDraw(); });
+    map.on("click", (e) => {
+      const hit = hitTest(e.containerPoint), ic = document.getElementById("inspect-card");
+      if (!hit) { ic.hidden = true; return; }
+      const [b, t, s] = hitMeta(hit);
+      document.getElementById("ic-badge").textContent = b;
+      document.getElementById("ic-title").textContent = t;
+      document.getElementById("ic-sub").textContent = s;
+      ic.hidden = false;
+    });
+    map.on("move zoom resize", reqDraw);
+    new ResizeObserver(() => { map.invalidateSize(); reqDraw(); }).observe(document.getElementById("map"));
+  }
+
+  /* ===== 8. UI SYNC, YOUTUBE CHAPTER BAR & PLAYBACK ===== */
+  function renderFlowLegend(el, sc = null) {
+    const l = L0();
+    const types = sc ? [...new Set((S.flowsOn ? sc.flows : []).map(f => f.type))] : ["mig", "sea", "migsea", "war", "line"];
+    if (sc && !types.length) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = types.map(t => `<span class="flow-leg-item"><span class="flow-leg-sw" style="background:${FLOW_CFG[t].core}"></span>${TX.flowB[t][l]}</span>`).join("");
+  }
+
+  function buildChapterBar() {
+    const scEl = document.getElementById("yt-scrubber");
+    scEl.querySelectorAll(".yt-seg").forEach(n => n.remove());
+    CHAPS.forEach((_, ci) => {
+      const cnt = SCENES.filter(s => s.ch === ci).length;
+      const seg = document.createElement("div");
+      seg.className = "yt-seg"; seg.dataset.ch = ci; seg.style.flex = String(cnt);
+      seg.innerHTML = `<div class="yt-hov-fill" style="width:0%"></div><div class="yt-fill" style="width:0%"></div>`;
+      scEl.insertBefore(seg, document.getElementById("yt-thumb"));
+    });
+  }
+
+  function updateScrubberVisual(hovIdx = null) {
+    const scEl = document.getElementById("yt-scrubber");
+    document.getElementById("yt-thumb").style.left = ((S.idx / (SCENES.length - 1)) * 100) + "%";
+    scEl.setAttribute("aria-valuenow", String(S.idx));
+    scEl.querySelectorAll(".yt-seg").forEach(seg => {
+      const ci = Number(seg.dataset.ch);
+      const idxs = SCENES.map((s, i) => s.ch === ci ? i : -1).filter(i => i >= 0);
+      const minI = idxs[0], maxI = idxs[idxs.length - 1];
+      let fill = 0;
+      if (S.idx > maxI) fill = 100;
+      else if (S.idx >= minI) fill = ((S.idx - minI + 0.5) / idxs.length) * 100;
+      seg.querySelector(".yt-fill").style.width = Math.min(100, fill) + "%";
+      const isH = hovIdx !== null && SCENES[hovIdx].ch === ci;
+      seg.classList.toggle("is-hov", isH);
+      seg.querySelector(".yt-hov-fill").style.width = isH ? "100%" : "0%";
+    });
+  }
+
+  function syncUI() {
+    const sc = SCENES[S.idx], l = L0(), ch = CHAPS[sc.ch];
+    document.documentElement.classList.toggle("theme-light", !isDarkTheme());
+    document.documentElement.classList.toggle("theme-dark", isDarkTheme());
+    const mapText = [
+      ["txSub","sub"],["txProp","prop"],["txLvM","lvM"],["txLvN","lvN"],["txLvB","lvB"],["txShareBtn","shareBtn"],
+      ["txSomT","somT"],["txScA","scA"],["txScC","scC"],["txFltT","fltT"],["txCatE","catE"],["txCatC","catC"],
+      ["txCatO","catO"],["txSwW","swW"],["txSwF","swF"],["txSwAnim","swAnim"],["txSwHov","swHov"],["txSwC","swC"],
+      ["txSwL","swL"],["txRst","rst"],["txSetT","setT"],["txThL","thL"],["txThS","thS"],["txThLi","thLi"],
+      ["txThD","thD"],["txLgL","lgL"],["txCam","cam"],["txShT","shT"]
+    ];
+    for (const [id, k] of mapText) document.getElementById(id).textContent = TX[k][l];
+
+    document.getElementById("dYr").textContent = fmtYr(sc.yr);
+    document.getElementById("dStp").textContent = `${S.idx + 1} / ${SCENES.length}`;
+    document.getElementById("dTi").textContent = l ? sc.te : sc.tf;
+    document.getElementById("dEra").textContent = `${ch[0]} · ${ch[1 + l]}`;
+    document.getElementById("step-counter").textContent = `${S.idx + 1}/${SCENES.length}`;
+    document.getElementById("mob-sum-tx").textContent = `${fmtYr(sc.yr)} · ${l ? "Context & Realms" : "Contexte & Royaumes"}`;
+    document.getElementById("ctx-desc").textContent = l ? sc.de : sc.df;
+    document.getElementById("ctx-repere").textContent = l ? sc.re : sc.rf;
+    renderFlowLegend(document.getElementById("ctx-flow-leg"), sc);
+    renderFlowLegend(document.getElementById("flt-flow-leg"), null);
+
+    const list = document.getElementById("ctx-list");
+    list.innerHTML = "";
+    for (const it of sc.items.filter(x => S.cats.has(x.cat))) {
+      const card = document.createElement("div");
+      card.className = "t-card" + (S.hiId === it.id ? " hi" : "");
+      card.innerHTML = `<div class="t-top"><span class="t-name"><span class="t-dot" style="background:${it.col}"></span>${l ? it.ne : it.nf}</span><span class="t-tag">${TX.catB[it.cat][l]}</span></div><div class="t-sub">${l ? it.de : it.df}</div>`;
+      card.addEventListener("mouseenter", () => { S.hiId = it.id; reqDraw(); });
+      card.addEventListener("mouseleave", () => { S.hiId = null; reqDraw(); });
+      card.addEventListener("click", () => { if (map) map.flyTo(it.ctr, 4.5, { duration: 0.7 }); });
+      list.appendChild(card);
+    }
+    document.getElementById("flt-dot").hidden = !(S.cats.size < 3 || !S.worldBorders || !S.flowsOn || !S.animFlows || !S.cities || !S.labels);
+    updateScrubberVisual();
+  }
+
+  function renderEra(idx, fly = true) {
+    S.idx = Math.max(0, Math.min(SCENES.length - 1, idx));
+    S.hiId = null; S.hoverHit = null; tipEl.hidden = true;
+    document.getElementById("inspect-card").hidden = true;
+    syncUI();
+    if (fly && S.cam && map) {
+      try {
+        map.stop();
+        if (SCENES[S.idx].yr === 2026) map.flyTo([20, 12], 2, { duration: 0.9 });
+        else map.flyToBounds(SCENES[S.idx].bounds, { padding: [45, 45], duration: 0.85, maxZoom: 5.5 });
+      } catch (_) {}
+    }
+    reqDraw();
+  }
+
+  function stopPlay() {
+    S.playing = false; S.playToken++;
+    if (S.rafPlay) { cancelAnimationFrame(S.rafPlay); S.rafPlay = 0; }
+    document.getElementById("btn-play").classList.remove("is-playing");
+  }
+
+  function startPlay() {
+    closeModals();
+    const sc = SCENES[S.idx];
+    const maxI = S.somScope === "chap" ? SCENES.reduce((m, s, i) => s.ch === sc.ch ? i : m, S.idx) : SCENES.length - 1;
+    const minI = S.somScope === "chap" ? SCENES.findIndex(s => s.ch === sc.ch) : 0;
+    if (S.idx >= maxI) renderEra(minI, true);
+    S.playing = true;
+    const tok = ++S.playToken;
+    S.stepStartTime = performance.now();
+    document.getElementById("btn-play").classList.add("is-playing");
+    const tick = (now) => {
+      if (!S.playing || tok !== S.playToken) return;
+      if (now - S.stepStartTime >= 4200 / S.speed) {
+        if (S.idx < maxI) { renderEra(S.idx + 1, true); S.stepStartTime = now; }
+        else { stopPlay(); return; }
+      }
+      S.rafPlay = requestAnimationFrame(tick);
+    };
+    S.rafPlay = requestAnimationFrame(tick);
+  }
+
+  /* ===== 9. EDITORIAL SHARE STUDIO (16:9 & 9:16) ===== */
+  function renderPoster() {
+    const pc = document.getElementById("poster-cv"), pCtx = pc.getContext("2d");
+    const isStory = S.ratio === "9:16", isDark = S.posterTheme === "dark", sc = SCENES[S.idx], l = L0();
+    const W = isStory ? 1080 : 1600, H = isStory ? 1920 : 900;
+    pc.width = W; pc.height = H;
+    const bg = isDark ? "#0b1322" : "#f6f1e4", fg = isDark ? "#f8fafc" : "#181d26", fg2 = isDark ? "#cbd5e1" : "#475569", gold = isDark ? "#d5b26e" : "#8a6624";
+
+    pCtx.fillStyle = bg; pCtx.fillRect(0, 0, W, H);
+    pCtx.strokeStyle = gold; pCtx.lineWidth = 3; pCtx.strokeRect(24, 24, W - 48, H - 48);
+    pCtx.lineWidth = 1; pCtx.globalAlpha = 0.35; pCtx.strokeRect(34, 34, W - 68, H - 68); pCtx.globalAlpha = 1;
+
+    const ls = isStory ? 118 : 96, lx = 64, ly = 60;
+    pCtx.save();
+    pCtx.beginPath(); pCtx.roundRect(lx, ly, ls, ls, ls * 0.26);
+    const grd = pCtx.createLinearGradient(lx, ly, lx + ls, ly + ls);
+    grd.addColorStop(0, "#1b3a6e"); grd.addColorStop(1, "#0b1730");
+    pCtx.fillStyle = grd; pCtx.fill(); pCtx.strokeStyle = gold; pCtx.lineWidth = 2.5; pCtx.stroke();
+    pCtx.fillStyle = "#f0d28c";
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      pCtx.beginPath(); pCtx.arc(lx + ls / 2 + Math.cos(a) * ls * 0.34, ly + ls / 2 + Math.sin(a) * ls * 0.34, ls * 0.025, 0, Math.PI * 2); pCtx.fill();
+    }
+    pCtx.strokeStyle = "#f6e0a8"; pCtx.lineWidth = ls * 0.04;
+    pCtx.beginPath(); pCtx.moveTo(lx + ls * 0.36, ly + ls * 0.32); pCtx.lineTo(lx + ls * 0.64, ly + ls * 0.32);
+    pCtx.lineTo(lx + ls * 0.36, ly + ls * 0.68); pCtx.lineTo(lx + ls * 0.64, ly + ls * 0.68); pCtx.closePath(); pCtx.stroke();
+    pCtx.restore();
+
+    pCtx.fillStyle = fg; pCtx.font = `800 ${isStory ? 48 : 42}px -apple-system,sans-serif`;
+    pCtx.fillText("Europae Filius", lx + ls + 26, ly + (isStory ? 52 : 44));
+    pCtx.fillStyle = fg2; pCtx.font = `500 ${isStory ? 26 : 22}px -apple-system,sans-serif`;
+    pCtx.fillText(l ? "Interactive Atlas of European Civilization · L’humain" : "Atlas interactif de la civilisation européenne · L’humain", lx + ls + 26, ly + (isStory ? 92 : 78));
+
+    const mX = 64, mY = isStory ? 230 : 190, mW = W - 128, mH = isStory ? 980 : 480;
+    pCtx.save(); pCtx.beginPath(); pCtx.roundRect(mX, mY, mW, mH, 20); pCtx.clip();
+    pCtx.fillStyle = isDark ? "#0e1d33" : "#d8e6f2"; pCtx.fillRect(mX, mY, mW, mH);
+    const b = sc.bounds, minLa = b[0][0], minLo = b[0][1], maxLa = b[1][0], maxLo = b[1][1];
+    const proj = (la, lo) => ({ x: mX + ((lo - minLo) / (maxLo - minLo)) * mW, y: mY + ((maxLa - la) / (maxLa - minLa)) * mH });
+    if (S.land.length) {
+      pCtx.beginPath(); for (const r of S.land) traceRingSafe(pCtx, r, proj);
+      pCtx.fillStyle = isDark ? "#1c2d45" : "#efe8d8"; pCtx.fill("nonzero");
+      pCtx.strokeStyle = isDark ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.22)"; pCtx.lineWidth = 1; pCtx.stroke();
+    }
+    drawAnimatedFlows(pCtx, mW, mH, proj, isDark, sc, null, 1200, true);
+    pCtx.restore();
+    pCtx.strokeStyle = gold; pCtx.lineWidth = 1.8; pCtx.beginPath(); pCtx.roundRect(mX, mY, mW, mH, 20); pCtx.stroke();
+
+    const ty = mY + mH + (isStory ? 76 : 58);
+    pCtx.fillStyle = gold; pCtx.font = `800 ${isStory ? 62 : 48}px -apple-system,sans-serif`; pCtx.fillText(fmtYr(sc.yr), 64, ty);
+    pCtx.fillStyle = fg; pCtx.font = `700 ${isStory ? 36 : 28}px -apple-system,sans-serif`; pCtx.fillText(l ? sc.te : sc.tf, 64, ty + (isStory ? 54 : 42));
+    pCtx.fillStyle = fg2; pCtx.font = `500 ${isStory ? 24 : 20}px -apple-system,sans-serif`; pCtx.fillText((l ? sc.de : sc.df).slice(0, isStory ? 85 : 120) + "…", 64, ty + (isStory ? 98 : 76));
+    pCtx.fillStyle = gold; pCtx.font = `700 ${isStory ? 26 : 21}px -apple-system,sans-serif`;
+    pCtx.fillText(l ? "Explore the full interactive timeline (-3500 to 2026) on www.lhumain.info" : "Explorez la frise interactive complète (-3500 à 2026) sur www.lhumain.info", 64, H - 62);
+  }
+
+  /* ===== 10. MODALS & EVENT WIRING ===== */
+  const backdrop = document.getElementById("backdrop");
+  function closeModals() { backdrop.hidden = true; document.querySelectorAll(".modal-sheet").forEach(m => (m.hidden = true)); }
+  function openModal(id) {
+    closeModals(); backdrop.hidden = false; document.getElementById(id).hidden = false;
+    if (id === "modal-sommaire") renderSommaire();
+    if (id === "modal-share") renderPoster();
+  }
+
+  function renderSommaire() {
+    const box = document.getElementById("somList"), l = L0();
+    box.innerHTML = "";
+    CHAPS.forEach((ch, ci) => {
+      const grp = document.createElement("div");
+      grp.innerHTML = `<div style="font-size:11px;font-weight:800;color:var(--gold);margin:4px 0 6px;letter-spacing:0.04em">${ch[0]} · ${ch[1 + l]}</div>`;
+      SCENES.forEach((s, i) => {
+        if (s.ch !== ci) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "width:100%;text-align:left;padding:7px 10px;border-radius:10px;border:0.5px solid var(--div);background:" + (i === S.idx ? "var(--gold-soft)" : "var(--glass-subtle)") + ";color:var(--fg);cursor:pointer;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;font:inherit;font-size:12px;";
+        btn.innerHTML = `<span><strong>${fmtYr(s.yr)}</strong> · ${l ? s.te : s.tf}</span><span class="tnum" style="color:var(--fg3)">${i + 1}</span>`;
+        btn.addEventListener("click", () => { stopPlay(); renderEra(i, true); closeModals(); });
+        grp.appendChild(btn);
+      });
+      box.appendChild(grp);
+    });
+  }
+
+  if (window.L) {
+    document.querySelectorAll(".ui-stop").forEach(el => { L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
+  }
+
+  const toggleDash = () => {
+    const d = document.getElementById("unified-dashboard");
+    d.classList.toggle("collapsed");
+    document.body.classList.toggle("dash-collapsed", d.classList.contains("collapsed"));
+  };
+  document.getElementById("btn-dash-toggle").addEventListener("click", toggleDash);
+  document.getElementById("mob-summary").addEventListener("click", toggleDash);
+  document.getElementById("btn-play").addEventListener("click", (e) => { e.stopPropagation(); if (S.playing) stopPlay(); else startPlay(); });
+  document.getElementById("btn-filters").addEventListener("click", () => openModal("modal-filters"));
+  document.getElementById("btn-settings").addEventListener("click", () => openModal("modal-settings"));
+  document.getElementById("btn-share").addEventListener("click", () => openModal("modal-share"));
+  document.getElementById("btn-sommaire").addEventListener("click", () => openModal("modal-sommaire"));
+  document.getElementById("step-counter").addEventListener("click", () => openModal("modal-sommaire"));
+  backdrop.addEventListener("click", closeModals);
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeModals));
+  document.querySelector("[data-close-ic]").addEventListener("click", () => (document.getElementById("inspect-card").hidden = true));
+  document.getElementById("btn-prev").addEventListener("click", () => { stopPlay(); renderEra(S.idx - 1, true); });
+  document.getElementById("btn-next").addEventListener("click", () => { stopPlay(); renderEra(S.idx + 1, true); });
+  document.getElementById("btn-speed").addEventListener("click", (e) => { S.speed = S.speed === 1 ? 1.5 : (S.speed === 1.5 ? 0.6 : 1); e.currentTarget.textContent = S.speed + "×"; });
+  document.getElementById("zm-in").addEventListener("click", () => map && map.zoomIn());
+  document.getElementById("zm-out").addEventListener("click", () => map && map.zoomOut());
+  document.getElementById("zm-fit").addEventListener("click", () => map && (SCENES[S.idx].yr === 2026 ? map.flyTo([20, 12], 2, { duration: 0.7 }) : map.flyToBounds(SCENES[S.idx].bounds, { padding: [45, 45], duration: 0.7 })));
+
+  const scrub = document.getElementById("yt-scrubber"), prevCard = document.getElementById("scrub-preview");
+  let scrubbing = false;
+  function showPreview(clientX) {
+    const r = scrub.getBoundingClientRect();
+    const f = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    const idx = Math.round(f * (SCENES.length - 1)), sc = SCENES[idx], l = L0(), ch = CHAPS[sc.ch];
+    document.getElementById("sp-ch").textContent = `${ch[0]} · ${ch[1 + l]} (${idx + 1}/${SCENES.length})`;
+    document.getElementById("sp-yr").textContent = fmtYr(sc.yr);
+    document.getElementById("sp-ti").textContent = l ? sc.te : sc.tf;
+    prevCard.hidden = false;
+    prevCard.style.left = Math.max(105, Math.min(scrub.clientWidth - 105, clientX - r.left)) + "px";
+    updateScrubberVisual(idx);
+    return idx;
+  }
+  scrub.addEventListener("pointerdown", (e) => { scrubbing = true; scrub.classList.add("dragging"); scrub.setPointerCapture(e.pointerId); stopPlay(); renderEra(showPreview(e.clientX), true); });
+  scrub.addEventListener("pointermove", (e) => { const idx = showPreview(e.clientX); if (scrubbing) renderEra(idx, false); });
+  scrub.addEventListener("pointerup", () => { scrubbing = false; scrub.classList.remove("dragging"); });
+  scrub.addEventListener("pointerleave", () => { if (!scrubbing) { prevCard.hidden = true; updateScrubberVisual(null); } });
+
+  document.querySelectorAll(".lvl-b").forEach(b => b.addEventListener("click", () => { S.lvl = b.dataset.lvl; document.querySelectorAll(".lvl-b").forEach(x => x.classList.toggle("active", x === b)); reqDraw(); }));
+  document.querySelectorAll(".sc-b").forEach(b => b.addEventListener("click", () => { S.somScope = b.dataset.sc; document.querySelectorAll(".sc-b").forEach(x => x.classList.toggle("active", x === b)); }));
+  document.querySelectorAll(".th-b").forEach(b => b.addEventListener("click", () => { S.theme = b.dataset.th; document.querySelectorAll(".th-b").forEach(x => x.classList.toggle("active", x === b)); syncUI(); reqDraw(); }));
+  document.querySelectorAll(".lg-b").forEach(b => b.addEventListener("click", () => { S.lang = b.dataset.lg; document.querySelectorAll(".lg-b").forEach(x => x.classList.toggle("active", x === b)); syncUI(); reqDraw(); }));
+  document.querySelectorAll(".cat-chip").forEach(b => b.addEventListener("click", () => {
+    const c = b.dataset.cat; if (S.cats.has(c) && S.cats.size > 1) S.cats.delete(c); else S.cats.add(c);
+    b.classList.toggle("active", S.cats.has(c)); syncUI(); reqDraw();
+  }));
+  document.querySelectorAll(".osw").forEach(i => i.addEventListener("change", () => { S[i.dataset.opt] = i.checked; if (!S.hover) tipEl.hidden = true; syncUI(); reqDraw(); }));
+  document.getElementById("rstFlt").addEventListener("click", () => {
+    S.cats = new Set(["e", "c", "o"]); S.worldBorders = S.flowsOn = S.animFlows = S.hover = S.cities = S.labels = true;
+    document.querySelectorAll(".cat-chip").forEach(b => b.classList.add("active"));
+    document.querySelectorAll(".osw").forEach(i => { if (i.dataset.opt !== "cam") i.checked = true; });
+    syncUI(); reqDraw();
+  });
+  document.querySelectorAll(".rt-b").forEach(b => b.addEventListener("click", () => { S.ratio = b.dataset.rt; document.querySelectorAll(".rt-b").forEach(x => x.classList.toggle("active", x === b)); renderPoster(); }));
+  document.querySelectorAll(".pt-b").forEach(b => b.addEventListener("click", () => { S.posterTheme = b.dataset.pt; document.querySelectorAll(".pt-b").forEach(x => x.classList.toggle("active", x === b)); renderPoster(); }));
+  document.getElementById("btn-dl-png").addEventListener("click", () => { const a = document.createElement("a"); a.download = `europae-filius-${SCENES[S.idx].yr}.png`; a.href = document.getElementById("poster-cv").toDataURL("image/png"); a.click(); });
+  document.getElementById("btn-cp-lnk").addEventListener("click", () => {
+    const ta = document.createElement("textarea"); ta.value = "https://www.lhumain.info"; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    const t = document.getElementById("toast"); t.textContent = L0() ? "Link copied!" : "Lien copié !"; t.hidden = false;
+    setTimeout(() => (t.hidden = true), 1800);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModals();
+    else if (e.code === "Space" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { e.preventDefault(); if (S.playing) stopPlay(); else startPlay(); }
+    else if (e.key === "ArrowRight") { stopPlay(); renderEra(S.idx + 1, true); }
+    else if (e.key === "ArrowLeft") { stopPlay(); renderEra(S.idx - 1, true); }
+  });
+
+  if (window.innerWidth < 820) {
+    document.getElementById("unified-dashboard").classList.add("collapsed");
+    document.body.classList.add("dash-collapsed");
+  }
+
+  buildChapterBar();
+  renderEra(0, true);
+})();
+</script>
+</body>
+</html>
