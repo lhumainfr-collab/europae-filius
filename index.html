@@ -1124,7 +1124,7 @@
   const flowCv = document.getElementById("map-flow-canvas"), fctx = flowCv.getContext("2d");
   const landMaskCv = document.createElement("canvas"), lmctx = landMaskCv.getContext("2d");
   const terrBufCv = document.createElement("canvas"), tctx = terrBufCv.getContext("2d");
-  let staticDirty = true, curDpr = 1, curW = 0, curH = 0, rafDraw = 0;
+  let staticDirty = true, curDpr = 1, curW = 0, curH = 0, rafDraw = 0, staticLabelBoxes = [];
 
   const FLOW_CFG = {
     mig:    { core: "#FFB703", pulse: "#FFF4CC", casing: "rgba(10,14,24,0.84)", coreW: 4.5, casingW: 9.0, dashSpd: 48, pktSpd: 54, spacing: 95, tipL: 14, tipW: 11 },
@@ -1267,7 +1267,7 @@
   function drawAnimatedFlows(c, w, h, proj, isDark, sc, hoverHit, nowMs, isPoster = false) {
     if (!S.flowsOn || !sc.flows || !sc.flows.length) return;
     const tSec = (S.animFlows && !isPoster) ? nowMs * 0.0005 : (isPoster ? 1.2 : 0);
-    const l = L0(), boxes = [];
+    const l = L0(), boxes = (S.labels && !isPoster) ? staticLabelBoxes.slice() : [];
 
     for (let i = 0; i < sc.flows.length; i++) {
       const fl = sc.flows[i], cfg = FLOW_CFG[fl.type] || FLOW_CFG.sea;
@@ -1466,6 +1466,7 @@
       }
       c.restore();
     }
+    staticLabelBoxes = lBoxes;
 
     if (S.cities) {
       c.save();
