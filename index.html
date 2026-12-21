@@ -1281,10 +1281,10 @@
     c.restore();
   }
 
-  function drawAnimatedFlows(c, w, h, proj, isDark, sc, hoverHit, nowMs, isPoster = false) {
+  function drawAnimatedFlows(c, w, h, proj, isDark, sc, hoverHit, nowMs, isPoster = false, seedBoxes = null) {
     if (!S.flowsOn || !sc.flows || !sc.flows.length) return;
     const tSec = (S.animFlows && !isPoster) ? nowMs * 0.0005 : (isPoster ? 1.2 : 0);
-    const l = L0(), boxes = (S.labels && !isPoster) ? staticLabelBoxes.slice() : [];
+    const l = L0(), boxes = seedBoxes ? seedBoxes.slice() : ((S.labels && !isPoster) ? staticLabelBoxes.slice() : []);
 
     for (let i = 0; i < sc.flows.length; i++) {
       const fl = sc.flows[i], cfg = FLOW_CFG[fl.type] || FLOW_CFG.sea;
@@ -1347,20 +1347,25 @@
       }
 
       if (S.labels && totalLen > 75) {
-        const mid = pointAtDist(pts, cumLen, totalLen * 0.5);
         const icon = (fl.type === "sea" || fl.type === "migsea") ? "⛵ " : (fl.type === "war" ? "⚔ " : (fl.type === "line" ? "━ " : "➜ "));
         const lbl = icon + (l ? fl.ne : fl.nf);
         c.font = "700 10.6px -apple-system,BlinkMacSystemFont,sans-serif";
         const tw = c.measureText(lbl).width + 14, th = 20;
-        const bx = mid.x - tw * 0.5, by = mid.y - th - 10;
-        const hit = boxes.some(b => !(bx + tw < b[0] || bx > b[2] || by + th < b[1] || by > b[3]));
-        if (!hit && bx > 8 && bx + tw < w - 8 && by > 8 && by + th < h - 8) {
-          boxes.push([bx - 4, by - 4, bx + tw + 4, by + th + 4]);
-          c.beginPath(); c.roundRect(bx, by, tw, th, 99);
-          c.fillStyle = isDark ? "rgba(11,17,30,0.88)" : "rgba(255,255,255,0.92)"; c.fill();
-          c.strokeStyle = cfg.core; c.lineWidth = 1.2; c.stroke();
-          c.fillStyle = isDark ? "#F8FAFC" : "#0F172A"; c.textAlign = "center"; c.textBaseline = "middle";
-          c.fillText(lbl, mid.x, by + th * 0.5 + 0.5);
+        search:
+        for (const frac of [0.5, 0.38, 0.62, 0.25, 0.75, 0.15, 0.85]) {
+          const mid = pointAtDist(pts, cumLen, totalLen * frac);
+          for (const dy of [-(th + 10), 10]) {
+            const bx = mid.x - tw * 0.5, by = mid.y + dy;
+            const hit = boxes.some(b => !(bx + tw < b[0] || bx > b[2] || by + th < b[1] || by > b[3]));
+            if (hit || bx < 8 || bx + tw > w - 8 || by < 8 || by + th > h - 8) continue;
+            boxes.push([bx - 4, by - 4, bx + tw + 4, by + th + 4]);
+            c.beginPath(); c.roundRect(bx, by, tw, th, 99);
+            c.fillStyle = isDark ? "rgba(11,17,30,0.88)" : "rgba(255,255,255,0.92)"; c.fill();
+            c.strokeStyle = cfg.core; c.lineWidth = 1.2; c.stroke();
+            c.fillStyle = isDark ? "#F8FAFC" : "#0F172A"; c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText(lbl, mid.x, by + th * 0.5 + 0.5);
+            break search;
+          }
         }
       }
       c.restore();
@@ -1755,6 +1760,26 @@
   }
 
   /* ===== 9. EDITORIAL SHARE STUDIO (16:9 & 9:16) ===== */
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const words = text.split(" "), all = [];
+    let cur = "";
+    for (const w of words) {
+      const test = cur ? cur + " " + w : w;
+      if (cur && ctx.measureText(test).width > maxWidth) { all.push(cur); cur = w; }
+      else cur = test;
+    }
+    if (cur) all.push(cur);
+    if (all.length <= maxLines) return all;
+    const lines = all.slice(0, maxLines);
+    let last = lines[maxLines - 1];
+    while (last.length && ctx.measureText(last + "…").width > maxWidth) {
+      const cut = last.lastIndexOf(" ");
+      last = cut > 0 ? last.slice(0, cut) : last.slice(0, -1);
+    }
+    lines[maxLines - 1] = last + "…";
+    return lines;
+  }
+
   function renderPoster() {
     const pc = document.getElementById("poster-cv"), pCtx = pc.getContext("2d");
     const isStory = S.ratio === "9:16", isDark = S.posterTheme === "dark", sc = SCENES[S.idx], l = L0();
@@ -1787,7 +1812,15 @@
     pCtx.fillStyle = fg2; pCtx.font = `500 ${isStory ? 26 : 22}px -apple-system,sans-serif`;
     pCtx.fillText(l ? "Interactive Atlas of European Civilization · L’humain" : "Atlas interactif de la civilisation européenne · L’humain", lx + ls + 26, ly + (isStory ? 92 : 78));
 
-    const mX = 64, mY = isStory ? 230 : 190, mW = W - 128, mH = isStory ? 980 : 480;
+    const ch = CHAPS[sc.ch];
+    pCtx.textAlign = "right";
+    pCtx.fillStyle = gold; pCtx.font = `700 ${isStory ? 24 : 20}px -apple-system,sans-serif`;
+    pCtx.fillText(`${S.idx + 1}/${SCENES.length}`, W - 64, ly + (isStory ? 44 : 38));
+    pCtx.fillStyle = fg2; pCtx.font = `500 ${isStory ? 20 : 17}px -apple-system,sans-serif`;
+    pCtx.fillText(`${ch[0]} · ${ch[1 + l]}`, W - 64, ly + (isStory ? 72 : 62));
+    pCtx.textAlign = "left";
+
+    const mX = 64, mY = isStory ? 230 : 190, mW = W - 128, mH = isStory ? 980 : 440;
     pCtx.save(); pCtx.beginPath(); pCtx.roundRect(mX, mY, mW, mH, 20); pCtx.clip();
     pCtx.fillStyle = isDark ? "#0e1d33" : "#d8e6f2"; pCtx.fillRect(mX, mY, mW, mH);
     const b = sc.bounds, minLa = b[0][0], minLo = b[0][1], maxLa = b[1][0], maxLo = b[1][1];
@@ -1797,14 +1830,77 @@
       pCtx.fillStyle = isDark ? "#1c2d45" : "#efe8d8"; pCtx.fill("nonzero");
       pCtx.strokeStyle = isDark ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.22)"; pCtx.lineWidth = 1; pCtx.stroke();
     }
-    drawAnimatedFlows(pCtx, mW, mH, proj, isDark, sc, null, 1200, true);
+
+    const visItems = sc.items.filter(it => S.cats.has(it.cat));
+    for (const it of visItems) {
+      if ((it.kind === "treaty" || it.kind === "treatySoft") && ISO[it.key]) {
+        const isSoft = it.kind === "treatySoft";
+        for (const iso of ISO[it.key]) {
+          const rings = S.byIso.get(iso);
+          if (!rings) continue;
+          pCtx.beginPath();
+          for (const r of rings) traceRingSafe(pCtx, r, proj);
+          pCtx.fillStyle = it.col; pCtx.globalAlpha = isSoft ? 0.22 : (S.lvl === "nat" ? 0.28 : 0.38); pCtx.fill("nonzero");
+          if (isSoft) pCtx.setLineDash([4, 4]);
+          pCtx.globalAlpha = isSoft ? 0.52 : (S.lvl === "bloc" ? 0.32 : 0.78);
+          pCtx.strokeStyle = isDark ? "rgba(255,255,255,0.58)" : "rgba(15,23,42,0.52)"; pCtx.lineWidth = isSoft ? 0.9 : 1.15; pCtx.stroke();
+          pCtx.setLineDash([]); pCtx.globalAlpha = 1;
+        }
+      } else if (P[it.key]) {
+        const polys = P[it.key].map(poly => chaikin(poly, 2));
+        pCtx.beginPath();
+        for (const poly of polys) {
+          poly.forEach((pt, idx) => { const p = proj(pt[0], pt[1]); if (idx === 0) pCtx.moveTo(p.x, p.y); else pCtx.lineTo(p.x, p.y); });
+          pCtx.closePath();
+        }
+        pCtx.fillStyle = it.col; pCtx.globalAlpha = it.kind === "halo" ? 0.28 : 0.34; pCtx.fill("nonzero");
+        pCtx.globalAlpha = 0.8; pCtx.strokeStyle = it.col; pCtx.lineWidth = 1.65; pCtx.stroke(); pCtx.globalAlpha = 1;
+      }
+    }
+
+    const posterLabelBoxes = [];
+    if (S.lvl !== "nat") {
+      pCtx.textAlign = "center"; pCtx.textBaseline = "middle";
+      pCtx.font = `700 ${isStory ? 17 : 14}px -apple-system,sans-serif`;
+      for (const it of visItems) {
+        const p = proj(it.ctr[0], it.ctr[1]);
+        if (p.x < mX + 14 || p.x > mX + mW - 14 || p.y < mY + 14 || p.y > mY + mH - 14) continue;
+        const txt = l ? it.ne : it.nf, tw = pCtx.measureText(txt).width + 10;
+        if (posterLabelBoxes.some(bx => !(p.x + tw / 2 < bx[0] || p.x - tw / 2 > bx[2] || p.y + 10 < bx[1] || p.y - 10 > bx[3]))) continue;
+        posterLabelBoxes.push([p.x - tw / 2, p.y - 10, p.x + tw / 2, p.y + 10]);
+        pCtx.lineWidth = 3; pCtx.strokeStyle = isDark ? "rgba(8,14,26,0.88)" : "rgba(255,255,255,0.92)"; pCtx.strokeText(txt, p.x, p.y);
+        pCtx.fillStyle = isDark ? "#F8FAFC" : "#0F172A"; pCtx.fillText(txt, p.x, p.y);
+      }
+    }
+
+    if (S.cities) {
+      for (const ctCity of sc.cities || []) {
+        const p = proj(ctCity[0], ctCity[1]);
+        if (p.x < mX + 6 || p.x > mX + mW - 6 || p.y < mY + 6 || p.y > mY + mH - 6) continue;
+        pCtx.beginPath(); pCtx.arc(p.x, p.y, isStory ? 4.5 : 3.6, 0, Math.PI * 2);
+        pCtx.fillStyle = "#F8FAFC"; pCtx.fill(); pCtx.lineWidth = 1.4; pCtx.strokeStyle = "#0F172A"; pCtx.stroke();
+        pCtx.font = `600 ${isStory ? 15 : 12.5}px -apple-system,sans-serif`; pCtx.textAlign = "left"; pCtx.textBaseline = "middle";
+        const txt = ctCity[2 + l];
+        pCtx.lineWidth = 2.6; pCtx.strokeStyle = isDark ? "rgba(8,14,26,0.88)" : "rgba(255,255,255,0.92)"; pCtx.strokeText(txt, p.x + 7, p.y);
+        pCtx.fillStyle = isDark ? "#E2E8F0" : "#0F172A"; pCtx.fillText(txt, p.x + 7, p.y);
+      }
+    }
+    pCtx.textAlign = "left"; pCtx.textBaseline = "alphabetic";
+
+    const projLocal = (la, lo) => { const p = proj(la, lo); return { x: p.x - mX, y: p.y - mY }; };
+    const localLabelBoxes = posterLabelBoxes.map(bx => [bx[0] - mX, bx[1] - mY, bx[2] - mX, bx[3] - mY]);
+    pCtx.save(); pCtx.translate(mX, mY);
+    drawAnimatedFlows(pCtx, mW, mH, projLocal, isDark, sc, null, 1200, true, localLabelBoxes);
+    pCtx.restore();
     pCtx.restore();
     pCtx.strokeStyle = gold; pCtx.lineWidth = 1.8; pCtx.beginPath(); pCtx.roundRect(mX, mY, mW, mH, 20); pCtx.stroke();
 
-    const ty = mY + mH + (isStory ? 76 : 58);
+    const ty = mY + mH + (isStory ? 76 : 58), maxTextW = W - 128;
     pCtx.fillStyle = gold; pCtx.font = `800 ${isStory ? 62 : 48}px -apple-system,sans-serif`; pCtx.fillText(fmtYr(sc.yr), 64, ty);
     pCtx.fillStyle = fg; pCtx.font = `700 ${isStory ? 36 : 28}px -apple-system,sans-serif`; pCtx.fillText(l ? sc.te : sc.tf, 64, ty + (isStory ? 54 : 42));
-    pCtx.fillStyle = fg2; pCtx.font = `500 ${isStory ? 24 : 20}px -apple-system,sans-serif`; pCtx.fillText((l ? sc.de : sc.df).slice(0, isStory ? 85 : 120) + "…", 64, ty + (isStory ? 98 : 76));
+    pCtx.fillStyle = fg2; pCtx.font = `500 ${isStory ? 24 : 20}px -apple-system,sans-serif`;
+    const descLH = isStory ? 30 : 26, descY = ty + (isStory ? 98 : 76);
+    wrapLines(pCtx, l ? sc.de : sc.df, maxTextW, 2).forEach((line, i) => pCtx.fillText(line, 64, descY + i * descLH));
     pCtx.fillStyle = gold; pCtx.font = `700 ${isStory ? 26 : 21}px -apple-system,sans-serif`;
     pCtx.fillText(l ? "Explore the full interactive timeline (-3500 to 2026) on www.lhumain.info" : "Explorez la frise interactive complète (-3500 à 2026) sur www.lhumain.info", 64, H - 62);
   }
