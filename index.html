@@ -2979,7 +2979,7 @@
     try { await navigator.share({ files: [new File([await shareBlob()], shareName(), { type: "image/png" })], title: "Europae Filius" }); } catch (_) {}
   });
   document.getElementById("btn-cp-lnk").addEventListener("click", () => {
-    const ta = document.createElement("textarea"); ta.value = "https://www.lhumain.info"; document.body.appendChild(ta); ta.select();
+    const ta = document.createElement("textarea"); ta.value = "https://lhumainfr-collab.github.io/europae-filius/"; document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); } catch (_) {}
     document.body.removeChild(ta);
     const t = document.getElementById("toast"); t.textContent = L0() ? "Link copied!" : "Lien copié !"; t.hidden = false;
