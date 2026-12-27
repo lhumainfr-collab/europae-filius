@@ -379,6 +379,13 @@
     #modal-settings > div:last-child > * { flex-shrink: 0; }
     @media (min-width: 821px) { #modal-settings { max-height: calc(100% - 86px); } }
     @media (max-width: 820px) { #modal-settings, #modal-filters { max-height: calc(100% - 118px - var(--st) - var(--sb)); } }
+    #btn-son { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--gold-bd); background: var(--gold-soft); color: var(--fg); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    #btn-son:hover { background: var(--glass-hover); }
+    #btn-son:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    #btn-son .son-off { display: none; }
+    #btn-son.coupe .son-on { display: none; }
+    #btn-son.coupe .son-off { display: inline; }
+    #son-titre { margin: 7px 2px 0; font-size: 11.6px; line-height: 1.4; color: var(--fg2); }
   </style>
 </head>
 <body>
@@ -588,6 +595,13 @@
     </div>
     <div style="padding:13px 15px 15px;display:flex;flex-direction:column;gap:13px;font-size:12.4px">
       <div>
+        <button id="btn-son" type="button" aria-keyshortcuts="M">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" stroke-width="1.4"/><path class="son-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="son-off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+          <span id="txSon">Couper le son</span>
+        </button>
+        <p id="son-titre" aria-live="polite"></p>
+      </div>
+      <div>
         <div id="txThL" style="font-size:10.4px;font-weight:700;color:var(--fg3);margin-bottom:6px;letter-spacing:0.05em">APPARENCE</div>
         <div class="seg seg-3">
           <button type="button" data-th="system" class="th-b seg-b active"><span id="txThS">Système</span></button>
@@ -725,7 +739,7 @@
     cert: { a: ["Attesté", "Attested"], p: ["Probable", "Probable"], d: ["Débattu", "Debated"] },
     swR: ["Voies romaines (an 117)", "Roman roads (117 CE)"], swM: ["Monuments et grandes figures", "Monuments and great figures"], monT: ["Monuments et figures", "Monuments and figures"], srcT: ["Flèches & sources", "Arrows & sources"], spL: ["VITESSE DE LECTURE", "PLAYBACK SPEED"], tuto: ["Revoir le guide", "Replay the guide"], srcL: ["Sources et crédits", "Sources and credits"],
     bord: ["Frontières : Cliopatria (Seshat), CC BY 4.0, simplifiées. Tracés approximatifs.", "Borders: Cliopatria (Seshat), CC BY 4.0, simplified. Approximate outlines."],
-    cred: ['Frontières historiques : <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), tracés simplifiés et noms traduits. Voies romaines : <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), axes principaux simplifiés. Côtes et pays actuels : Natural Earth. Fond de carte : Esri. Les halos des cultures anciennes sont des zones indicatives.<br><br>Merci pour la contribution de <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a>.', 'Historical borders: <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), simplified and translated. Roman roads: <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), main roads, simplified. Coastlines and present-day countries: Natural Earth. Base map: Esri. Halos for ancient cultures are indicative areas.<br><br>Thanks to <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a> for their contribution.'],
+    cred: ['Frontières historiques : <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), tracés simplifiés et noms traduits. Voies romaines : <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), axes principaux simplifiés. Côtes et pays actuels : Natural Earth. Fond de carte : Esri. Les halos des cultures anciennes sont des zones indicatives.<br><br>Musiques (extraits raccourcis, volume ajusté) : hymne hourrite, <a href="https://commons.wikimedia.org/wiki/File:Hurrian_Song_H6.ogg" target="_blank" rel="noopener">Kapoios2026</a> (CC0) ; Seikilos, <a href="https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg" target="_blank" rel="noopener">Marcus Harvey</a> (<a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>, extrait sous la même licence) ; Hildegarde, <a href="https://commons.wikimedia.org/wiki/File:O_frondens_2.ogg" target="_blank" rel="noopener">Makemi</a> ; Vivaldi, USAF Concert Band ; Dvořák et Beethoven, <a href="https://musopen.org" target="_blank" rel="noopener">Musopen</a> ; Satie, Robin Alciatore (domaine public). Bruitages : Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank</a> (CC0).<br><br>Merci pour la contribution de <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a>.', 'Historical borders: <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), simplified and translated. Roman roads: <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), main roads, simplified. Coastlines and present-day countries: Natural Earth. Base map: Esri. Halos for ancient cultures are indicative areas.<br><br>Music (shortened and levelled excerpts): Hurrian hymn, <a href="https://commons.wikimedia.org/wiki/File:Hurrian_Song_H6.ogg" target="_blank" rel="noopener">Kapoios2026</a> (CC0); Seikilos, <a href="https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg" target="_blank" rel="noopener">Marcus Harvey</a> (<a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>, excerpt under the same licence); Hildegard, <a href="https://commons.wikimedia.org/wiki/File:O_frondens_2.ogg" target="_blank" rel="noopener">Makemi</a>; Vivaldi, USAF Concert Band; Dvořák and Beethoven, <a href="https://musopen.org" target="_blank" rel="noopener">Musopen</a>; Satie, Robin Alciatore (public domain). Sound effects: Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank</a> (CC0).<br><br>Thanks to <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a> for their contribution.'],
     catB: { e: ["Empire / État", "Empire / State"], c: ["Peuple / Aire", "People / Sphere"], o: ["Outre-mer", "Overseas"] }
   };
 
@@ -2508,6 +2522,7 @@
     return m.sc * Math.max(0.52, Math.min(1.7, 0.56 + (z - 2.25) * 0.2)) * (window.innerWidth <= 820 ? 0.86 : 1);
   }
   function monBuild(el, delay) {
+    if (!MON_FIG.has(el.m.k) && !MON_NAV.has(el.m.k)) sonPierre(delay / S.speed);
     const n = MD[el.m.k][2].length;
     el.box.style.setProperty("--step", (2.7 / n / S.speed).toFixed(3) + "s");
     el.box.style.setProperty("--w0", (delay / S.speed).toFixed(2) + "s");
@@ -3245,7 +3260,7 @@
     ];
     for (const [id, k] of mapText) document.getElementById(id).textContent = TX[k][l].replace("{n}", SCENES.length);
 
-    document.getElementById("creditTx").innerHTML = TX.cred[l];
+    document.getElementById("creditTx").innerHTML = TX.cred[l]; sonTitre();
     document.getElementById("dYr").textContent = fmtYr(sc.yr);
     document.getElementById("dStp").textContent = `${S.idx + 1} / ${SCENES.length}`;
     document.getElementById("dTi").textContent = l ? sc.te : sc.tf;
@@ -3326,7 +3341,9 @@
       camTimer = setTimeout(() => { if (S.idx === i && S.cam && isMob()) { map.stop(); camFly(s[1], 1.12 / Math.max(1, S.speed)); } }, camT2() / S.speed);
   }
   function renderEra(idx, fly = true) {
+    const avant = S.idx;
     S.idx = Math.max(0, Math.min(SCENES.length - 1, idx));
+    sonScene(S.idx !== avant);
     S.hiId = null; S.hoverHit = null; tipEl.hidden = true;
     document.getElementById("inspect-card").hidden = true;
     syncUI();
@@ -3343,6 +3360,85 @@
   let warmT = 0;
   /* les seize tuiles du fond de secours, en cache dès le départ */
   setTimeout(() => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) new Image().src = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}".replace("{z}", 2).replace("{y}", y).replace("{x}", x); }, 3500);
+
+  /* ===== SONS ===== */
+  const SON_MUS = [ /* une piste par chapitre : fichier, gain, titres */
+    ["hourrite", 0.8, "Hymne hourrite d’Ougarit, vers 1400 av. J.-C. (reconstitution hypothétique)", "Hurrian hymn from Ugarit, c. 1400 BCE (hypothetical reconstruction)"],
+    ["seikilos", 0.6, "Épitaphe de Seikilos, Ier ou IIe siècle", "Seikilos epitaph, 1st or 2nd century"],
+    ["seikilos", 0.6, "Épitaphe de Seikilos, Ier ou IIe siècle", "Seikilos epitaph, 1st or 2nd century"],
+    ["hildegarde", 0.85, "Hildegarde de Bingen, « O frondens virga », XIIe siècle", "Hildegard of Bingen, “O frondens virga”, 12th century"],
+    ["vivaldi", 0.8, "Vivaldi, « L’Hiver », 1725", "Vivaldi, “Winter”, 1725"],
+    ["dvorak", 1.15, "Dvořák, Symphonie « du Nouveau Monde », 1893", "Dvořák, “New World” Symphony, 1893"],
+    ["eroica", 0.8, "Beethoven, marche funèbre de la Symphonie « Héroïque », 1804", "Beethoven, funeral march from the “Eroica” Symphony, 1804"],
+    ["satie", 0.85, "Satie, Gymnopédie n° 1, 1888", "Satie, Gymnopédie No. 1, 1888"],
+  ];
+  const son = { on: true, ctx: null, buf: {}, cur: null, mer: null, tok: 0, page: 0, pierre: 0 };
+  try { son.on = localStorage.getItem("ef-son") !== "0"; } catch (_) {}
+  const sonGrave = () => [1916, 1942].includes(SCENES[S.idx].yr); /* aucun bruitage */
+  const sonPiste = () => SCENES[S.idx].yr === 1942 ? null : SON_MUS[SCENES[S.idx].ch]; /* 1942 : silence */
+  function sonCharge(n) {
+    if (!son.buf[n]) son.buf[n] = fetch("sons/" + n + ".mp3?v=1").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => new Promise((ok, ko) => son.ctx.decodeAudioData(b, ok, ko))).catch(() => { delete son.buf[n]; return null; });
+    return son.buf[n];
+  }
+  const sonRampe = (g, v, d) => { const t = son.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + d); };
+  function sonFin(p, d) { if (!p) return; sonRampe(p.g, 0, d); try { p.s.stop(son.ctx.currentTime + d + 0.1); } catch (_) {} }
+  function sonJoue(buf, vol, boucle, d) {
+    const s = son.ctx.createBufferSource(), g = son.ctx.createGain();
+    s.buffer = buf; s.loop = boucle; g.gain.value = d ? 0 : vol; s.connect(g); g.connect(son.sortie); s.start(); if (d) sonRampe(g, vol, d);
+    return { s, g };
+  }
+  function sonTitre() {
+    const l = L0(), p = sonPiste(), b = document.getElementById("btn-son");
+    b.classList.toggle("coupe", !son.on);
+    document.getElementById("txSon").textContent = son.on ? (l ? "Mute sound" : "Couper le son") : (l ? "Turn sound on" : "Activer le son");
+    document.getElementById("son-titre").textContent = !son.on ? (l ? "Sound is off." : "Le son est coupé.") : p ? (l ? "Music: " : "Musique : ") + p[2 + l] : (l ? "This scene is silent." : "Cette scène est silencieuse.");
+  }
+  async function sonScene(change) {
+    sonTitre();
+    if (!son.ctx || !son.on) return;
+    const p = sonPiste(), n = p && p[0], tok = ++son.tok;
+    if (change && !sonGrave() && performance.now() - son.page > 350) { son.page = performance.now(); sonCharge("page").then(b => { if (b && son.on) sonJoue(b, 0.32, false, 0); }); }
+    const mer = !sonGrave() && S.flowsOn && (SCENES[S.idx].flows || []).some(f => f.type === "sea" || f.type === "migsea");
+    if (mer && !son.mer) sonCharge("mer").then(b => { if (b && tok === son.tok && !son.mer) son.mer = sonJoue(b, 0.22, true, 2.5); });
+    else if (!mer && son.mer) { sonFin(son.mer, 2.5); son.mer = null; }
+    if (son.cur && son.cur.n === n) return;
+    if (!n) { sonFin(son.cur, 3); son.cur = null; return; }
+    const b = await sonCharge(n);
+    if (!b || tok !== son.tok || (son.cur && son.cur.n === n)) return;
+    sonFin(son.cur, 3); son.cur = Object.assign(sonJoue(b, p[1] * 0.55, true, 3), { n });
+    /* la piste suivante est préparée, les anciennes sont oubliées (mémoire des téléphones) */
+    const nx = SON_MUS[SCENES[S.idx].ch + 1], garde = [n, nx && nx[0], "page", "mer", "pierre"];
+    for (const k in son.buf) if (!garde.includes(k)) delete son.buf[k];
+    if (nx) setTimeout(() => { if (son.on && son.cur && son.cur.n === n) sonCharge(nx[0]); }, 9000);
+  }
+  function sonPierre(d) {
+    if (!son.ctx || !son.on || sonGrave() || performance.now() - son.pierre < 400) return;
+    son.pierre = performance.now(); const i = S.idx;
+    sonCharge("pierre").then(b => { if (b) for (const [t, v] of [[0.1, 0.2], [0.95, 0.15], [1.8, 0.2]]) setTimeout(() => { if (son.on && S.idx === i && !document.hidden) sonJoue(b, v, false, 0); }, (d + t / S.speed) * 1000); });
+  }
+  /* à appeler pendant un clic : les navigateurs interdisent le son avant */
+  function sonDemarre() {
+    if (!son.on) return;
+    if (!son.ctx) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      try { son.ctx = new A(); } catch (_) { return; }
+      const lim = son.ctx.createDynamicsCompressor(); son.sortie = son.ctx.createGain(); son.sortie.connect(lim); lim.connect(son.ctx.destination);
+    }
+    if (son.ctx.state !== "running") son.ctx.resume().catch(() => {});
+    sonRampe(son.sortie, 1, 0.25); sonScene(false);
+  }
+  function sonBascule() {
+    son.on = !son.on;
+    try { localStorage.setItem("ef-son", son.on ? "1" : "0"); } catch (_) {}
+    if (son.on) sonDemarre();
+    else if (son.ctx) { sonRampe(son.sortie, 0, 0.12); setTimeout(() => { if (!son.on) son.ctx.suspend(); }, 200); }
+    sonTitre();
+  }
+  document.getElementById("btn-son").addEventListener("click", sonBascule);
+  document.addEventListener("visibilitychange", () => { if (son.ctx) { if (document.hidden) son.ctx.suspend(); else if (son.on) son.ctx.resume().catch(() => {}); } });
+  /* iPhone : après un appel ou une autre app, le son reprend au premier toucher */
+  document.addEventListener("click", () => { if (son.ctx && son.on && !document.hidden && son.ctx.state !== "running") son.ctx.resume().catch(() => {}); }, true);
 
   function stopPlay() {
     camStop();
@@ -3619,7 +3715,7 @@
       d: () => ["Lancez ou arrêtez la lecture, changez de scène avec les flèches, ou glissez sur la frise.", "Play or pause, change scene with the arrows, or slide along the timeline."] },
     { q: () => document.getElementById("top-actions"),
       t: ["Réglez et partagez", "Adjust and share"],
-      d: () => ["Filtres, réglages (langue, thème) et image à partager. Ce guide se retrouve dans les Réglages.", "Filters, settings (language, theme) and an image to share. You can find this guide again in Settings."] },
+      d: () => ["Filtres, réglages (son, langue, thème) et image à partager. Ce guide se retrouve dans les Réglages.", "Filters, settings (sound, language, theme) and an image to share. You can find this guide again in Settings."] },
   ];
   const tutoEl = document.getElementById("tuto"), $t = (k) => document.getElementById("tuto-" + k);
   document.body.appendChild(tutoEl); /* hors de #app, qui est neutralisé pendant le guide */
@@ -3683,7 +3779,7 @@
   setTimeout(() => { introEl.classList.add("intro-hidden"); gate.classList.add("on"); }, 2600);
   document.getElementById("btn-start").addEventListener("click", () => {
     if (!S.hold) return;
-    S.hold = false; gate.classList.remove("on"); document.getElementById("app").inert = false; reqDraw();
+    S.hold = false; sonDemarre(); gate.classList.remove("on"); document.getElementById("app").inert = false; reqDraw();
     if (newsDue()) { newsSnooze(7); openModal("modal-news"); S.pendingStart = true; document.getElementById("news-go").focus({ preventScroll: true }); }
     else begin();
   });
@@ -3695,6 +3791,7 @@
     if (!document.getElementById("modal-news").hidden && e.key !== "Escape") return;
     if (e.key === "Escape") closeModals();
     else if (e.code === "Space" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { e.preventDefault(); if (S.playing) stopPlay(); else startPlay(); }
+    else if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) sonBascule();
     else if (e.key === "ArrowRight") goNext();
     else if (e.key === "ArrowLeft") { stopPlay(); renderEra(S.idx - 1, true); }
   });
