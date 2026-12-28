@@ -286,6 +286,7 @@
     #set-src[open] summary svg { transform: rotate(180deg); }
     #set-src #creditTx { padding: 4px 0 8px; }
     #modal-settings > div:last-child { overflow-y: auto; }
+    .arch { list-style: none; margin: 2px 0 4px; padding: 0 0 0 11px; border-left: 2px solid var(--gold); } .arch li { padding: 5px 0; font-size: 12.4px; line-height: 1.35; } .arch a { color: var(--fg); font-weight: 650; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; } .arch a:hover { color: var(--gold); } .arch span { display: block; margin-top: 1px; font-size: 11px; color: var(--fg3); }
     .src-note { font-size: 10.6px; line-height: 1.45; color: var(--fg3); margin-top: 6px; }
     .modal-sheet { position: fixed; z-index: 900; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 36px); }
     #modal-sommaire { bottom: 98px; left: 50%; transform: translateX(-50%); width: 460px; max-width: calc(100vw - 24px); max-height: 70vh; }
@@ -436,17 +437,35 @@
     #jeu-vue.in { animation: jIn 0.28s ease; }
     @keyframes jIn { from { opacity: 0; } }
     /* menu */
-    .j-gt { margin: 0; font-family: "EF Titre", Georgia, serif; font-size: 38px; line-height: 1.05; font-weight: 700; }
-    .j-gs { margin: 6px 0 18px; font-size: 15.5px; line-height: 1.4; color: #cfc4ab; }
-    .j-menu { display: grid; gap: 12px; }
-    #jeu .j-jeu { display: flex; align-items: stretch; padding: 0; overflow: hidden; text-align: left; border-radius: 16px; border: 1px solid #4b412c; background: #211e18; transition: border-color 0.2s; }
-    .j-art { position: relative; flex: 0 0 122px; min-height: 126px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: #eadfc2; } .j-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .j-art svg { display: block; width: auto; } .a-q { padding: 0 34px 6px 0; } .a-q svg { height: 104px; } .j-art .j-bul { position: absolute; right: 10px; top: 22px; padding: 7px 13px; border-radius: 14px; font-size: 24px; } .j-art .j-bul::before { display: none; }
-    .a-f { gap: 6px; padding: 0 5px 21px; } .a-f svg { flex: none; height: 86px; } .a-f::after { content: ""; position: absolute; left: 0; right: 0; bottom: 19px; height: 3px; background: #7a5a24; }
-    .a-c .j-ep { left: 50%; top: 56%; }
-    .j-ombre svg { filter: brightness(0) opacity(0.86); }
-    .j-des { padding: 14px 16px; align-self: center; } .j-des b { display: block; font-family: "EF Titre", Georgia, serif; font-size: 25px; line-height: 1.1; } .j-des span { display: block; margin: 5px 0 7px; font-size: 14px; line-height: 1.35; color: #cfc4ab; } .j-des i { font-style: normal; font-size: 13.5px; font-weight: 700; color: #f0d28c; }
-    @media (hover: hover) { #jeu .j-jeu:hover { border-color: #f0d28c; } }
+    .j-gt { margin: 0; font-family: "EF Titre", Georgia, serif; font-size: 36px; line-height: 1.05; font-weight: 700; }
+    .j-gs { margin: 4px 0 16px; font-size: 16px; line-height: 1.4; color: #cfc4ab; }
+    .j-menu { display: grid; gap: 16px; }
+    #jeu .j-md { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; text-align: left; border-radius: 18px; border: 1px solid #4b412c; background: #211e18; transition: border-color 0.2s; }
+    .j-art { position: relative; display: block; flex: none; height: clamp(190px, 33vh, 300px); overflow: hidden; container-type: size; background: #eadfc2; color: #2a2010; }
+    .j-art svg { display: block; width: auto; height: 100%; } .j-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .j-des { display: flex; flex-direction: column; flex: 1; padding: 15px 18px 18px; } .j-des > b { font-family: "EF Titre", Georgia, serif; font-size: 32px; line-height: 1.05; } .j-des > span:not(.j-ba) { margin: 5px 0 16px; font-size: 15.5px; line-height: 1.4; color: #cfc4ab; text-wrap: balance; }
+    .j-ba { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; } .j-ba i { font-style: normal; font-size: 14.5px; font-weight: 700; color: #f0d28c; } .j-ba em { min-width: 112px; box-sizing: border-box; padding: 13px 22px; border-radius: 12px; background: #e6bf6c; color: #171510; font-style: normal; font-size: 16px; line-height: 1.2; font-weight: 800; text-align: center; transition: background 0.2s; }
+    /* le quiz : des silhouettes à reconnaître */
+    .a-q { background: #d9ae58; } .a-q > span { position: absolute; bottom: 5%; transform: translateX(-50%); transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1); } .a-q svg { filter: brightness(0) opacity(0.88); transition: filter 0.4s ease; }
+    .a-q .g1 { left: 20%; height: min(62cqh, 58cqw); } .a-q .g2 { left: 51%; height: min(76cqh, 72cqw); } .a-q .g3 { left: 82%; height: min(62cqh, 58cqw); }
+    .a-q .j-bul { left: auto; right: 21%; bottom: auto; top: 7%; transform: none; padding: min(3cqh, 3cqw) min(7cqh, 6cqw); border-radius: 26%; font-size: min(17cqh, 14cqw); line-height: 1.15; }
+    /* les monuments : un chantier à moitié monté */
+    .a-m { background: #dfcfa6; } .a-m > span { position: absolute; left: 50%; transform: translateX(-50%); bottom: 7%; } .a-m .g1 { height: min(82cqh, 74cqw); clip-path: polygon(-5% 101%, -5% 50%, 12% 50%, 12% 44%, 27% 44%, 27% 54%, 41% 54%, 41% 47%, 58% 47%, 58% 56%, 74% 56%, 74% 49%, 88% 49%, 88% 60%, 105% 60%, 105% 101%); transition: clip-path 0.6s cubic-bezier(0.2,0.8,0.2,1); }
+    .a-m .ech { width: min(78cqh, 72cqw); height: min(76cqh, 70cqw); background: repeating-linear-gradient(90deg, #8a6236 0 1.5px, transparent 1.5px 12%), repeating-linear-gradient(0deg, #8a6236 0 1.5px, transparent 1.5px 11%); opacity: 0.6; }
+    .j-echaf { fill: none; stroke: #8a6236; stroke-width: 0.9; opacity: 0.55; transition: opacity 0.5s ease; } .j-echaf.fini { opacity: 0; } .chantier .j-an { font-variant-numeric: tabular-nums; } .j-an.zero { background: #43201b; color: #f2a595; }
+    /* la frise : un monument à poser entre deux dates */
+    .a-f::after { content: ""; position: absolute; left: 0; right: 0; bottom: 21%; height: 3px; background: #7a5a24; } .a-f > span { position: absolute; bottom: 22%; transform: translateX(-50%); transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1); }
+    .a-f .g1 { left: 19%; height: min(28cqh, 23cqw); } .a-f .g2 { left: 52%; height: min(48cqh, 40cqw); transform: translate(-50%, -13%) rotate(-5deg); } .a-f .g3 { left: 83%; height: min(56cqh, 44cqw); }
+    .a-f .tr { left: 52%; bottom: calc(21% + 1px); box-sizing: border-box; width: min(38cqh, 32cqw); height: min(54cqh, 45cqw); border: 2px dashed #8d6f38; border-bottom: 0; border-radius: 10px 10px 0 0; }
+    .a-f u { position: absolute; z-index: 1; bottom: 6.5%; transform: translateX(-50%); font: 700 max(13px, min(8cqh, 5cqw))/1 "EF Titre", Georgia, serif; text-decoration: none; white-space: nowrap; color: #4a3613; }
+    /* sur la carte : le repère posé et le lieu à trouver */
+    .a-c svg { position: absolute; inset: 0; width: 100%; height: 100%; } .a-c .j-ep i { left: -13px; top: -13px; width: 26px; height: 26px; border-width: 6px; } .a-c .but { left: 50%; top: 56%; } .a-c .but i { background: #fffaf0; } .a-c .moi { left: 24%; top: 33%; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) { #jeu .j-md:hover .a-q svg { filter: none; } #jeu .j-md:hover .a-m .g1 { clip-path: polygon(-5% 101%, -5% -2%, 12% -2%, 12% -2%, 27% -2%, 27% -2%, 41% -2%, 41% -2%, 58% -2%, 58% -2%, 74% -2%, 74% -2%, 88% -2%, 88% -2%, 105% -2%, 105% 101%); } #jeu .j-md:hover .a-f .g2 { transform: translate(-50%, 0); } }
+    @media (hover: hover) { #jeu .j-md:hover { border-color: #f0d28c; } #jeu .j-md:hover em { background: #f3d58f; } }
+    #jeu .j-md:active em { background: #f3d58f; }
+    /* au résultat : les trois autres modes, en plus petit */
+    .j-aut { margin-top: 34px; } .j-aut .j-2 { display: grid; gap: 12px; margin-top: 12px; } #jeu .j-aut .j-md { flex-direction: row; } .j-aut .j-art { width: 128px; height: 112px; } .j-aut .j-des { padding: 14px 16px; justify-content: center; } .j-aut .j-des > b { font-size: 25px; } .j-aut .j-des > i { margin-top: 5px; font-style: normal; font-size: 14px; font-weight: 700; color: #f0d28c; } .j-aut u { display: none; } .j-aut .a-c .j-ep i { left: -9px; top: -9px; width: 18px; height: 18px; border-width: 4px; }
+    #jeu-nom { display: none; }
     /* avancement */
     .j-av { display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 700; color: #e6cf9b; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .j-seg { flex: 1; display: flex; align-items: center; gap: 4px; height: 8px; } .j-seg i { flex: 1; height: 4px; border-radius: 9px; background: #3f3828; } .j-seg i.on { background: #f0d28c; } .j-seg i.ok { height: 8px; background: #7fbf7a; } .j-seg i.ko { height: 4px; background: #d9705d; }
@@ -500,15 +519,41 @@
     @media (max-width: 820px) and (max-height: 620px) { .duo .j-q { font-size: 23px; padding-top: 11px; } .j-bas { padding-top: 10px; } .j-rep { gap: 6px; } #jeu .j-rep button { min-height: 44px; padding: 6px 13px; font-size: 15px; } .parole .j-bul { font-size: 15px; padding: 10px 12px; } .j-gt { font-size: 32px; } .j-gs { margin-bottom: 12px; } .j-art { min-height: 112px; } .j-des { padding: 10px 13px; } }
     @media (min-width: 821px) {
       #jeu-haut { padding-left: 18px; padding-right: 18px; }
-      #jeu.v-menu #jeu-vue { max-width: 1120px; min-height: calc(100% - var(--jt)); padding: 20px 32px 44px; display: flex; flex-direction: column; } .j-gt { font-size: 60px; } .j-gs { margin: 8px 0 28px; font-size: 18px; }
-      .j-menu { flex: 1; grid-template-columns: repeat(3, 1fr); gap: 20px; max-height: 560px; } #jeu .j-jeu { flex-direction: column; } .j-art { flex: 1 1 260px; } .a-q { padding: 0 90px 14px 0; } .a-q svg { height: 230px; } .j-art .j-bul { right: 54px; top: 26%; padding: 14px 26px; font-size: 46px; border-radius: 22px; } .a-f { gap: 26px; padding: 0 16px 60px; } .a-f svg { height: 196px; } .a-f::after { bottom: 57px; } .j-des { align-self: stretch; padding: 20px 22px 22px; } .j-des b { font-size: 32px; } .j-des span { font-size: 15.5px; min-height: 2.7em; }
+      #jeu.v-menu #jeu-vue { max-width: 1560px; min-height: calc(100% - var(--jt)); padding: 6px 28px 28px; display: flex; flex-direction: column; } .j-gt { font-size: 50px; } .j-gs { margin: 4px 0 20px; font-size: 18px; }
+      .j-menu { flex: 1; grid-template-columns: repeat(4, 1fr); gap: 16px; } .j-art { flex: 1 1 260px; height: auto; min-height: 230px; } .j-des { flex: none; padding: 20px 24px 24px; } .j-des > b { font-size: 40px; } .j-des > span:not(.j-ba) { margin: 6px 0 20px; font-size: 16.5px; min-height: 2.8em; } .j-ba i { font-size: 15.5px; }
+      .j-aut { grid-column: 1 / -1; margin-top: 0; } .j-aut .j-2 { grid-template-columns: repeat(3, 1fr); gap: 16px; } .j-aut .j-art { flex: none; width: 130px; height: 136px; min-height: 0; } .j-aut .j-des { flex: 1; } .j-aut .j-des > b { font-size: 26px; }
+      #jeu-nom { display: block; position: absolute; left: 50%; transform: translateX(-50%); font-family: "EF Titre", Georgia, serif; font-size: 23px; font-weight: 700; color: #f6efe0; }
       #jeu.duo #jeu-vue, #jeu.v-c #jeu-vue { grid-template: "s a" auto "s t" auto "s x" auto "s ." minmax(0, 1fr) / minmax(0, 1fr) clamp(380px, 36vw, 500px); }
       .duo .j-av { padding: 26px 34px 0; } .duo .j-q, #jeu.v-c .j-q { padding: 30px 34px 0; font-size: 36px; } .j-q h2 { font-size: 46px; } .j-q p { margin-top: 8px; font-size: 17px; } .j-bas { padding: 24px 34px 30px; } .j-rep { gap: 10px; } #jeu .j-rep button { min-height: 56px; padding: 11px 18px; font-size: 17px; } .j-ex { margin-top: 22px; gap: 18px; } .j-ex b { font-size: 18px; } .j-ex p { font-size: 16px; }
       .j-an { left: 20px; top: 20px; font-size: 27px; padding: 8px 17px 10px; } .j-obj { top: 12%; bottom: 16%; } .parole .j-obj { right: 54%; } .parole .j-bul { left: 45%; right: auto; max-width: min(46%, 400px); box-sizing: border-box; padding: 22px 26px; font-size: 25px; border-radius: 24px; } .j-ep b { font-size: 18px; }
       #jeu.v-f #jeu-vue { max-width: 1080px; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 48px; align-items: start; padding-top: 24px; } .j-tete { top: calc(var(--jt) + 24px); margin: 0; padding: 0; border: 0; } .j-ev { padding: 24px 22px; font-size: 32px; } .j-tete .j-q { font-size: 32px; margin: 24px 0 16px; } .j-tete .j-q.petit { margin: 24px 0 10px; font-size: 16px; }
       #jeu.v-fin #jeu-vue { padding-top: 40px; } .j-sc { font-size: 150px; } .j-sc span { font-size: 60px; } #jeu.v-fin #jeu-vue:has(.j-rev) { max-width: 1080px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; } .j-rev .j-rt { margin-top: 6px; font-size: 32px; }
     }
-    @media (prefers-reduced-motion: reduce) { #jeu, #jeu-vue.in, .j-pt, .j-ep b { animation: none !important; } .j-stage canvas, .j-obj svg { transition: none !important; } }
+    @media (min-width: 821px) and (max-width: 1180px) { .j-menu { grid-template-columns: 1fr 1fr; } .j-aut .j-2 { grid-template-columns: 1fr; } }
+    /* seuil : rejoué à chaque entrée, puisque #jeu passe de caché à visible */
+    #jeu-seuil { position: fixed; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; animation: jsFin 0.01s linear 1.3s forwards; }
+    #jeu-seuil::before, #jeu-seuil::after { content: ""; position: absolute; left: 0; right: 0; height: 50.2%; background: #0f0d09; animation: jsHaut 0.5s cubic-bezier(0.7,0,0.25,1) 0.78s forwards; }
+    #jeu-seuil::before { top: 0; } #jeu-seuil::after { bottom: 0; animation-name: jsBas; }
+    #jeu-seuil i { position: absolute; z-index: 1; top: 50%; left: 50%; width: min(420px, 72vw); height: 2px; margin: -1px 0 0 calc(min(420px, 72vw) / -2); background: #f0d28c; animation: jsLigne 0.42s cubic-bezier(0.2,0.8,0.2,1) 0.08s both, jsPart 0.2s linear 0.78s forwards; }
+    #jeu-seuil b { position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(50% + 14px); text-align: center; font-family: "EF Titre", Georgia, serif; font-size: clamp(44px, 9vw, 76px); font-weight: 700; line-height: 1; color: #f6efe0; animation: jsNom 0.4s ease 0.2s both, jsPart 0.2s linear 0.78s forwards; }
+    @keyframes jsHaut { to { transform: translateY(-101%); } } @keyframes jsBas { to { transform: translateY(101%); } }
+    @keyframes jsLigne { from { transform: scaleX(0); } } @keyframes jsNom { from { opacity: 0; transform: translateY(12px); } } @keyframes jsPart { to { opacity: 0; } } @keyframes jsFin { to { visibility: hidden; } }
+    #jeu-haut button { white-space: nowrap; } @media (max-width: 350px) { #jeu #jeu-haut button { font-size: 13px; padding: 0 6px; } #jeu-haut { gap: 4px; } }
+    #jeu-haut > div { display: flex; align-items: center; } #jeu #jeu-son { width: 44px; padding: 0; justify-content: center; }
+    @media (prefers-reduced-motion: reduce) { #jeu-seuil { display: none; } #jeu, #jeu-vue.in, .j-pt, .j-ep b { animation: none !important; } .j-stage canvas, .j-obj svg { transition: none !important; } }
+    /* INVITATION À JOUER */
+    #inv { position: fixed; z-index: 645; box-sizing: border-box; width: 318px; max-width: calc(100vw - 86px); display: flex; align-items: center; gap: 13px; padding: 12px 44px 13px 12px; border-radius: 16px; border: 1px solid #6b5a33; background: #171510; color: #f6efe0; box-shadow: 0 8px 26px rgba(0,0,0,0.34); animation: invIn 0.32s cubic-bezier(0.2,0.8,0.2,1); }
+    #inv[hidden] { display: none; } #inv.part { opacity: 0; transition: opacity 0.2s ease; }
+    @keyframes invIn { from { opacity: 0; transform: translateY(8px); } }
+    #inv::before { content: ""; position: absolute; width: 13px; height: 13px; background: #171510; border: solid #6b5a33; border-width: 1px 0 0 1px; }
+    #inv.haut::before { top: -7.5px; right: var(--fl); transform: rotate(45deg); } #inv.cote::before { right: -7.5px; top: var(--fl); transform: rotate(135deg); }
+    #inv-art { flex: none; align-self: stretch; width: 62px; min-height: 84px; border-radius: 10px; overflow: hidden; background: #d9ae58; display: flex; align-items: flex-end; justify-content: center; } #inv-art svg { display: block; width: auto; height: 78px; filter: brightness(0) opacity(0.88); }
+    @media (max-width: 820px) { #inv { width: 236px; padding: 11px 42px 13px 15px; } #inv-art { display: none; } }
+    #inv b { display: block; font-family: "EF Titre", Georgia, serif; font-size: 22px; line-height: 1.1; } #inv p { margin: 3px 0 9px; font-size: 13.5px; line-height: 1.35; color: #d8cdb4; }
+    #inv button { font: inherit; cursor: pointer; border: 0; } #inv button:focus-visible { outline: 3px solid #f0d28c; outline-offset: 2px; }
+    #inv-go { min-height: 40px; padding: 0 17px; border-radius: 11px; background: #e6bf6c; color: #171510; font-size: 14.5px !important; font-weight: 800 !important; } #inv-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; color: #d8cdb4; }
+    @media (hover: hover) { #inv-go:hover { background: #f3d58f; } #inv-x:hover { color: #fff; } }
+    @media (prefers-reduced-motion: reduce) { #inv { animation: none; } #inv.part { transition: none; } }
   </style>
 </head>
 <body>
@@ -612,7 +657,7 @@
   <!-- TOP-RIGHT SQUIRCLE TOOLBAR: FILTRES -> REGLAGES -> PARTAGER -->
   <div id="top-actions" class="ui-stop">
     <button id="btn-filters" type="button" class="sq-btn lg" title="Filtres & couches" aria-label="Filtres">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 4.5h17l-6.6 7.9v5.4l-3.8 2.2v-7.6z" stroke-linejoin="round"/></svg>
       <span id="flt-dot" class="flt-dot" hidden></span>
     </button>
     <button id="btn-settings" type="button" class="sq-btn lg" title="Réglages" aria-label="Réglages">
@@ -805,9 +850,13 @@
     </div>
   </section>
 
+  <!-- INVITATION À JOUER -->
+  <div id="inv" class="ui-stop" role="status" hidden><span id="inv-art" aria-hidden="true"></span><div><b id="inv-t"></b><p id="inv-p"></p><button id="inv-go" type="button"></button></div><button id="inv-x" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+
   <!-- PAGE DE JEU -->
   <div id="jeu" role="dialog" aria-modal="true" aria-label="Quiz" hidden>
-    <div id="jeu-haut"><button id="jeu-x" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg><span id="txJeuR"></span></button><button id="jeu-menu" type="button" hidden></button></div>
+    <div id="jeu-haut"><button id="jeu-x" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg><span id="txJeuR"></span></button><span id="jeu-nom"></span><div><button id="jeu-menu" type="button" hidden></button><button id="jeu-son" class="son-b" type="button" aria-keyshortcuts="M"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" stroke-width="1.4"/><path class="son-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="son-off" d="m16 9.5 5 5m0-5-5 5"/></svg></button></div></div>
+    <div id="jeu-seuil" aria-hidden="true"><b>Quiz</b><i></i></div>
     <div id="jeu-vue"></div>
   </div>
 
@@ -874,7 +923,7 @@
     cert: { a: ["Attesté", "Attested"], p: ["Probable", "Probable"], d: ["Débattu", "Debated"] },
     swR: ["Voies romaines (an 117)", "Roman roads (117 CE)"], swM: ["Monuments et grandes figures", "Monuments and great figures"], monT: ["Monuments et figures", "Monuments and figures"], srcT: ["Flèches & sources", "Arrows & sources"], spL: ["VITESSE DE LECTURE", "PLAYBACK SPEED"], tuto: ["Revoir le guide", "Replay the guide"], srcL: ["Sources et crédits", "Sources and credits"],
     bord: ["Frontières : Cliopatria (Seshat), CC BY 4.0, simplifiées. Tracés approximatifs.", "Borders: Cliopatria (Seshat), CC BY 4.0, simplified. Approximate outlines."],
-    cred: ['Frontières historiques : <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), tracés simplifiés et noms traduits. Voies romaines : <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), axes principaux simplifiés. Côtes et pays actuels : Natural Earth. Fond de carte : Esri. Les halos des cultures anciennes sont des zones indicatives.<br><br>Musiques (extraits raccourcis, volume ajusté) : hymne hourrite, <a href="https://commons.wikimedia.org/wiki/File:Hurrian_Song_H6.ogg" target="_blank" rel="noopener">Kapoios2026</a> (CC0) ; Seikilos, <a href="https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg" target="_blank" rel="noopener">Marcus Harvey</a> (<a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>, extrait sous la même licence) ; Hildegarde, <a href="https://commons.wikimedia.org/wiki/File:O_frondens_2.ogg" target="_blank" rel="noopener">Makemi</a> ; Vivaldi, USAF Concert Band ; Dvořák et Beethoven, <a href="https://musopen.org" target="_blank" rel="noopener">Musopen</a> ; Satie, Robin Alciatore (domaine public). Musiques par étape : <a href="https://commons.wikimedia.org/wiki/File:Guillaume_Dufay_-_Se_La_Face_Ay_Pale.ogg" target="_blank" rel="noopener">Asteria</a> (Dufay, <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>), <a href="https://commons.wikimedia.org/wiki/File:Waltzing-Matilda-_Christina-Macpherson_-Wikipedia.ogg" target="_blank" rel="noopener">BDW82</a> (Waltzing Matilda, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), extraits sous les mêmes licences ; <a href="https://commons.wikimedia.org/wiki/File:Josquin_Desprez_--_Mille_regretz.opus" target="_blank" rel="noopener">Collegium Vocale Bydgoszcz</a> (Josquin), <a href="https://commons.wikimedia.org/wiki/File:Anonymous_--_C%27est_mon_amy_(Magdalena_Tomsinska).opus" target="_blank" rel="noopener">Magdalena Tomsinska</a> (luth), <a href="https://commons.wikimedia.org/wiki/File:Greensleeves._La_Juglaresa.opus" target="_blank" rel="noopener">Emilio Villalba</a> (Greensleeves), <a href="https://commons.wikimedia.org/wiki/File:Botany_Bay_(Antti_Luode).mp3" target="_blank" rel="noopener">Antti Luode</a> (Botany Bay), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> ; <a href="https://commons.wikimedia.org/wiki/File:04_Bogorodice_Devo_radujsja_znamennyj_raspev_grind_Moscow_Patriarchal_Choir.ogg" target="_blank" rel="noopener">Chœur du patriarcat de Moscou</a>, <a href="https://commons.wikimedia.org/wiki/File:The_United_States_Army_Old_Guard_Fife_and_Drum_Corps_-_03_-_The_Presidents_March.ogg" target="_blank" rel="noopener">US Army Old Guard Fife and Drum Corps</a> (CC0) ; <a href="https://commons.wikimedia.org/wiki/File:Dies.irae.ogg" target="_blank" rel="noopener">Membeth</a> (Dies irae), <a href="https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._13_in_C_minor%2C_Op._48_No._1_(Luke_Faulkner).flac" target="_blank" rel="noopener">Luke Faulkner</a> (Chopin), <a href="https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1%2C_Op._46_-_I._Morning_Mood_(Musopen_Symphony).flac" target="_blank" rel="noopener">Musopen</a> (Grieg), <a href="https://commons.wikimedia.org/wiki/File:La_Marseillaise.ogg" target="_blank" rel="noopener">US Navy Band</a> (Marseillaise, Ô Canada, Advance Australia Fair), USAF Heritage of America Band (Yankee Doodle), US Air Forces in Europe Band (Battle Hymn) (domaine public). Bruitages : Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank</a> (CC0).<br><br>Merci pour la contribution de <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a>.', 'Historical borders: <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), simplified and translated. Roman roads: <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), main roads, simplified. Coastlines and present-day countries: Natural Earth. Base map: Esri. Halos for ancient cultures are indicative areas.<br><br>Music (shortened and levelled excerpts): Hurrian hymn, <a href="https://commons.wikimedia.org/wiki/File:Hurrian_Song_H6.ogg" target="_blank" rel="noopener">Kapoios2026</a> (CC0); Seikilos, <a href="https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg" target="_blank" rel="noopener">Marcus Harvey</a> (<a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>, excerpt under the same licence); Hildegard, <a href="https://commons.wikimedia.org/wiki/File:O_frondens_2.ogg" target="_blank" rel="noopener">Makemi</a>; Vivaldi, USAF Concert Band; Dvořák and Beethoven, <a href="https://musopen.org" target="_blank" rel="noopener">Musopen</a>; Satie, Robin Alciatore (public domain). Music by scene: <a href="https://commons.wikimedia.org/wiki/File:Guillaume_Dufay_-_Se_La_Face_Ay_Pale.ogg" target="_blank" rel="noopener">Asteria</a> (Dufay, <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>), <a href="https://commons.wikimedia.org/wiki/File:Waltzing-Matilda-_Christina-Macpherson_-Wikipedia.ogg" target="_blank" rel="noopener">BDW82</a> (Waltzing Matilda, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), excerpts under the same licences; <a href="https://commons.wikimedia.org/wiki/File:Josquin_Desprez_--_Mille_regretz.opus" target="_blank" rel="noopener">Collegium Vocale Bydgoszcz</a> (Josquin), <a href="https://commons.wikimedia.org/wiki/File:Anonymous_--_C%27est_mon_amy_(Magdalena_Tomsinska).opus" target="_blank" rel="noopener">Magdalena Tomsinska</a> (lute), <a href="https://commons.wikimedia.org/wiki/File:Greensleeves._La_Juglaresa.opus" target="_blank" rel="noopener">Emilio Villalba</a> (Greensleeves), <a href="https://commons.wikimedia.org/wiki/File:Botany_Bay_(Antti_Luode).mp3" target="_blank" rel="noopener">Antti Luode</a> (Botany Bay), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:04_Bogorodice_Devo_radujsja_znamennyj_raspev_grind_Moscow_Patriarchal_Choir.ogg" target="_blank" rel="noopener">Moscow Patriarchal Choir</a>, <a href="https://commons.wikimedia.org/wiki/File:The_United_States_Army_Old_Guard_Fife_and_Drum_Corps_-_03_-_The_Presidents_March.ogg" target="_blank" rel="noopener">US Army Old Guard Fife and Drum Corps</a> (CC0); <a href="https://commons.wikimedia.org/wiki/File:Dies.irae.ogg" target="_blank" rel="noopener">Membeth</a> (Dies irae), <a href="https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._13_in_C_minor%2C_Op._48_No._1_(Luke_Faulkner).flac" target="_blank" rel="noopener">Luke Faulkner</a> (Chopin), <a href="https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1%2C_Op._46_-_I._Morning_Mood_(Musopen_Symphony).flac" target="_blank" rel="noopener">Musopen</a> (Grieg), <a href="https://commons.wikimedia.org/wiki/File:La_Marseillaise.ogg" target="_blank" rel="noopener">US Navy Band</a> (Marseillaise, O Canada, Advance Australia Fair), USAF Heritage of America Band (Yankee Doodle), US Air Forces in Europe Band (Battle Hymn) (public domain). Sound effects: Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank</a> (CC0).<br><br>Thanks to <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a> for their contribution.'],
+    cred: ['Sources des étapes : textes de l’époque, traités et archives, études scientifiques et musées, puis Grokipédia (pages en anglais). À retrouver sous chaque étape, chaque flèche et chaque monument. Frontières historiques : <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), tracés simplifiés et noms traduits. Voies romaines : <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), axes principaux simplifiés. Côtes et pays actuels : Natural Earth. Fond de carte : Esri. Les halos des cultures anciennes sont des zones indicatives.<br><br>Musiques (extraits raccourcis, volume ajusté) : hymne hourrite, <a href="https://commons.wikimedia.org/wiki/File:Hurrian_Song_H6.ogg" target="_blank" rel="noopener">Kapoios2026</a> (CC0) ; Seikilos, <a href="https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg" target="_blank" rel="noopener">Marcus Harvey</a> (<a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>, extrait sous la même licence) ; Hildegarde, <a href="https://commons.wikimedia.org/wiki/File:O_frondens_2.ogg" target="_blank" rel="noopener">Makemi</a> ; Vivaldi, USAF Concert Band ; Dvořák, Beethoven et Grieg, <a href="https://musopen.org" target="_blank" rel="noopener">Musopen</a> ; Satie, Robin Alciatore (domaine public). Musiques par étape : <a href="https://commons.wikimedia.org/wiki/File:Guillaume_Dufay_-_Se_La_Face_Ay_Pale.ogg" target="_blank" rel="noopener">Asteria</a> (Dufay, <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>), <a href="https://commons.wikimedia.org/wiki/File:Waltzing-Matilda-_Christina-Macpherson_-Wikipedia.ogg" target="_blank" rel="noopener">BDW82</a> (Waltzing Matilda, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), extraits sous les mêmes licences ; <a href="https://commons.wikimedia.org/wiki/File:Josquin_Desprez_--_Mille_regretz.opus" target="_blank" rel="noopener">Collegium Vocale Bydgoszcz</a> (Josquin), <a href="https://commons.wikimedia.org/wiki/File:Anonymous_--_C%27est_mon_amy_(Magdalena_Tomsinska).opus" target="_blank" rel="noopener">Magdalena Tomsinska</a> (luth), <a href="https://commons.wikimedia.org/wiki/File:Greensleeves._La_Juglaresa.opus" target="_blank" rel="noopener">Emilio Villalba</a> (Greensleeves), <a href="https://commons.wikimedia.org/wiki/File:Botany_Bay_(Antti_Luode).mp3" target="_blank" rel="noopener">Antti Luode</a> (Botany Bay), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> ; <a href="https://commons.wikimedia.org/wiki/File:04_Bogorodice_Devo_radujsja_znamennyj_raspev_grind_Moscow_Patriarchal_Choir.ogg" target="_blank" rel="noopener">Chœur du patriarcat de Moscou</a>, <a href="https://commons.wikimedia.org/wiki/File:The_United_States_Army_Old_Guard_Fife_and_Drum_Corps_-_03_-_The_Presidents_March.ogg" target="_blank" rel="noopener">US Army Old Guard Fife and Drum Corps</a> (CC0) ; <a href="https://commons.wikimedia.org/wiki/File:Dies.irae.ogg" target="_blank" rel="noopener">Membeth</a> (Dies irae), <a href="https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._13_in_C_minor%2C_Op._48_No._1_(Luke_Faulkner).flac" target="_blank" rel="noopener">Luke Faulkner</a> (Chopin), <a href="https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1%2C_Op._46_-_I._Morning_Mood_(Musopen_Symphony).flac" target="_blank" rel="noopener">Musopen</a> (Grieg), <a href="https://commons.wikimedia.org/wiki/File:La_Marseillaise.ogg" target="_blank" rel="noopener">US Navy Band</a> (Marseillaise, Ô Canada, Advance Australia Fair), USAF Heritage of America Band (Yankee Doodle), US Air Forces in Europe Band (Battle Hymn) (domaine public). Bruitages : Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank</a> (CC0).<br><br>Merci pour la contribution de <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a>.', 'Sources for each stage: period texts, treaties and archives, scientific studies and museums, then Grokipedia. Listed under every stage, arrow and monument. Historical borders: <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), simplified and translated. Roman roads: <a href="https://doi.org/10.1038/s41597-025-06140-z" target="_blank" rel="noopener noreferrer">Itiner-e</a>, de Soto, Pažout, Brughmans et al. (CC BY 4.0), main roads, simplified. Coastlines and present-day countries: Natural Earth. Base map: Esri. Halos for ancient cultures are indicative areas.<br><br>Music (shortened and levelled excerpts): Hurrian hymn, <a href="https://commons.wikimedia.org/wiki/File:Hurrian_Song_H6.ogg" target="_blank" rel="noopener">Kapoios2026</a> (CC0); Seikilos, <a href="https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg" target="_blank" rel="noopener">Marcus Harvey</a> (<a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>, excerpt under the same licence); Hildegard, <a href="https://commons.wikimedia.org/wiki/File:O_frondens_2.ogg" target="_blank" rel="noopener">Makemi</a>; Vivaldi, USAF Concert Band; Dvořák, Beethoven and Grieg, <a href="https://musopen.org" target="_blank" rel="noopener">Musopen</a>; Satie, Robin Alciatore (public domain). Music by scene: <a href="https://commons.wikimedia.org/wiki/File:Guillaume_Dufay_-_Se_La_Face_Ay_Pale.ogg" target="_blank" rel="noopener">Asteria</a> (Dufay, <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>), <a href="https://commons.wikimedia.org/wiki/File:Waltzing-Matilda-_Christina-Macpherson_-Wikipedia.ogg" target="_blank" rel="noopener">BDW82</a> (Waltzing Matilda, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), excerpts under the same licences; <a href="https://commons.wikimedia.org/wiki/File:Josquin_Desprez_--_Mille_regretz.opus" target="_blank" rel="noopener">Collegium Vocale Bydgoszcz</a> (Josquin), <a href="https://commons.wikimedia.org/wiki/File:Anonymous_--_C%27est_mon_amy_(Magdalena_Tomsinska).opus" target="_blank" rel="noopener">Magdalena Tomsinska</a> (lute), <a href="https://commons.wikimedia.org/wiki/File:Greensleeves._La_Juglaresa.opus" target="_blank" rel="noopener">Emilio Villalba</a> (Greensleeves), <a href="https://commons.wikimedia.org/wiki/File:Botany_Bay_(Antti_Luode).mp3" target="_blank" rel="noopener">Antti Luode</a> (Botany Bay), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:04_Bogorodice_Devo_radujsja_znamennyj_raspev_grind_Moscow_Patriarchal_Choir.ogg" target="_blank" rel="noopener">Moscow Patriarchal Choir</a>, <a href="https://commons.wikimedia.org/wiki/File:The_United_States_Army_Old_Guard_Fife_and_Drum_Corps_-_03_-_The_Presidents_March.ogg" target="_blank" rel="noopener">US Army Old Guard Fife and Drum Corps</a> (CC0); <a href="https://commons.wikimedia.org/wiki/File:Dies.irae.ogg" target="_blank" rel="noopener">Membeth</a> (Dies irae), <a href="https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._13_in_C_minor%2C_Op._48_No._1_(Luke_Faulkner).flac" target="_blank" rel="noopener">Luke Faulkner</a> (Chopin), <a href="https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1%2C_Op._46_-_I._Morning_Mood_(Musopen_Symphony).flac" target="_blank" rel="noopener">Musopen</a> (Grieg), <a href="https://commons.wikimedia.org/wiki/File:La_Marseillaise.ogg" target="_blank" rel="noopener">US Navy Band</a> (Marseillaise, O Canada, Advance Australia Fair), USAF Heritage of America Band (Yankee Doodle), US Air Forces in Europe Band (Battle Hymn) (public domain). Sound effects: Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank</a> (CC0).<br><br>Thanks to <a href="https://zac-carto.github.io/bestiaire-et-lieux-hantes/" target="_blank" rel="noopener">Zac-Carto</a> for their contribution.'],
     catB: { e: ["Empire / État", "Empire / State"], c: ["Peuple / Aire", "People / Sphere"], o: ["Outre-mer", "Overseas"] }
   };
 
@@ -994,51 +1043,51 @@
 
   /* Source et niveau de certitude de chaque flèche : a = attesté, p = probable, d = débattu */
   const SOURCES = {
- "Helvètes → Bibracte (58 av. J.-C.)": ["a", ["Wikipédia : Bataille de Bibracte",  "https://fr.wikipedia.org/wiki/Bataille_de_Bibracte" ] ],
- "Retour forcé des Helvètes (58 av. J.-C.)": ["a", ["Wikipédia : Helvètes",  "https://fr.wikipedia.org/wiki/Helv%C3%A8tes" ] ],
- "Léopold de Habsbourg → Morgarten (1315)": ["a", ["Wikipédia : Bataille de Morgarten",  "https://fr.wikipedia.org/wiki/Bataille_de_Morgarten" ] ],
- "Route du Saint-Gothard": ["a", ["Wikipédia : Col du Saint-Gothard",  "https://fr.wikipedia.org/wiki/Col_du_Saint-Gothard" ] ],
- "François Ier → Marignan (1515)": ["a", ["Wikipédia : Bataille de Marignan",  "https://fr.wikipedia.org/wiki/Bataille_de_Marignan" ] ],
- "Retraite suisse par le Gothard (1515)": ["p", ["Wikipédia : Bataille de Marignan",  "https://fr.wikipedia.org/wiki/Bataille_de_Marignan" ] ],
- "Dufour → Fribourg (novembre 1847)": ["a", ["Wikipédia : Guerre du Sonderbund",  "https://fr.wikipedia.org/wiki/Guerre_du_Sonderbund" ] ],
- "Dufour → Lucerne (novembre 1847)": ["a", ["Wikipédia : Guerre du Sonderbund",  "https://fr.wikipedia.org/wiki/Guerre_du_Sonderbund" ] ],
- "Dunant : Solférino → Genève (1859–1863)": ["a", ["Wikipédia : Henry Dunant",  "https://fr.wikipedia.org/wiki/Henry_Dunant" ] ],
- "Haakon VII : Tromsø → Londres (1940)": ["a", ["Wikipédia : Haakon VII",  "https://fr.wikipedia.org/wiki/Haakon_VII" ] ],
- "Wilhelmine : Pays-Bas → Londres (1940)": ["a", ["Wikipédia : Wilhelmine (reine des Pays-Bas)",  "https://fr.wikipedia.org/wiki/Wilhelmine_(reine_des_Pays-Bas)" ] ],
- "De Gaulle : Bordeaux → Londres (1940)": ["a", ["Wikipédia : Appel du 18 Juin",  "https://fr.wikipedia.org/wiki/Appel_du_18_Juin" ] ],
- "Gouvernement polonais : Angers → Londres (1940)": ["a", ["Wikipédia : Gouvernement polonais en exil",  "https://fr.wikipedia.org/wiki/Gouvernement_polonais_en_exil" ] ],
- "Hadrien : Éleusis → Éphèse (129)": ["a", ["Lettre d'Hadrien aux Éphésiens (Syll. 3, 838)",  "https://fr.wikipedia.org/wiki/Hadrien" ] ],
+ "Helvètes → Bibracte (58 av. J.-C.)": ["a", ["Grokipédia : Bataille de Bibracte", "https://grokipedia.com/page/Battle_of_Bibracte", "Grokipedia: Battle of Bibracte"] ],
+ "Retour forcé des Helvètes (58 av. J.-C.)": ["a", ["Grokipédia : Helvètes", "https://grokipedia.com/page/Helvetii", "Grokipedia: Helvetii"] ],
+ "Léopold de Habsbourg → Morgarten (1315)": ["a", ["Grokipédia : Bataille de Morgarten", "https://grokipedia.com/page/Battle_of_Morgarten", "Grokipedia: Battle of Morgarten"] ],
+ "Route du Saint-Gothard": ["a", ["Grokipédia : Col du Saint-Gothard", "https://grokipedia.com/page/Gotthard_Pass", "Grokipedia: Gotthard Pass"] ],
+ "François Ier → Marignan (1515)": ["a", ["Grokipédia : Bataille de Marignan", "https://grokipedia.com/page/Battle_of_Marignano", "Grokipedia: Battle of Marignano"] ],
+ "Retraite suisse par le Gothard (1515)": ["p", ["Grokipédia : Bataille de Marignan", "https://grokipedia.com/page/Battle_of_Marignano", "Grokipedia: Battle of Marignano"] ],
+ "Dufour → Fribourg (novembre 1847)": ["a", ["Grokipédia : Guerre du Sonderbund", "https://grokipedia.com/page/Sonderbund_War", "Grokipedia: Sonderbund War"] ],
+ "Dufour → Lucerne (novembre 1847)": ["a", ["Grokipédia : Guerre du Sonderbund", "https://grokipedia.com/page/Sonderbund_War", "Grokipedia: Sonderbund War"] ],
+ "Dunant : Solférino → Genève (1859–1863)": ["a", ["Grokipédia : Henry Dunant", "https://grokipedia.com/page/Henry_Dunant", "Grokipedia: Henry Dunant"] ],
+ "Haakon VII : Tromsø → Londres (1940)": ["a", ["Grokipédia : Haakon VII", "https://grokipedia.com/page/Haakon_VII", "Grokipedia: Haakon VII"] ],
+ "Wilhelmine : Pays-Bas → Londres (1940)": ["a", ["Grokipédia : Wilhelmine (reine des Pays-Bas)", "https://grokipedia.com/page/Wilhelmina_of_the_Netherlands", "Grokipedia: Wilhelmina of the Netherlands"] ],
+ "De Gaulle : Bordeaux → Londres (1940)": ["a", ["Grokipédia : Appel du 18 Juin", "https://grokipedia.com/page/Appeal_of_18_June", "Grokipedia: Appeal of 18 June"] ],
+ "Gouvernement polonais : Angers → Londres (1940)": ["a", ["Grokipédia : Gouvernement polonais en exil", "https://grokipedia.com/page/Polish_government-in-exile", "Grokipedia: Polish government-in-exile"] ],
+ "Hadrien : Éleusis → Éphèse (129)": ["a", ["Grokipédia : Hadrien", "https://grokipedia.com/page/Hadrian", "Grokipedia: Hadrian"] ],
  "Grande route d’Asie": ["a", ["Strabon, Géographie, XIV, 2, 29",  "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/14B*.html" ] ],
- "Basile II → Bulgarie (1014–1018)": ["a", ["Wikipédia : Bataille de Kleidion",  "https://fr.wikipedia.org/wiki/Bataille_de_Kleidion" ] ],
- "Route des Varègues aux Grecs": ["a", ["Wikipédia : Route commerciale des Varègues aux Grecs",  "https://fr.wikipedia.org/wiki/Route_commerciale_des_Var%C3%A8gues_aux_Grecs" ] ],
- "Délégation byzantine → Venise (1437–1438)": ["a", ["Wikipédia : Concile de Florence",  "https://fr.wikipedia.org/wiki/Concile_de_Florence" ] ],
- "Concile : Ferrare → Florence (1439)": ["a", ["Wikipédia : Concile de Florence",  "https://fr.wikipedia.org/wiki/Concile_de_Florence" ] ],
- "Champlain : Honfleur → Québec (1608)": ["a", ["Wikipédia : Samuel de Champlain",  "https://fr.wikipedia.org/wiki/Samuel_de_Champlain" ] ],
- "Champlain → lac Champlain (1609)": ["a", ["Wikipédia : Samuel de Champlain",  "https://fr.wikipedia.org/wiki/Samuel_de_Champlain" ] ],
- "Fédérés marseillais → Paris (1792)": ["a", ["Wikipédia : La Marseillaise",  "https://fr.wikipedia.org/wiki/La_Marseillaise" ] ],
- "Émigrés → Coblence (1789–1792)": ["a", ["Wikipédia : Armée des émigrés",  "https://fr.wikipedia.org/wiki/Arm%C3%A9e_des_%C3%A9migr%C3%A9s" ] ],
- "Lewis & Clark → Pacifique (1804–1805)": ["a", ["Wikipédia : Expédition Lewis et Clark",  "https://fr.wikipedia.org/wiki/Exp%C3%A9dition_Lewis_et_Clark" ] ],
- "Traité de cession : Paris → Washington (1803)": ["a", ["Wikipédia : Vente de la Louisiane",  "https://fr.wikipedia.org/wiki/Vente_de_la_Louisiane" ] ],
- "Chemin de fer Canadien Pacifique (1881–1885)": ["a", ["Wikipédia : Canadien Pacifique",  "https://fr.wikipedia.org/wiki/Canadien_Pacifique" ] ],
- "Îles Britanniques → Québec": ["a", ["Wikipedia : Grosse Isle, Quebec",  "https://en.wikipedia.org/wiki/Grosse_Isle,_Quebec" ] ],
- "Trans-Australian Railway (1917)": ["a", ["Wikipedia : Trans-Australian Railway",  "https://en.wikipedia.org/wiki/Trans-Australian_Railway" ] ],
- "Kingsford Smith : Sydney → Christchurch (1928)": ["a", ["Wikipédia : Charles Kingsford Smith",  "https://fr.wikipedia.org/wiki/Charles_Kingsford_Smith" ] ],
- "Burgoyne → Saratoga (1777)": ["a", ["Wikipédia : Campagne de Saratoga",  "https://fr.wikipedia.org/wiki/Campagne_de_Saratoga" ] ],
- "Rochambeau → Newport (1780)": ["a", ["Wikipédia : Expédition particulière",  "https://fr.wikipedia.org/wiki/Exp%C3%A9dition_particuli%C3%A8re" ] ],
- "Washington & Rochambeau → Yorktown (1781)": ["a", ["Wikipédia : Bataille de Yorktown",  "https://fr.wikipedia.org/wiki/Bataille_de_Yorktown" ] ],
- "De Grasse → Chesapeake (1781)": ["a", ["Wikipédia : Bataille de la baie de Chesapeake",  "https://fr.wikipedia.org/wiki/Bataille_de_la_baie_de_Chesapeake" ] ],
- "Bolívar & Sucre → Ayacucho (1819–1824)": ["a", ["Wikipédia : Bataille d'Ayacucho",  "https://fr.wikipedia.org/wiki/Bataille_d'Ayacucho" ] ],
- "San Martín franchit les Andes (1817)": ["a", ["Wikipédia : Armée des Andes",  "https://fr.wikipedia.org/wiki/Arm%C3%A9e_des_Andes" ] ],
- "San Martín → Pérou (1820)": ["a", ["Wikipédia : Guerre d'indépendance du Pérou",  "https://fr.wikipedia.org/wiki/Guerre_d'ind%C3%A9pendance_du_P%C3%A9rou" ] ],
- "Piste de Californie (1849)": ["a", ["Wikipédia : Piste de la Californie",  "https://fr.wikipedia.org/wiki/Piste_de_la_Californie" ] ],
- "Cap Horn → San Francisco (1849)": ["a", ["Wikipédia : Ruée vers l'or en Californie",  "https://fr.wikipedia.org/wiki/Ru%C3%A9e_vers_l'or_en_Californie" ] ],
- "Liverpool → Melbourne (1852)": ["a", ["Wikipédia : Ruée vers l'or au Victoria",  "https://fr.wikipedia.org/wiki/Ru%C3%A9e_vers_l'or_au_Victoria" ] ],
- "Blocus de l’Union (1861–1865)": ["a", ["Wikipédia : Plan Anaconda",  "https://fr.wikipedia.org/wiki/Plan_Anaconda" ] ],
- "Grant → Vicksburg (1863)": ["a", ["Wikipédia : Campagne de Vicksburg",  "https://fr.wikipedia.org/wiki/Campagne_de_Vicksburg" ] ],
- "Sherman → Atlanta & Savannah (1864)": ["a", ["Wikipédia : Marche de Sherman vers la mer",  "https://fr.wikipedia.org/wiki/Marche_de_Sherman_vers_la_mer" ] ],
- "Chemin de fer transcontinental (1863–1869)": ["a", ["Wikipédia : Premier chemin de fer transcontinental",  "https://fr.wikipedia.org/wiki/Premier_chemin_de_fer_transcontinental" ] ],
- "Télégraphe transaustralien (1872)": ["a", ["Wikipedia : Australian Overland Telegraph Line",  "https://en.wikipedia.org/wiki/Australian_Overland_Telegraph_Line" ] ],
- "Ruée vers l’or de l’Ouest (1893)": ["a", ["Wikipédia : Kalgoorlie",  "https://fr.wikipedia.org/wiki/Kalgoorlie" ] ],
+ "Basile II → Bulgarie (1014–1018)": ["a", ["Grokipédia : Bataille de Kleidion", "https://grokipedia.com/page/Battle_of_Kleidion", "Grokipedia: Battle of Kleidion"] ],
+ "Route des Varègues aux Grecs": ["a", ["Grokipédia : Route commerciale des Varègues aux Grecs", "https://grokipedia.com/page/Route_from_the_Varangians_to_the_Greeks", "Grokipedia: Route from the Varangians to the Greeks"] ],
+ "Délégation byzantine → Venise (1437–1438)": ["a", ["Grokipédia : Concile de Florence", "https://grokipedia.com/page/Council_of_Florence", "Grokipedia: Council of Florence"] ],
+ "Concile : Ferrare → Florence (1439)": ["a", ["Grokipédia : Concile de Florence", "https://grokipedia.com/page/Council_of_Florence", "Grokipedia: Council of Florence"] ],
+ "Champlain : Honfleur → Québec (1608)": ["a", ["Grokipédia : Samuel de Champlain", "https://grokipedia.com/page/Samuel_de_Champlain", "Grokipedia: Samuel de Champlain"] ],
+ "Champlain → lac Champlain (1609)": ["a", ["Grokipédia : Samuel de Champlain", "https://grokipedia.com/page/Samuel_de_Champlain", "Grokipedia: Samuel de Champlain"] ],
+ "Fédérés marseillais → Paris (1792)": ["a", ["Grokipédia : La Marseillaise", "https://grokipedia.com/page/La_Marseillaise", "Grokipedia: La Marseillaise"] ],
+ "Émigrés → Coblence (1789–1792)": ["a", ["Grokipédia : Armée des émigrés", "https://grokipedia.com/page/Arm%C3%A9e_des_%C3%89migr%C3%A9s", "Grokipedia: Armée des Émigrés"] ],
+ "Lewis & Clark → Pacifique (1804–1805)": ["a", ["Grokipédia : Expédition Lewis et Clark", "https://grokipedia.com/page/Lewis_and_Clark_Expedition", "Grokipedia: Lewis and Clark Expedition"] ],
+ "Traité de cession : Paris → Washington (1803)": ["a", ["Grokipédia : Vente de la Louisiane", "https://grokipedia.com/page/Louisiana_Purchase", "Grokipedia: Louisiana Purchase"] ],
+ "Chemin de fer Canadien Pacifique (1881–1885)": ["a", ["Grokipédia : Canadien Pacifique", "https://grokipedia.com/page/Canadian_Pacific_Railway", "Grokipedia: Canadian Pacific Railway"] ],
+ "Îles Britanniques → Québec": ["a", ["Grokipédia : Grosse Isle, Quebec", "https://grokipedia.com/page/Grosse_Isle", "Grokipedia: Grosse Isle"] ],
+ "Trans-Australian Railway (1917)": ["a", ["Grokipédia : Trans-Australian Railway", "https://grokipedia.com/page/Trans-Australian_Railway", "Grokipedia: Trans-Australian Railway"] ],
+ "Kingsford Smith : Sydney → Christchurch (1928)": ["a", ["Grokipédia : Charles Kingsford Smith", "https://grokipedia.com/page/Charles_Kingsford_Smith", "Grokipedia: Charles Kingsford Smith"] ],
+ "Burgoyne → Saratoga (1777)": ["a", ["Grokipédia : Campagne de Saratoga", "https://grokipedia.com/page/Saratoga_campaign", "Grokipedia: Saratoga campaign"] ],
+ "Rochambeau → Newport (1780)": ["a", ["Grokipédia : Rochambeau", "https://grokipedia.com/page/Jean-Baptiste_Donatien_de_Vimeur,_comte_de_Rochambeau", "Grokipedia: Jean-Baptiste Donatien de Vimeur, comte de Rochambeau"] ],
+ "Washington & Rochambeau → Yorktown (1781)": ["a", ["Grokipédia : Bataille de Yorktown", "https://grokipedia.com/page/Siege_of_Yorktown", "Grokipedia: Siege of Yorktown"] ],
+ "De Grasse → Chesapeake (1781)": ["a", ["Grokipédia : Bataille de la baie de Chesapeake", "https://grokipedia.com/page/Battle_of_the_Chesapeake", "Grokipedia: Battle of the Chesapeake"] ],
+ "Bolívar & Sucre → Ayacucho (1819–1824)": ["a", ["Grokipédia : Bataille d'Ayacucho", "https://grokipedia.com/page/Battle_of_Ayacucho", "Grokipedia: Battle of Ayacucho"] ],
+ "San Martín franchit les Andes (1817)": ["a", ["Grokipédia : Armée des Andes", "https://grokipedia.com/page/Army_of_the_Andes", "Grokipedia: Army of the Andes"] ],
+ "San Martín → Pérou (1820)": ["a", ["Grokipédia : Guerre d'indépendance du Pérou", "https://grokipedia.com/page/Peruvian_War_of_Independence", "Grokipedia: Peruvian War of Independence"] ],
+ "Piste de Californie (1849)": ["a", ["Grokipédia : Piste de la Californie", "https://grokipedia.com/page/California_Trail", "Grokipedia: California Trail"] ],
+ "Cap Horn → San Francisco (1849)": ["a", ["Grokipédia : Ruée vers l'or en Californie", "https://grokipedia.com/page/California_gold_rush", "Grokipedia: California gold rush"] ],
+ "Liverpool → Melbourne (1852)": ["a", ["Grokipédia : Ruée vers l'or au Victoria", "https://grokipedia.com/page/Victorian_gold_rush", "Grokipedia: Victorian gold rush"] ],
+ "Blocus de l’Union (1861–1865)": ["a", ["Grokipédia : Plan Anaconda", "https://grokipedia.com/page/Anaconda_Plan", "Grokipedia: Anaconda Plan"] ],
+ "Grant → Vicksburg (1863)": ["a", ["Grokipédia : Campagne de Vicksburg", "https://grokipedia.com/page/Vicksburg_campaign", "Grokipedia: Vicksburg campaign"] ],
+ "Sherman → Atlanta & Savannah (1864)": ["a", ["Grokipédia : Marche de Sherman vers la mer", "https://grokipedia.com/page/Sherman%27s_March_to_the_Sea", "Grokipedia: Sherman's March to the Sea"] ],
+ "Chemin de fer transcontinental (1863–1869)": ["a", ["Grokipédia : Premier chemin de fer transcontinental", "https://grokipedia.com/page/First_transcontinental_railroad", "Grokipedia: First transcontinental railroad"] ],
+ "Télégraphe transaustralien (1872)": ["a", ["Grokipédia : Australian Overland Telegraph Line", "https://grokipedia.com/page/Australian_Overland_Telegraph_Line", "Grokipedia: Australian Overland Telegraph Line"] ],
+ "Ruée vers l’or de l’Ouest (1893)": ["a", ["Grokipédia : Kalgoorlie", "https://grokipedia.com/page/Kalgoorlie", "Grokipedia: Kalgoorlie"] ],
  "Contingents australiens → Afrique du Sud (1899–1902)": ["a", ["Australian War Memorial : guerre des Boers",  "https://www.awm.gov.au/articles/atwar/boer" ] ],
  "Diffusion néolithique (Danube)": ["a", ["Lipson et al., Nature, 2017",  "https://doi.org/10.1038/nature24476" ] ],
  "Courant cardial (Méditerranée)": ["a", ["Lipson et al., Nature, 2017",  "https://doi.org/10.1038/nature24476" ] ],
@@ -1046,91 +1095,91 @@
  "Steppes → Altaï (Afanasievo)": ["a", ["Allentoft et al., Nature, 2015",  "https://doi.org/10.1038/nature14507" ] ],
  "Piste tokharienne": ["d", ["Zhang et al., Nature, 2021",  "https://doi.org/10.1038/s41586-021-04052-7" ] ],
  "Migrations Yamnaya (Steppes)": ["a", ["Haak et al., Nature, 2015",  "https://doi.org/10.1038/nature14317" ] ],
- "Céramique cordée → Nord": ["a", ["Wikipédia : Culture de la céramique cordée",  "https://fr.wikipedia.org/wiki/Culture_de_la_c%C3%A9ramique_cord%C3%A9e" ] ],
+ "Céramique cordée → Nord": ["a", ["Grokipédia : Culture de la céramique cordée", "https://grokipedia.com/page/Corded_Ware_culture", "Grokipedia: Corded Ware culture"] ],
  "Rhin inférieur → Grande-Bretagne": ["a", ["Olalde et al., Nature, 2018",  "https://doi.org/10.1038/nature25738" ] ],
  "Route maritime de l’étain": ["p", ["Berger et al., PLOS ONE, 2019",  "https://doi.org/10.1371/journal.pone.0218326" ] ],
- "Route de l’ambre": ["a", ["Wikipédia : Route de l'ambre",  "https://fr.wikipedia.org/wiki/Route_de_l'ambre" ] ],
- "Expédition de Troie": ["d", ["Wikipédia : Guerre de Troie",  "https://fr.wikipedia.org/wiki/Guerre_de_Troie" ] ],
- "Diffusion Champs d’Urnes": ["d", ["Wikipédia : Culture des champs d'urnes",  "https://fr.wikipedia.org/wiki/Culture_des_champs_d'urnes" ] ],
+ "Route de l’ambre": ["a", ["Grokipédia : Route de l'ambre", "https://grokipedia.com/page/Amber_Road", "Grokipedia: Amber Road"] ],
+ "Expédition de Troie": ["d", ["Grokipédia : Guerre de Troie", "https://grokipedia.com/page/Trojan_War", "Grokipedia: Trojan War"] ],
+ "Diffusion Champs d’Urnes": ["d", ["Grokipédia : Culture des champs d'urnes", "https://grokipedia.com/page/Urnfield_culture", "Grokipedia: Urnfield culture"] ],
  "Peuples de la Mer → Levant": ["p", ["Feldman et al., Science Advances, 2019",  "https://doi.org/10.1126/sciadv.aax0061" ] ],
  "Continent → sud de la Bretagne": ["a", ["Patterson et al., Nature, 2022",  "https://doi.org/10.1038/s41586-021-04287-4" ] ],
- "Galères grecques → Italie & Massalia": ["a", ["Wikipédia : Colonisation grecque",  "https://fr.wikipedia.org/wiki/Colonisation_grecque" ] ],
- "Routes phéniciennes": ["a", ["Wikipédia : Phéniciens",  "https://fr.wikipedia.org/wiki/Ph%C3%A9niciens" ] ],
- "Rayonnement de La Tène": ["d", ["Wikipédia : La Tène",  "https://fr.wikipedia.org/wiki/La_T%C3%A8ne" ] ],
- "Campagne d’Alexandre": ["a", ["Wikipédia : Alexandre le Grand",  "https://fr.wikipedia.org/wiki/Alexandre_le_Grand" ] ],
- "Voyage de Pythéas (-325)": ["p", ["Wikipédia : Pythéas",  "https://fr.wikipedia.org/wiki/Pyth%C3%A9as" ] ],
- "Grande Expédition → Delphes (-279)": ["a", ["Wikipédia : Grande Expédition",  "https://fr.wikipedia.org/wiki/Grande_Exp%C3%A9dition" ] ],
- "Galates → Anatolie (-278)": ["a", ["Wikipédia : Galates",  "https://fr.wikipedia.org/wiki/Galates" ] ],
- "Traversée d’Hannibal (-218)": ["a", ["Wikipédia : Passage des Alpes par Hannibal",  "https://fr.wikipedia.org/wiki/Passage_des_Alpes_par_Hannibal" ] ],
- "Campagnes de César": ["a", ["Wikipédia : Guerre des Gaules",  "https://fr.wikipedia.org/wiki/Guerre_des_Gaules" ] ],
- "Poussée des Huns": ["a", ["Wikipédia : Huns",  "https://fr.wikipedia.org/wiki/Huns" ] ],
- "Goths → Danube & Italie": ["a", ["Wikipédia : Wisigoths",  "https://fr.wikipedia.org/wiki/Wisigoths" ] ],
- "Francs & Alamans → Gaule": ["a", ["Wikipédia : Invasions barbares",  "https://fr.wikipedia.org/wiki/Invasions_barbares" ] ],
+ "Galères grecques → Italie & Massalia": ["a", ["Grokipédia : Colonisation grecque", "https://grokipedia.com/page/Greek_colonisation", "Grokipedia: Greek colonisation"] ],
+ "Routes phéniciennes": ["a", ["Grokipédia : Phénicie", "https://grokipedia.com/page/Phoenicia", "Grokipedia: Phoenicia"] ],
+ "Rayonnement de La Tène": ["d", ["Grokipédia : La Tène", "https://grokipedia.com/page/La_T%C3%A8ne_culture", "Grokipedia: La Tène culture"] ],
+ "Campagne d’Alexandre": ["a", ["Grokipédia : Alexandre le Grand", "https://grokipedia.com/page/Alexander_the_Great", "Grokipedia: Alexander the Great"] ],
+ "Voyage de Pythéas (-325)": ["p", ["Grokipédia : Pythéas", "https://grokipedia.com/page/Pytheas", "Grokipedia: Pytheas"] ],
+ "Grande Expédition → Delphes (-279)": ["a", ["Grokipédia : Grande Expédition", "https://grokipedia.com/page/Celtic_settlement_of_Southeast_Europe", "Grokipedia: Celtic settlement of Southeast Europe"] ],
+ "Galates → Anatolie (-278)": ["a", ["Grokipédia : Galates", "https://grokipedia.com/page/Galatians_(people)", "Grokipedia: Galatians (people)"] ],
+ "Traversée d’Hannibal (-218)": ["a", ["Grokipédia : Passage des Alpes par Hannibal", "https://grokipedia.com/page/Hannibal%27s_crossing_of_the_Alps", "Grokipedia: Hannibal's crossing of the Alps"] ],
+ "Campagnes de César": ["a", ["Grokipédia : Guerre des Gaules", "https://grokipedia.com/page/Gallic_Wars", "Grokipedia: Gallic Wars"] ],
+ "Poussée des Huns": ["a", ["Grokipédia : Huns", "https://grokipedia.com/page/Huns", "Grokipedia: Huns"] ],
+ "Goths → Danube & Italie": ["a", ["Grokipédia : Wisigoths", "https://grokipedia.com/page/Visigoths", "Grokipedia: Visigoths"] ],
+ "Francs & Alamans → Gaule": ["a", ["Grokipédia : Invasions barbares", "https://grokipedia.com/page/Migration_Period", "Grokipedia: Migration Period"] ],
  "Angles & Saxons → Bretagne": ["a", ["Gretzinger et al., Nature, 2022",  "https://doi.org/10.1038/s41586-022-05247-2" ] ],
- "Wisigoths → Hispanie": ["a", ["Wikipédia : Royaume wisigoth",  "https://fr.wikipedia.org/wiki/Royaume_wisigoth" ] ],
- "Vandales → Afrique": ["a", ["Wikipédia : Vandales",  "https://fr.wikipedia.org/wiki/Vandales" ] ],
+ "Wisigoths → Hispanie": ["a", ["Grokipédia : Royaume wisigoth", "https://grokipedia.com/page/Visigothic_Kingdom", "Grokipedia: Visigothic Kingdom"] ],
+ "Vandales → Afrique": ["a", ["Grokipédia : Vandales", "https://grokipedia.com/page/Vandals", "Grokipedia: Vandals"] ],
  "Expansion slave → Elbe": ["a", ["Gretzinger et al., Nature, 2025",  "https://doi.org/10.1038/s41586-025-09437-6" ] ],
  "Expansion slave → Balkans": ["a", ["Gretzinger et al., Nature, 2025",  "https://doi.org/10.1038/s41586-025-09437-6" ] ],
- "Lombards → Italie (568)": ["a", ["Wikipédia : Lombards",  "https://fr.wikipedia.org/wiki/Lombards" ] ],
+ "Lombards → Italie (568)": ["a", ["Grokipédia : Lombards", "https://grokipedia.com/page/Lombards", "Grokipedia: Lombards"] ],
  "Avars : Mongolie → Danube": ["a", ["Gnecchi-Ruscone et al., Cell, 2022",  "https://doi.org/10.1016/j.cell.2022.03.007" ] ],
- "Conquête omeyyade (711 à 719)": ["a", ["Wikipédia : Conquête musulmane de l'Hispanie",  "https://fr.wikipedia.org/wiki/Conqu%C3%AAte_musulmane_de_l'Hispanie" ] ],
- "Raid vers Poitiers (732)": ["a", ["Wikipédia : Bataille de Poitiers (732)",  "https://fr.wikipedia.org/wiki/Bataille_de_Poitiers_(732)" ] ],
- "Drakkars vikings (793)": ["a", ["Wikipédia : Sac de Lindisfarne",  "https://fr.wikipedia.org/wiki/Sac_de_Lindisfarne" ] ],
+ "Conquête omeyyade (711 à 719)": ["a", ["Grokipédia : Conquête musulmane de l'Hispanie", "https://grokipedia.com/page/Muslim_conquest_of_the_Iberian_Peninsula", "Grokipedia: Muslim conquest of the Iberian Peninsula"] ],
+ "Raid vers Poitiers (732)": ["a", ["Grokipédia : Bataille de Poitiers (732)", "https://grokipedia.com/page/Battle_of_Tours", "Grokipedia: Battle of Tours"] ],
+ "Drakkars vikings (793)": ["a", ["Grokipédia : Lindisfarne", "https://grokipedia.com/page/Lindisfarne", "Grokipedia: Lindisfarne"] ],
  "Magyars → bassin des Carpates": ["a", ["Gyuris et al., Cell, 2025",  "https://doi.org/10.1016/j.cell.2025.09.002" ] ],
  "Drakkars → Vinland (1021)": ["a", ["Kuitems et al., Nature, 2022",  "https://doi.org/10.1038/s41586-021-03972-8" ] ],
- "Varègues → Kiev & Byzance": ["a", ["Wikipédia : Route commerciale des Varègues aux Grecs",  "https://fr.wikipedia.org/wiki/Route_commerciale_des_Var%C3%A8gues_aux_Grecs" ] ],
- "Ostsiedlung (vers l’Est)": ["a", ["Wikipédia : Colonisation germanique de l'Europe orientale",  "https://fr.wikipedia.org/wiki/Colonisation_germanique_de_l'Europe_orientale" ] ],
- "Reconquista ibérique": ["a", ["Wikipédia : Reconquista",  "https://fr.wikipedia.org/wiki/Reconquista" ] ],
- "Mongols → Riazan & Kiev": ["a", ["Wikipédia : Invasion mongole de l'Europe",  "https://fr.wikipedia.org/wiki/Invasion_mongole_de_l'Europe" ] ],
- "Mongols → Legnica (1241)": ["a", ["Wikipédia : Invasion mongole de l'Europe",  "https://fr.wikipedia.org/wiki/Invasion_mongole_de_l'Europe" ] ],
- "Mongols → Mohi (1241)": ["a", ["Wikipédia : Bataille de Mohi",  "https://fr.wikipedia.org/wiki/Bataille_de_Mohi" ] ],
- "Cogues de la Hanse": ["a", ["Wikipédia : Hanse",  "https://fr.wikipedia.org/wiki/Hanse" ] ],
- "Routes de Venise": ["a", ["Wikipédia : République de Venise",  "https://fr.wikipedia.org/wiki/R%C3%A9publique_de_Venise" ] ],
- "Avancée dans les Balkans (dès 1354)": ["a", ["Wikipédia : Guerres ottomanes en Europe",  "https://fr.wikipedia.org/wiki/Guerres_ottomanes_en_Europe" ] ],
- "Siège de Constantinople (1453)": ["a", ["Wikipédia : Chute de Constantinople",  "https://fr.wikipedia.org/wiki/Chute_de_Constantinople" ] ],
- "Caravelles de Colomb (1492)": ["a", ["Wikipédia : Christophe Colomb",  "https://fr.wikipedia.org/wiki/Christophe_Colomb" ] ],
- "Vasco de Gama (1498)": ["a", ["Wikipédia : Vasco de Gama",  "https://fr.wikipedia.org/wiki/Vasco_de_Gama" ] ],
- "Cabral · Brésil (1500)": ["a", ["Wikipédia : Pedro Álvares Cabral",  "https://fr.wikipedia.org/wiki/Pedro_%C3%81lvares_Cabral" ] ],
- "Ligne de Tordesillas (1494)": ["a", ["Wikipédia : Traité de Tordesillas",  "https://fr.wikipedia.org/wiki/Trait%C3%A9_de_Tordesillas" ] ],
- "Galions ibériques → Amériques": ["a", ["Wikipédia : Colonisation espagnole de l'Amérique",  "https://fr.wikipedia.org/wiki/Colonisation_espagnole_de_l'Am%C3%A9rique" ] ],
- "Magellan → Pacifique (1519–1521)": ["a", ["Wikipédia : Circumnavigation Magellan-Elcano",  "https://fr.wikipedia.org/wiki/Circumnavigation_Magellan-Elcano" ] ],
- "Retour d’Elcano (1522)": ["a", ["Wikipédia : Circumnavigation Magellan-Elcano",  "https://fr.wikipedia.org/wiki/Circumnavigation_Magellan-Elcano" ] ],
- "Voiliers → Nouvelle-France": ["a", ["Wikipédia : Nouvelle-France",  "https://fr.wikipedia.org/wiki/Nouvelle-France" ] ],
- "Voiliers → 13 Colonies": ["a", ["Wikipédia : Treize Colonies",  "https://fr.wikipedia.org/wiki/Treize_Colonies" ] ],
- "Expansion russe → Sibérie": ["a", ["Wikipédia : Conquête de la Sibérie",  "https://fr.wikipedia.org/wiki/Conqu%C3%AAte_de_la_Sib%C3%A9rie" ] ],
+ "Varègues → Kiev & Byzance": ["a", ["Grokipédia : Route commerciale des Varègues aux Grecs", "https://grokipedia.com/page/Route_from_the_Varangians_to_the_Greeks", "Grokipedia: Route from the Varangians to the Greeks"] ],
+ "Ostsiedlung (vers l’Est)": ["a", ["Grokipédia : Colonisation germanique de l'Europe orientale", "https://grokipedia.com/page/Ostsiedlung", "Grokipedia: Ostsiedlung"] ],
+ "Reconquista ibérique": ["a", ["Grokipédia : Reconquista", "https://grokipedia.com/page/Reconquista", "Grokipedia: Reconquista"] ],
+ "Mongols → Riazan & Kiev": ["a", ["Grokipédia : Invasion mongole de l'Europe", "https://grokipedia.com/page/Mongol_invasion_of_Europe", "Grokipedia: Mongol invasion of Europe"] ],
+ "Mongols → Legnica (1241)": ["a", ["Grokipédia : Invasion mongole de l'Europe", "https://grokipedia.com/page/Mongol_invasion_of_Europe", "Grokipedia: Mongol invasion of Europe"] ],
+ "Mongols → Mohi (1241)": ["a", ["Grokipédia : Bataille de Mohi", "https://grokipedia.com/page/Battle_of_Mohi", "Grokipedia: Battle of Mohi"] ],
+ "Cogues de la Hanse": ["a", ["Grokipédia : Hanse", "https://grokipedia.com/page/Hanseatic_League", "Grokipedia: Hanseatic League"] ],
+ "Routes de Venise": ["a", ["Grokipédia : République de Venise", "https://grokipedia.com/page/Republic_of_Venice", "Grokipedia: Republic of Venice"] ],
+ "Avancée dans les Balkans (dès 1354)": ["a", ["Grokipédia : Guerres ottomanes en Europe", "https://grokipedia.com/page/Ottoman_wars_in_Europe", "Grokipedia: Ottoman wars in Europe"] ],
+ "Siège de Constantinople (1453)": ["a", ["Grokipédia : Chute de Constantinople", "https://grokipedia.com/page/Fall_of_Constantinople", "Grokipedia: Fall of Constantinople"] ],
+ "Caravelles de Colomb (1492)": ["a", ["Grokipédia : Christophe Colomb", "https://grokipedia.com/page/Christopher_Columbus", "Grokipedia: Christopher Columbus"] ],
+ "Vasco de Gama (1498)": ["a", ["Grokipédia : Vasco de Gama", "https://grokipedia.com/page/Vasco_da_Gama", "Grokipedia: Vasco da Gama"] ],
+ "Cabral · Brésil (1500)": ["a", ["Grokipédia : Pedro Álvares Cabral", "https://grokipedia.com/page/Pedro_%C3%81lvares_Cabral", "Grokipedia: Pedro Álvares Cabral"] ],
+ "Ligne de Tordesillas (1494)": ["a", ["Grokipédia : Traité de Tordesillas", "https://grokipedia.com/page/Treaty_of_Tordesillas", "Grokipedia: Treaty of Tordesillas"] ],
+ "Galions ibériques → Amériques": ["a", ["Grokipédia : Colonisation espagnole de l'Amérique", "https://grokipedia.com/page/Spanish_colonization_of_the_Americas", "Grokipedia: Spanish colonization of the Americas"] ],
+ "Magellan → Pacifique (1519–1521)": ["a", ["Grokipédia : Circumnavigation Magellan-Elcano", "https://grokipedia.com/page/Magellan_expedition", "Grokipedia: Magellan expedition"] ],
+ "Retour d’Elcano (1522)": ["a", ["Grokipédia : Circumnavigation Magellan-Elcano", "https://grokipedia.com/page/Magellan_expedition", "Grokipedia: Magellan expedition"] ],
+ "Voiliers → Nouvelle-France": ["a", ["Grokipédia : Nouvelle-France", "https://grokipedia.com/page/New_France", "Grokipedia: New France"] ],
+ "Voiliers → 13 Colonies": ["a", ["Grokipédia : Treize Colonies", "https://grokipedia.com/page/Thirteen_Colonies", "Grokipedia: Thirteen Colonies"] ],
+ "Expansion russe → Sibérie": ["a", ["Grokipédia : Conquête de la Sibérie", "https://grokipedia.com/page/Russian_conquest_of_Siberia", "Grokipedia: Russian conquest of Siberia"] ],
  "Huguenots → Angleterre": ["a", ["Musée protestant : le Refuge huguenot",  "https://museeprotestant.org/en/notice/le-refuge-huguenot/" ] ],
  "Huguenots → Provinces-Unies": ["a", ["Musée protestant : le Refuge huguenot",  "https://museeprotestant.org/en/notice/le-refuge-huguenot/" ] ],
  "Huguenots → Brandebourg": ["a", ["Musée protestant : le Refuge huguenot",  "https://museeprotestant.org/en/notice/le-refuge-huguenot/" ] ],
  "Huguenots → Genève": ["a", ["Musée protestant : le Refuge huguenot",  "https://museeprotestant.org/en/notice/le-refuge-huguenot/" ] ],
- "First Fleet → Sydney (1788)": ["a", ["Wikipédia : First Fleet",  "https://fr.wikipedia.org/wiki/First_Fleet" ] ],
- "Grande Armée → Moscou (1812)": ["a", ["Wikipédia : Campagne de Russie",  "https://fr.wikipedia.org/wiki/Campagne_de_Russie" ] ],
- "Traversées atlantiques (1840)": ["a", ["Wikipédia : Immigration aux États-Unis",  "https://fr.wikipedia.org/wiki/Immigration_aux_%C3%89tats-Unis" ] ],
- "Voiliers → Australie & NZ (1840)": ["a", ["Wikipédia : Histoire de l'Australie",  "https://fr.wikipedia.org/wiki/Histoire_de_l'Australie" ] ],
- "Exode rural & bassins industriels": ["a", ["Wikipédia : Exode rural",  "https://fr.wikipedia.org/wiki/Exode_rural" ] ],
- "Paquebots (~35M) → USA & Canada": ["a", ["Wikipédia : Ellis Island",  "https://fr.wikipedia.org/wiki/Ellis_Island" ] ],
- "Paquebots (~12M) → Cône Sud": ["a", ["Wikipédia : Immigration en Argentine",  "https://fr.wikipedia.org/wiki/Immigration_en_Argentine" ] ],
- "Paquebots (~4M) → Australie & NZ": ["a", ["Wikipédia : Histoire de l'Australie",  "https://fr.wikipedia.org/wiki/Histoire_de_l'Australie" ] ],
- "~5M Russie → Sibérie": ["a", ["Wikipédia : Transsibérien",  "https://fr.wikipedia.org/wiki/Transsib%C3%A9rien" ] ],
- "Front de l’Ouest (Verdun)": ["a", ["Wikipédia : Front de l'Ouest (Première Guerre mondiale)",  "https://fr.wikipedia.org/wiki/Front_de_l'Ouest_(Premi%C3%A8re_Guerre_mondiale)" ] ],
- "Front de l’Est": ["a", ["Wikipédia : Front de l'Est (Première Guerre mondiale)",  "https://fr.wikipedia.org/wiki/Front_de_l'Est_(Premi%C3%A8re_Guerre_mondiale)" ] ],
- "Convois ANZAC → Méditerranée": ["a", ["Wikipédia : Corps d'armée australien et néo-zélandais",  "https://fr.wikipedia.org/wiki/Corps_d'arm%C3%A9e_australien_et_n%C3%A9o-z%C3%A9landais" ] ],
- "Échange gréco-turc (1923)": ["a", ["Wikipédia : Grande Catastrophe",  "https://fr.wikipedia.org/wiki/Grande_Catastrophe" ] ],
- "Offensive de l’Axe → Stalingrad": ["a", ["Wikipédia : Bataille de Stalingrad",  "https://fr.wikipedia.org/wiki/Bataille_de_Stalingrad" ] ],
- "Convois alliés de l’Atlantique": ["a", ["Wikipédia : Bataille de l'Atlantique (1939-1945)",  "https://fr.wikipedia.org/wiki/Bataille_de_l'Atlantique_(1939-1945)" ] ],
+ "First Fleet → Sydney (1788)": ["a", ["Grokipédia : First Fleet", "https://grokipedia.com/page/First_Fleet", "Grokipedia: First Fleet"] ],
+ "Grande Armée → Moscou (1812)": ["a", ["Grokipédia : Campagne de Russie", "https://grokipedia.com/page/French_invasion_of_Russia", "Grokipedia: French invasion of Russia"] ],
+ "Traversées atlantiques (1840)": ["a", ["Grokipédia : Immigration aux États-Unis", "https://grokipedia.com/page/Immigration_to_the_United_States", "Grokipedia: Immigration to the United States"] ],
+ "Voiliers → Australie & NZ (1840)": ["a", ["Grokipédia : Histoire de l'Australie", "https://grokipedia.com/page/History_of_Australia", "Grokipedia: History of Australia"] ],
+ "Exode rural & bassins industriels": ["a", ["Grokipédia : Exode rural", "https://grokipedia.com/page/Rural_flight", "Grokipedia: Rural flight"] ],
+ "Paquebots (~35M) → USA & Canada": ["a", ["Grokipédia : Ellis Island", "https://grokipedia.com/page/Ellis_Island", "Grokipedia: Ellis Island"] ],
+ "Paquebots (~12M) → Cône Sud": ["a", ["Grokipédia : Immigration en Argentine", "https://grokipedia.com/page/Immigration_to_Argentina", "Grokipedia: Immigration to Argentina"] ],
+ "Paquebots (~4M) → Australie & NZ": ["a", ["Grokipédia : Histoire de l'Australie", "https://grokipedia.com/page/History_of_Australia", "Grokipedia: History of Australia"] ],
+ "~5M Russie → Sibérie": ["a", ["Grokipédia : Transsibérien", "https://grokipedia.com/page/Trans-Siberian_Railway", "Grokipedia: Trans-Siberian Railway"] ],
+ "Front de l’Ouest (Verdun)": ["a", ["Grokipédia : Front de l'Ouest (Première Guerre mondiale)", "https://grokipedia.com/page/Western_Front_(World_War_I)", "Grokipedia: Western Front (World War I)"] ],
+ "Front de l’Est": ["a", ["Grokipédia : Front de l'Est (Première Guerre mondiale)", "https://grokipedia.com/page/Eastern_Front_(World_War_I)", "Grokipedia: Eastern Front (World War I)"] ],
+ "Convois ANZAC → Méditerranée": ["a", ["Grokipédia : Corps d'armée australien et néo-zélandais", "https://grokipedia.com/page/Australian_and_New_Zealand_Army_Corps", "Grokipedia: Australian and New Zealand Army Corps"] ],
+ "Échange gréco-turc (1923)": ["a", ["Grokipédia : Grande Catastrophe", "https://grokipedia.com/page/Population_exchange_between_Greece_and_Turkey", "Grokipedia: Population exchange between Greece and Turkey"] ],
+ "Offensive de l’Axe → Stalingrad": ["a", ["Grokipédia : Bataille de Stalingrad", "https://grokipedia.com/page/Battle_of_Stalingrad", "Grokipedia: Battle of Stalingrad"] ],
+ "Convois alliés de l’Atlantique": ["a", ["Grokipédia : Bataille de l'Atlantique (1939-1945)", "https://grokipedia.com/page/Battle_of_the_Atlantic", "Grokipedia: Battle of the Atlantic"] ],
  "Drancy → Auschwitz": ["a", ["United States Holocaust Memorial Museum, encyclopédie",  "https://encyclopedia.ushmm.org/content/fr/article/deportations-to-killing-centers" ] ],
  "Westerbork → Auschwitz": ["a", ["United States Holocaust Memorial Museum, encyclopédie",  "https://encyclopedia.ushmm.org/content/fr/article/deportations-to-killing-centers" ] ],
  "Salonique → Auschwitz (1943)": ["a", ["United States Holocaust Memorial Museum, encyclopédie",  "https://encyclopedia.ushmm.org/content/fr/article/deportations-to-killing-centers" ] ],
  "Hongrie → Auschwitz (1944)": ["a", ["United States Holocaust Memorial Museum, encyclopédie",  "https://encyclopedia.ushmm.org/content/fr/article/deportations-to-killing-centers" ] ],
  "Varsovie → Treblinka (1942)": ["a", ["United States Holocaust Memorial Museum, encyclopédie",  "https://encyclopedia.ushmm.org/content/fr/article/deportations-to-killing-centers" ] ],
- "Déplacements d’après-guerre (1945–48)": ["a", ["Wikipédia : Expulsion des Allemands d'Europe de l'Est",  "https://fr.wikipedia.org/wiki/Expulsion_des_Allemands_d'Europe_de_l'Est" ] ],
- "Rideau de Fer (1961)": ["a", ["Wikipédia : Rideau de fer",  "https://fr.wikipedia.org/wiki/Rideau_de_fer" ] ],
- "Migrations de travail (Sud → Nord)": ["a", ["Wikipédia : Immigration en Allemagne",  "https://fr.wikipedia.org/wiki/Immigration_en_Allemagne" ] ],
- "Mobilités Est → Ouest (post-1989)": ["a", ["Wikipédia : Espace Schengen",  "https://fr.wikipedia.org/wiki/Espace_Schengen" ] ],
- "Mobilités européennes & Erasmus": ["a", ["Wikipédia : Cinquième élargissement de l'Union européenne",  "https://fr.wikipedia.org/wiki/Cinqui%C3%A8me_%C3%A9largissement_de_l'Union_europ%C3%A9enne" ] ],
- "Mobilités Schengen & Erasmus": ["a", ["Wikipédia : Espace Schengen",  "https://fr.wikipedia.org/wiki/Espace_Schengen" ] ],
- "Échanges transatlantiques (Nord)": ["a", ["Wikipédia : Relations entre les États-Unis et l'Union européenne",  "https://fr.wikipedia.org/wiki/Relations_entre_les_%C3%89tats-Unis_et_l'Union_europ%C3%A9enne" ] ],
- "Axe Europe ↔ Guyane & Cône Sud": ["a", ["Wikipédia : Relations entre l'Argentine et l'Union européenne",  "https://fr.wikipedia.org/wiki/Relations_entre_l'Argentine_et_l'Union_europ%C3%A9enne" ] ],
- "Liaison Europe ↔ Australie & NZ": ["a", ["Wikipédia : Relations entre l'Australie et l'Union européenne",  "https://fr.wikipedia.org/wiki/Relations_entre_l'Australie_et_l'Union_europ%C3%A9enne" ] ]
+ "Déplacements d’après-guerre (1945–48)": ["a", ["Grokipédia : Fuite et expulsion des Allemands", "https://grokipedia.com/page/Flight_and_expulsion_of_Germans_(1944%E2%80%931950)", "Grokipedia: Flight and expulsion of Germans (1944–1950)"] ],
+ "Rideau de Fer (1961)": ["a", ["Grokipédia : Rideau de fer", "https://grokipedia.com/page/Iron_Curtain", "Grokipedia: Iron Curtain"] ],
+ "Migrations de travail (Sud → Nord)": ["a", ["Grokipédia : Immigration en Allemagne", "https://grokipedia.com/page/Immigration_to_Germany", "Grokipedia: Immigration to Germany"] ],
+ "Mobilités Est → Ouest (post-1989)": ["a", ["Grokipédia : Espace Schengen", "https://grokipedia.com/page/Schengen_Area", "Grokipedia: Schengen Area"] ],
+ "Mobilités européennes & Erasmus": ["a", ["Grokipédia : Erasmus", "https://grokipedia.com/page/Erasmus_Programme", "Grokipedia: Erasmus Programme"] ],
+ "Mobilités Schengen & Erasmus": ["a", ["Grokipédia : Espace Schengen", "https://grokipedia.com/page/Schengen_Area", "Grokipedia: Schengen Area"] ],
+ "Échanges transatlantiques (Nord)": ["a", ["Grokipédia : Relations entre les États-Unis et l'Union européenne", "https://grokipedia.com/page/European_Union%E2%80%93United_States_relations", "Grokipedia: European Union–United States relations"] ],
+ "Axe Europe ↔ Guyane & Cône Sud": ["a", ["Grokipédia : Relations extérieures de l’Argentine", "https://grokipedia.com/page/Foreign_relations_of_Argentina", "Grokipedia: Foreign relations of Argentina"] ],
+ "Liaison Europe ↔ Australie & NZ": ["a", ["Grokipédia : Accord de libre-échange Australie–Union européenne", "https://grokipedia.com/page/Australia%E2%80%93European_Union_Free_Trade_Agreement", "Grokipedia: Australia–European Union Free Trade Agreement"] ]
 };
   /* Noms adaptés à la date quand la donnée est légèrement postérieure */
   const STATE_NAMES = { 1948: { "Federal Republic of Germany": ["Zones occidentales d’occupation", "Western Occupation Zones"], "German Democratic Republic": ["Zone soviétique", "Soviet Zone"], "Kingdom of Libya": ["Libye", "Libya"] } };
@@ -2811,15 +2860,31 @@
         house(78, 60, 32, 26, 11, 1) + R(97, 17, 4.6, 9, "gg"),
         R(112, 22, 10, 38, lg) + L("M112.6 30H121.4M112.6 38H121.4M112.6 46H121.4", .5, lgd) + PL([[109.4, 22], [117, 11], [124.6, 22]], "sl") + R(115, 26, 4, 5, "s", "") + L("M117 11V-12", .9, P.s) + G("M117 -12Q123 -14 129 -11.4V-3Q123 -5.6 117 -3.6Z", "w") + N(3, i => G(`M${120 + i * 3} ${-9.6 + (i % 2) * 2.4}q1 1.4 0 2.8q-1 -1.4 0 -2.8Z`, "go", "")),
         N(21, i => PL([[6 + i * 5.7, 66], [6 + i * 5.7, 52], [8.4 + i * 5.7, 48.6], [10.8 + i * 5.7, 52], [10.8 + i * 5.7, 66]], i % 2 ? lg : "#B88A58")) + L("M6 55.4H126M6 62H126", .9, lgd) + R(58, 50, 14, 16, lgd) + L("M65 50V66M59 53L71 63M71 53L59 63", .6, P.s)]]; }
-    /* --- Panthéon de Paris --- */
-    D.pantheon = [118, 104, [
-      R(2, 98, 114, 6, "g") + N(4, i => R(28 + i * 2, 100.4 - i * 2, 62 - i * 4, 2.2, "a")),
-      R(6, 60, 106, 38, "b") + R(4, 57, 110, 3.6, "a") + SH("M92 60H112V98H92Z", .1) + N(2, i => R(10 + i * 86, 66, 12, 2, "c", "") + R(10 + i * 86, 71, 12, 21, "c", "")),
-      R(28, 58, 62, 36, "k") + N(6, i => col(32 + i * 10.8, 94, 5.2, 33, "a")) + R(26, 55, 66, 4.6, "a") + PL([[24, 55], [59, 40], [94, 55]], "a") + PL([[34, 53.4], [59, 43], [84, 53.4]], "c", "") + N(7, i => R(44 + i * 4.6, 53.4 - (6.6 - Math.abs(i - 3) * 1.7), 2.4, 6.6 - Math.abs(i - 3) * 1.7, "a", "")),
-      R(38, 34, 42, 9, "b") + R(36.6, 32, 44.8, 2.6, "a"),
-      R(43, 13, 32, 19.6, "k") + N(9, i => col(43.4 + i * 3.9, 32, 2.2, 17, "a")) + R(40.4, 10.4, 37.2, 3, "a") + R(45, 4, 28, 6.6, "b") + N(6, i => A(47.2 + i * 4.4, 10, 2.4, 5)),
-      G("M44.6 4Q45 -17 59 -20Q73 -17 73.4 4Z", "sl") + N(5, i => L(`M${48.6 + i * 5.2} 3.4Q${50.8 + i * 4.1} -12 ${57.6 + i * .7} -19.6`, .5, P.sd)) + SH("M63 4Q65 -14 59.6 -20Q73 -17 73.4 4Z", .16),
-      R(56, -27, 6, 7.4, "a") + A(57.6, -20.4, 2.8, 5.4) + G("M55.4 -27Q59 -32 62.6 -27Z", "sl")]];
+    /* --- Panthéon de Paris (V35) : proportions de l'élévation de Soufflot (Commons, « Panthéon Soufflot - élevation principale ») --- */
+    { const lead = "#A7AFAE", ld = "#727C7D", mur = "#CDB588", X = 66;
+      /* colonne corinthienne : base, fût cannelé, chapiteau évasé */
+      const cor = (x, y, w, h) => R(x - w * .68, y - 1.3, w * 1.36, 1.3, "a") + PL([[x - w / 2, y - 1.3], [x - w * .42, y - h + 4.4], [x + w * .42, y - h + 4.4], [x + w / 2, y - 1.3]], "a") + L(`M${x - w * .16} ${y - 2}V${y - h + 5}M${x + w * .14} ${y - 2}V${y - h + 5}`, .3, P.d) + G(`M${x + w * .22} ${y - 1.3}L${x + w * .18} ${y - h + 4.4}H${x + w * .42}L${x + w / 2} ${y - 1.3}Z`, "c", 'opacity=".55"')
+        + PL([[x - w * .42, y - h + 4.4], [x - w * .72, y - h + 1], [x + w * .72, y - h + 1], [x + w * .42, y - h + 4.4]], "b") + L(`M${x - w * .3} ${y - h + 4}Q${x - w * .3} ${y - h + 2.4} ${x - w * .5} ${y - h + 1.8}M${x} ${y - h + 4}V${y - h + 1.9}M${x + w * .3} ${y - h + 4}Q${x + w * .3} ${y - h + 2.4} ${x + w * .5} ${y - h + 1.8}`, .45, P.d) + R(x - w * .76, y - h, w * 1.52, 1.1, "a");
+      const aile = (x, w) => R(x, 69, w, 32, "b") + N(6, i => L(`M${x + .6} ${77 + i * 4}H${x + w - .6}`, .28, P.c)) + R(x, 65, w, 5, "a") + N(3, i => { const u = w / 3, v = x + u * i; return L(`M${v + 1} 66.4Q${v + u / 2} 70.6 ${v + u - 1} 66.4`, .9, P.d); });
+      const fig = (x, h) => EL(x, 65.4 - h, .85, .95, "w", "") + G(`M${x - 1.5} 65.6Q${x - 1.3} ${66.2 - h} ${x} ${66.2 - h}Q${x + 1.3} ${66.2 - h} ${x + 1.5} 65.6Z`, "w", "");
+      D.pantheon = [132, 109, [
+        R(1, 101, 130, 3, "g") + N(4, i => R(27 + i * 1.6, 102.4 - i * 1.5, 78 - i * 3.2, 1.7, "a")),
+        aile(5, 27) + aile(100, 27) + R(3.6, 70, 4, 31, "a") + R(124.4, 70, 4, 31, "a") + R(2.4, 61.8, 127.2, 3.4, "a") + N(39, i => R(4 + i * 3.2, 63.4, 1.5, 1.3, "d", "")) + R(4.6, 58.6, 122.8, 3.4, "b") + SH("M112 65H127V101H112Z", .1),
+        /* mur du fond sous le portique : trois portes et leurs bas-reliefs */
+        R(31, 71, 70, 27.4, mur) + SH("M31 71H101V76H31Z", .28) + R(60.8, 80.6, 10.4, 17.8, "a") + R(62.2, 82, 7.6, 16.4, "k", "") + L("M66 82.4V98", .4, P.c) + N(2, i => R(37.8 + i * 48.8, 84.6, 7.6, 13.8, "a") + R(39 + i * 48.8, 85.8, 5.2, 12.6, "k", "")) + N(2, i => R(49.6 + i * 24.6, 80, 8.2, 5.6, "b") + L(`M${51 + i * 24.6} 84.4Q${53.7 + i * 24.6} 80.4 ${56.4 + i * 24.6} 84.4`, .5, P.d)),
+        N(6, i => cor(34.5 + i * 12.6, 98.4, 4.9, 27.4)),
+        /* entablement et sa dédicace dorée, fronton sculpté */
+        R(29.6, 65.4, 72.8, 5.8, "a") + L("M29.8 70H102.2", .35, P.d) + N(26, i => i === 5 || i === 12 || i === 15 ? "" : R(37 + i * 2.26, 66.8, 1.35, 2, "#B98A2C", "")),
+        PL([[26.6, 65.6], [66, 50.4], [105.4, 65.6]], "a") + PL([[34, 64.6], [66, 52.6], [98, 64.6]], "c") + SH("M34 64.6L66 52.6L98 64.6L94.6 64.6L66 54.2L37.4 64.6Z", .22) + `<g transform="translate(0 -1)">` + fig(66, 8.6) + L("M62.4 60.6Q66 58.4 69.6 60.6", 1.1, P.w) + N(4, i => { const h = [6.4, 5, 3.8, 2.8][i], e = 5 + i * 4.6; return fig(66 - e, h) + fig(66 + e, h) + fig(66 - e - 2.2, h - .9) + fig(66 + e + 2.2, h - .9); }) + "</g>" + L("M26.6 65.6H105.4", .7),
+        /* tambour : soubassement, puis colonnade ronde, serrée vers les bords */
+        PL([[37, 58.6], [37, 51], [95, 51], [95, 58.6], [87.4, 58.6], [66, 50.4], [44.6, 58.6]], "b") + R(36, 49.4, 60, 2, "a") + PL([[39, 49.4], [39, 45.6], [93, 45.6], [93, 49.4]], "b"),
+        R(41, 27, 50, 18.6, mur) + N(5, i => { const q = (i - 2) * .52, x = X + 21 * Math.sin(q), w = 4.6 * Math.cos(q); return A(x - w / 2, 45, w, 13); }) + SH("M41 27H91V30H41Z", .3)
+          + N(10, i => { const q = (i - 4.5) * .29, x = X + 25 * Math.sin(q), w = 2.9 * (.5 + .5 * Math.cos(q)), t = `stroke="${P.s}" stroke-width=".4"`; return R(x - w / 2, 28.6, w, 17, "a", t) + R(x - w * .66, 27, w * 1.32, 2, "b", t); }) + SH("M80 27H92V45.6H80Z", .16),
+        R(38.4, 23.4, 55.2, 3.8, "a") + N(18, i => R(40 + i * 2.98, 25, 1.4, 1.1, "d", "")) + R(40, 20.6, 52, 2.8, "b") + N(24, i => L(`M${41.4 + i * 2.14} 21.2V23`, .45, P.d)),
+        R(47, 9.6, 38, 11.2, "b") + N(7, i => { const q = (i - 3) * .42, x = X + 17.4 * Math.sin(q), w = 3.4 * (.35 + .65 * Math.cos(q)); return A(x - w / 2, 19.4, w, 7); }) + R(45.2, 7.4, 41.6, 2.6, "a") + SH("M76 10H85V20.6H76Z", .14),
+        /* coupole de plomb à côtes, lanterne et croix */
+        G("M47.4 7.4C47.4 -5 55 -13.4 66 -13.4C77 -13.4 84.6 -5 84.6 7.4Z", lead) + N(9, i => { const e = Math.sin((i - 4) * .36); return L(`M${X + 18.4 * e} 7C${X + 18.4 * e} -5 ${X + 11 * e} -12.4 ${X + 3 * e} -13.2`, .6, ld); }) + SH("M74 7.4C76 -4 72 -11.4 66 -13.4C77 -13.4 84.6 -5 84.6 7.4Z", .17) + G("M51.6 3Q53 -6.4 60 -10.4", "none", 'stroke="#D6DBD8" stroke-width="1.1" stroke-linecap="round"'),
+        R(61, -15, 10, 1.8, "a") + R(62.4, -22.4, 7.2, 7.6, "a") + N(3, i => A(63.1 + i * 2.1, -15.4, 1.5, 5.6)) + R(61.4, -23.8, 9.2, 1.6, "a") + G("M62.4 -23.8Q62.6 -28 66 -28.4Q69.4 -28 69.6 -23.8Z", lead) + cross(66, -28.2, 5)].map(c => `<g transform="translate(0 5)">${c}</g>`)]; }
     /* --- Maison-Blanche, façade sud --- */
     { const wn = (x, y, h = 6.4) => R(x, y, 3.4, h, "#3E5678") + R(x - .5, y - 1.3, 4.4, 1.3, "a", ""); 
       D.maisonblanche = [142, 62, [
@@ -2864,51 +2929,51 @@
   })();
 
   /* [clé dessin, année de la scène, lat, lon, échelle, titre fr, titre en, dates fr, dates en, texte fr, texte en, source] */
-  const wk = (t, u) => ["Wikipédia : " + t, "https://fr.wikipedia.org/wiki/" + u];
+  const wk = (t, u, e) => ["Grokipédia : " + t, "https://grokipedia.com/page/" + u, "Grokipedia: " + e];
   const MONS = [
-    ["alexandre", -323, 36.8, 36.2, 1, "Alexandre le Grand", "Alexander the Great", "356 à 323 av. J.-C.", "356 to 323 BCE", "Roi de Macédoine à 20 ans, il bat Darius III à Issos (333 av. J.-C.), ici sur la carte. Il monte Bucéphale, son cheval, mort en Inde en 326.", "King of Macedon at 20, he defeats Darius III at Issus (333 BCE), marked here. He rides Bucephalus, his horse, which dies in India in 326.", wk("Alexandre le Grand", "Alexandre_le_Grand")],
-    ["hannibal", -264, 45.2, 6.9, .95, "Hannibal", "Hannibal", "passage des Alpes, 218 av. J.-C.", "crossing of the Alps, 218 BCE", "Général de Carthage, il franchit les Alpes avec son armée et 37 éléphants, puis écrase les Romains à Cannes en 216.", "Carthaginian general who crosses the Alps with his army and 37 elephants, then crushes the Romans at Cannae in 216.", wk("Hannibal Barca", "Hannibal_Barca")],
-    ["cesar", -44, 47.54, 4.49, 1, "Jules César", "Julius Caesar", "100 à 44 av. J.-C.", "100 to 44 BCE", "Il conquiert la Gaule, bat Vercingétorix à Alésia (52 av. J.-C.), ici sur la carte, et meurt assassiné à Rome le 15 mars 44.", "He conquers Gaul, defeats Vercingetorix at Alesia (52 BCE), marked here, and is murdered in Rome on 15 March 44.", wk("Jules César", "Jules_C%C3%A9sar")],
-    ["charlemagne", 800, 41.9, 12.48, 1, "Charlemagne", "Charlemagne", "couronné à Rome en 800", "crowned in Rome in 800", "Roi des Francs, couronné empereur par le pape Léon III le 25 décembre 800. Costume et couronne d’après l’imagerie plus tardive.", "King of the Franks, crowned emperor by Pope Leo III on 25 December 800. Costume and crown follow later imagery.", wk("Charlemagne", "Charlemagne")],
-    ["santamaria", 1500, 32, -42, .86, "La Santa María", "The Santa María", "Christophe Colomb, 1492", "Christopher Columbus, 1492", "Navire amiral de Colomb, avec la Pinta et la Niña. Il s’échoue sur la côte d’Haïti à Noël 1492. Aucun plan n’est conservé : silhouette restituée.", "Columbus’s flagship, alongside the Pinta and the Niña. It runs aground on the coast of Haiti at Christmas 1492. No plan survives: reconstructed outline.", wk("Santa María (1492)", "Santa_Mar%C3%ADa_(1492)")],
-    ["colomb", 1500, 24.05, -74.5, 1, "Christophe Colomb", "Christopher Columbus", "vers 1451 à 1506", "c. 1451 to 1506", "Né à Gênes, au service de la Castille, il aborde les Bahamas le 12 octobre 1492, ici sur la carte, en croyant atteindre l’Asie. Gouverneur d’Hispaniola, il asservit des Taïnos. Aucun portrait n’a été peint de son vivant.", "Born in Genoa, sailing for Castile, he lands in the Bahamas on 12 October 1492, marked here, believing he has reached Asia. As governor of Hispaniola he enslaves Taíno people. No portrait was painted in his lifetime.", wk("Christophe Colomb", "Christophe_Colomb")],
-    ["independence", 1776, 39.95, -75.16, .9, "Independence Hall", "Independence Hall", "Philadelphie, 1732 à 1753", "Philadelphia, 1732 to 1753", "La Déclaration d’indépendance y est adoptée en 1776, puis la Constitution en 1787. Le clocher actuel date de 1828.", "The Declaration of Independence is adopted here in 1776, then the Constitution in 1787. The present steeple dates from 1828.", wk("Independence Hall", "Independence_Hall")],
-    ["washington", 1776, 37.6, -83.4, .95, "George Washington", "George Washington", "1732 à 1799", "1732 to 1799", "Commandant de l’armée continentale, il chasse les Britanniques de Boston en mars 1776. Premier président des États-Unis (1789 à 1797), il possède aussi des esclaves.", "Commander of the Continental Army, he drives the British from Boston in March 1776. First US president (1789 to 1797), he is also a slaveholder.", wk("George Washington", "George_Washington")],
-    ["endeavour", 1788, -45, 160, .86, "L’Endeavour de Cook", "Cook’s Endeavour", "voyage de 1768 à 1771", "voyage of 1768 to 1771", "James Cook cartographie la Nouvelle-Zélande et accoste à Botany Bay, près de l’actuelle Sydney, en avril 1770.", "James Cook charts New Zealand and lands at Botany Bay, near present-day Sydney, in April 1770.", wk("Endeavour (voilier)", "Endeavour_(voilier)")],
-    ["napoleon", 1812, 55.52, 35.82, 1, "Napoléon", "Napoleon", "1769 à 1821", "1769 to 1821", "Il bat les Russes à Borodino, la Moskova, le 7 septembre 1812, ici sur la carte, avant la retraite. Pose inspirée du tableau de David (1801).", "He defeats the Russians at Borodino on 7 September 1812, marked here, before the retreat. Pose inspired by David’s painting (1801).", wk("Napoléon Ier", "Napol%C3%A9on_Ier")],
-    ["bolivar", 1825, 10.5, -66.9, 1, "Simón Bolívar", "Simón Bolívar", "1783 à 1830", "1783 to 1830", "Né à Caracas, le Libertador mène l’indépendance du Venezuela, de la Colombie, de l’Équateur, du Pérou et de la Bolivie.", "Born in Caracas, the Libertador leads Venezuela, Colombia, Ecuador, Peru, and Bolivia to independence.", wk("Simón Bolívar", "Sim%C3%B3n_Bol%C3%ADvar")],
-    ["mineur", 1851, -37.56, 143.85, 1, "Chercheur d’or", "Gold Digger", "Ballarat, à partir de 1851", "Ballarat, from 1851", "En 1854, les mineurs de Ballarat se soulèvent contre les taxes et l’arbitraire : c’est la révolte d’Eureka.", "In 1854, the Ballarat miners rise up against licence fees and abuses: the Eureka Rebellion.", wk("Révolte d’Eureka", "R%C3%A9volte_d%27Eureka")],
-    ["capitole", 1863, 38.89, -77.01, .85, "Le Capitole", "The US Capitol", "coupole achevée en 1863", "dome completed in 1863", "Le chantier de la coupole continue pendant la guerre. La statue de la Liberté armée est posée au sommet le 2 décembre 1863.", "Work on the dome goes on during the war. The Statue of Freedom is set on top on 2 December 1863.", wk("Capitole des États-Unis", "Capitole_des_%C3%89tats-Unis")],
-    ["lincoln", 1863, 39.8, -89.65, .95, "Abraham Lincoln", "Abraham Lincoln", "président de 1861 à 1865", "president 1861 to 1865", "Avocat à Springfield, dans l’Illinois, ici sur la carte. Il proclame l’émancipation, prononce le discours de Gettysburg le 19 novembre 1863 et meurt assassiné le 15 avril 1865.", "A lawyer in Springfield, Illinois, marked here. He proclaims emancipation, delivers the Gettysburg Address on 19 November 1863, and is assassinated, dying on 15 April 1865.", wk("Abraham Lincoln", "Abraham_Lincoln")],
-    ["liberte", 1900, 40.69, -74.04, .9, "Statue de la Liberté", "Statue of Liberty", "inaugurée en 1886", "inaugurated in 1886", "Œuvre de Bartholdi, avec une structure de Gustave Eiffel, offerte par la France. Les émigrants la voient avant Ellis Island.", "By Bartholdi, with a frame by Gustave Eiffel, a gift from France. Emigrants see it before Ellis Island.", wk("Statue de la Liberté", "Statue_de_la_Libert%C3%A9")],
-    ["exposition", 1901, -37.8, 144.97, .95, "Palais royal des expositions", "Royal Exhibition Building", "Melbourne, 1880", "Melbourne, 1880", "Le premier Parlement d’Australie y est ouvert le 9 mai 1901. Melbourne sert de capitale jusqu’en 1927.", "The first Parliament of Australia opens here on 9 May 1901. Melbourne serves as the capital until 1927.", wk("Palais royal des expositions", "Palais_royal_des_expositions")],
-    ["celsus", 129, 37.94, 27.34, .7, "Bibliothèque de Celsus", "Library of Celsus", "Éphèse, vers 114 à 135", "Ephesus, c. 114 to 135", "Élevée par la famille de Celsus, ancien proconsul d’Asie, dont elle abrite le tombeau. Éphèse se trouve à environ 60 km au sud d’İzmir, l’antique Smyrne.", "Built by the family of Celsus, a former proconsul of Asia, whose tomb it contains. Ephesus lies about 60 km south of İzmir, ancient Smyrna.", wk("Bibliothèque de Celsus", "Biblioth%C3%A8que_de_Celsus")],
-    ["saintjean", 1025, 37.95, 27.37, .85, "Basilique Saint-Jean d’Éphèse", "Basilica of St John, Ephesus", "VIe siècle, sous Justinien", "6th century, under Justinian", "Grand lieu de pèlerinage byzantin, élevé sur le tombeau attribué à l’apôtre Jean, au sud de Smyrne (İzmir). Élévation restituée, le nombre et la forme des coupoles sont approximatifs.", "A major Byzantine pilgrimage site, built over the tomb attributed to the apostle John, south of Smyrna (İzmir). Reconstructed elevation; the number and shape of the domes are approximate.", wk("Basilique Saint-Jean d’Éphèse", "Basilique_Saint-Jean_d%27%C3%89ph%C3%A8se")],
-    ["florence", 1436, 43.77, 11.26, .85, "Santa Maria del Fiore", "Florence Cathedral", "coupole achevée en 1436", "dome completed in 1436", "Brunelleschi élève sans cintre au sol la plus grande coupole en maçonnerie du monde, large d’environ 45 mètres.", "Brunelleschi raises the world’s largest masonry dome, about 45 meters wide, without ground-supported centering.", wk("Cathédrale Santa Maria del Fiore", "Cath%C3%A9drale_Santa_Maria_del_Fiore")],
-    ["lucerne", 1515, 47.05, 8.31, .85, "Pont de la Chapelle, Lucerne", "Chapel Bridge, Lucerne", "XIVe siècle", "14th century", "Pont couvert en bois sur la Reuss, avec sa tour octogonale. Reconstruit en 1994 après un incendie.", "Covered wooden bridge over the Reuss, with its octagonal tower. Rebuilt in 1994 after a fire.", wk("Kapellbrücke", "Kapellbr%C3%BCcke")],
-    ["habitation", 1608, 46.81, -71.21, 1, "Habitation de Québec", "Quebec Habitation", "1608", "1608", "Logements, magasin et palissade bâtis par Champlain au pied du cap Diamant. Dessin inspiré de sa gravure de 1613.", "Lodgings, storehouse, and palisade built by Champlain below Cape Diamond. Drawing based on his 1613 engraving.", wk("Habitation de Québec", "Habitation_de_Qu%C3%A9bec")],
-    ["pantheon", 1789, 48.85, 2.35, .95, "Panthéon de Paris", "Panthéon, Paris", "1764 à 1790", "1764 to 1790", "Église Sainte-Geneviève voulue par Louis XV, à peine finie quand la Révolution en fait le temple des grands hommes, en 1791.", "The church of Sainte-Geneviève, commissioned by Louis XV, barely finished when the Revolution turned it into a temple to great men in 1791.", wk("Panthéon (Paris)", "Panth%C3%A9on_(Paris)")],
-    ["maisonblanche", 1803, 38.9, -77.04, .9, "La Maison-Blanche", "The White House", "1792 à 1800", "1792 to 1800", "Thomas Jefferson y réside quand il achète la Louisiane. Construite en partie par des esclaves. Le portique sud date des années 1820.", "Thomas Jefferson lives there when he buys Louisiana. Built partly by enslaved workers. The south portico dates from the 1820s.", wk("Maison-Blanche", "Maison-Blanche")],
-    ["ottawa", 1867, 45.42, -75.7, .95, "Parlement d’Ottawa", "Parliament, Ottawa", "1859 à 1866, tour achevée en 1878", "1859 to 1866, tower finished in 1878", "Édifice néogothique d’origine, détruit par un incendie en 1916 et remplacé par le bâtiment actuel.", "The original Gothic Revival building, destroyed by fire in 1916 and replaced by the present one.", wk("Colline du Parlement", "Colline_du_Parlement")],
-    ["harbour", 1932, -33.85, 151.21, .95, "Pont du port de Sydney", "Sydney Harbour Bridge", "1923 à 1932", "1923 to 1932", "Arche d’acier de 503 mètres de portée, construite pendant la crise par environ 1 400 ouvriers. Seize y perdent la vie.", "A steel arch with a 503-meter span, built during the Depression by about 1,400 workers. Sixteen lose their lives.", wk("Harbour Bridge", "Harbour_Bridge")],
-    ["stonehenge", -2600, 51.18, -1.83, 1, "Stonehenge", "Stonehenge", "vers 2500 av. J.-C.", "c. 2500 BCE", "Les grands blocs de sarsen sont dressés au milieu du IIIe millénaire, sur un site aménagé dès 3000 av. J.-C.", "The great sarsen stones are raised in the mid-3rd millennium BCE, on a site in use since 3000 BCE.", wk("Stonehenge", "Stonehenge")],
-    ["cnossos", -1600, 35.3, 25.16, 1, "Palais de Cnossos", "Palace of Knossos", "à partir de 1900 av. J.-C.", "from 1900 BCE", "Le plus vaste palais minoen de Crète, plusieurs fois reconstruit. Élévation restituée.", "The largest Minoan palace in Crete, rebuilt several times. Reconstructed elevation.", wk("Cnossos", "Cnossos")],
-    ["parthenon", -450, 37.97, 23.73, 1, "Parthénon", "Parthenon", "447 à 438 av. J.-C.", "447 to 438 BCE", "Temple d’Athéna élevé sur l’Acropole à l’initiative de Périclès.", "Temple of Athena raised on the Acropolis at the initiative of Pericles.", wk("Parthénon", "Parth%C3%A9non")],
-    ["colisee", 117, 41.89, 12.49, 1.1, "Colisée", "Colosseum", "vers 70 à 80", "c. 70 to 80", "Le plus grand amphithéâtre romain, commencé sous Vespasien et inauguré par Titus.", "The largest Roman amphitheatre, begun under Vespasian and inaugurated by Titus.", wk("Colisée", "Colis%C3%A9e")],
-    ["pontgard", 117, 43.95, 4.54, .72, "Pont du Gard", "Pont du Gard", "Ier siècle", "1st century", "Pont-aqueduc à trois niveaux d’arches qui alimentait Nîmes en eau.", "Three-tiered aqueduct bridge that carried water to Nîmes.", wk("Pont du Gard", "Pont_du_Gard")],
-    ["sophie", 565, 41.01, 28.98, 1, "Sainte-Sophie", "Hagia Sophia", "532 à 537", "532 to 537", "Basilique de Justinien à Constantinople, représentée sans les minarets, ajoutés après 1453.", "Justinian’s basilica in Constantinople, shown without the minarets, added after 1453.", wk("Sainte-Sophie", "Sainte-Sophie_(Constantinople)")],
-    ["aix", 800, 50.77, 6.08, .95, "Chapelle palatine d’Aix", "Palatine Chapel, Aachen", "vers 792 à 805", "c. 792 to 805", "Chapelle du palais de Charlemagne, consacrée en 804. Élévation restituée.", "Chapel of Charlemagne’s palace, consecrated in 804. Reconstructed elevation.", wk("Chapelle palatine d’Aix-la-Chapelle", "Chapelle_palatine_d%27Aix-la-Chapelle")],
-    ["notredame", 1215, 48.85, 2.35, 1, "Notre-Dame de Paris", "Notre-Dame de Paris", "1163 à 1345 environ", "1163 to c. 1345", "Lancée par l’évêque Maurice de Sully, la cathédrale gothique demande près de deux siècles de travaux.", "Launched by Bishop Maurice de Sully, the Gothic cathedral takes nearly two centuries to build.", wk("Cathédrale Notre-Dame de Paris", "Cath%C3%A9drale_Notre-Dame_de_Paris")],
-    ["pise", 1350, 43.72, 10.4, .95, "Tour de Pise", "Leaning Tower of Pisa", "1173 à 1372", "1173 to 1372", "Le campanile penche dès le troisième étage, vers 1178. Le chantier s’arrête deux fois.", "The bell tower starts leaning at the third floor, around 1178. Work stops twice.", wk("Tour de Pise", "Tour_de_Pise")],
-    ["florence", 1453, 43.77, 11.26, 1, "Santa Maria del Fiore", "Florence Cathedral", "1296 à 1436", "1296 to 1436", "La coupole de Brunelleschi, achevée en 1436, ouvre l’architecture de la Renaissance.", "Brunelleschi’s dome, completed in 1436, opens Renaissance architecture.", wk("Cathédrale Santa Maria del Fiore", "Cath%C3%A9drale_Santa_Maria_del_Fiore")],
-    ["saintpierre", 1580, 41.9, 12.45, 1, "Basilique Saint-Pierre", "St Peter’s Basilica", "1506 à 1626", "1506 to 1626", "Le chantier dure cent vingt ans. En 1580, la coupole n’est pas encore élevée.", "Construction lasts 120 years. In 1580 the dome has not yet been raised.", wk("Basilique Saint-Pierre", "Basilique_Saint-Pierre")],
-    ["basile", 1580, 55.75, 37.62, .95, "Saint-Basile, Moscou", "Saint Basil’s, Moscow", "1555 à 1561", "1555 to 1561", "Église votive d’Ivan IV après la prise de Kazan. Les couleurs vives des dômes sont plus tardives.", "Ivan IV’s votive church after the capture of Kazan. The bright dome colours came later.", wk("Cathédrale Saint-Basile-le-Bienheureux", "Cath%C3%A9drale_Saint-Basile-le-Bienheureux_de_Moscou")],
-    ["versailles", 1682, 48.8, 2.12, 1.05, "Château de Versailles", "Palace of Versailles", "résidence royale en 1682", "royal seat in 1682", "Louis XIV y installe la cour et le gouvernement en 1682. La chapelle, à droite, date de 1710.", "Louis XIV moves court and government there in 1682. The chapel, on the right, dates from 1710.", wk("Château de Versailles", "Ch%C3%A2teau_de_Versailles")],
-    ["arc", 1812, 48.87, 2.3, .85, "Arc de triomphe", "Arc de Triomphe", "1806 à 1836", "1806 to 1836", "Décidé par Napoléon en 1806, achevé sous Louis-Philippe. En 1814, il ne s’élève encore que jusqu’aux voûtes.", "Ordered by Napoleon in 1806, completed under Louis-Philippe. In 1814 it still only reaches the vaults.", wk("Arc de triomphe de l’Étoile", "Arc_de_triomphe_de_l%27%C3%89toile")],
-    ["brandebourg", 1812, 52.52, 13.38, .9, "Porte de Brandebourg", "Brandenburg Gate", "1788 à 1791", "1788 to 1791", "Porte néoclassique de Langhans, inspirée des Propylées d’Athènes.", "Langhans’s neoclassical gate, inspired by the Propylaea of Athens.", wk("Porte de Brandebourg", "Porte_de_Brandebourg")],
-    ["westminster", 1840, 51.5, -.12, 1, "Palais de Westminster", "Palace of Westminster", "à partir de 1840", "from 1840", "Reconstruit après l’incendie de 1834. La première pierre est posée en 1840.", "Rebuilt after the fire of 1834. The first stone is laid in 1840.", wk("Palais de Westminster", "Palais_de_Westminster")],
-    ["cologne", 1871, 50.94, 6.96, 1, "Cathédrale de Cologne", "Cologne Cathedral", "1248 à 1880", "1248 to 1880", "Commencée au XIIIe siècle, longtemps interrompue, achevée sous l’Empire allemand.", "Begun in the 13th century, long interrupted, completed under the German Empire.", wk("Cathédrale de Cologne", "Cath%C3%A9drale_de_Cologne")],
-    ["sagrada", 1900, 41.4, 2.17, 1, "Sagrada Família", "Sagrada Família", "commencée en 1882", "begun in 1882", "L’œuvre de Gaudí. En 1900, seules la crypte et une partie de la façade de la Nativité sortent de terre.", "Gaudí’s masterpiece. In 1900 only the crypt and part of the Nativity façade stand.", wk("Sagrada Família", "Sagrada_Fam%C3%ADlia")]
+    ["alexandre", -323, 36.8, 36.2, 1, "Alexandre le Grand", "Alexander the Great", "356 à 323 av. J.-C.", "356 to 323 BCE", "Roi de Macédoine à 20 ans, il bat Darius III à Issos (333 av. J.-C.), ici sur la carte. Il monte Bucéphale, son cheval, mort en Inde en 326.", "King of Macedon at 20, he defeats Darius III at Issus (333 BCE), marked here. He rides Bucephalus, his horse, which dies in India in 326.", wk("Alexandre le Grand", "Alexander_the_Great", "Alexander the Great")],
+    ["hannibal", -264, 45.2, 6.9, .95, "Hannibal", "Hannibal", "passage des Alpes, 218 av. J.-C.", "crossing of the Alps, 218 BCE", "Général de Carthage, il franchit les Alpes avec son armée et 37 éléphants, puis écrase les Romains à Cannes en 216.", "Carthaginian general who crosses the Alps with his army and 37 elephants, then crushes the Romans at Cannae in 216.", wk("Hannibal Barca", "Hannibal", "Hannibal")],
+    ["cesar", -44, 47.54, 4.49, 1, "Jules César", "Julius Caesar", "100 à 44 av. J.-C.", "100 to 44 BCE", "Il conquiert la Gaule, bat Vercingétorix à Alésia (52 av. J.-C.), ici sur la carte, et meurt assassiné à Rome le 15 mars 44.", "He conquers Gaul, defeats Vercingetorix at Alesia (52 BCE), marked here, and is murdered in Rome on 15 March 44.", wk("Jules César", "Julius_Caesar", "Julius Caesar")],
+    ["charlemagne", 800, 41.9, 12.48, 1, "Charlemagne", "Charlemagne", "couronné à Rome en 800", "crowned in Rome in 800", "Roi des Francs, couronné empereur par le pape Léon III le 25 décembre 800. Costume et couronne d’après l’imagerie plus tardive.", "King of the Franks, crowned emperor by Pope Leo III on 25 December 800. Costume and crown follow later imagery.", wk("Charlemagne", "Charlemagne", "Charlemagne")],
+    ["santamaria", 1500, 32, -42, .86, "La Santa María", "The Santa María", "Christophe Colomb, 1492", "Christopher Columbus, 1492", "Navire amiral de Colomb, avec la Pinta et la Niña. Il s’échoue sur la côte d’Haïti à Noël 1492. Aucun plan n’est conservé : silhouette restituée.", "Columbus’s flagship, alongside the Pinta and the Niña. It runs aground on the coast of Haiti at Christmas 1492. No plan survives: reconstructed outline.", wk("Santa María (1492)", "Santa_Mar%C3%ADa_(ship)", "Santa María (ship)")],
+    ["colomb", 1500, 24.05, -74.5, 1, "Christophe Colomb", "Christopher Columbus", "vers 1451 à 1506", "c. 1451 to 1506", "Né à Gênes, au service de la Castille, il aborde les Bahamas le 12 octobre 1492, ici sur la carte, en croyant atteindre l’Asie. Gouverneur d’Hispaniola, il asservit des Taïnos. Aucun portrait n’a été peint de son vivant.", "Born in Genoa, sailing for Castile, he lands in the Bahamas on 12 October 1492, marked here, believing he has reached Asia. As governor of Hispaniola he enslaves Taíno people. No portrait was painted in his lifetime.", wk("Christophe Colomb", "Christopher_Columbus", "Christopher Columbus")],
+    ["independence", 1776, 39.95, -75.16, .9, "Independence Hall", "Independence Hall", "Philadelphie, 1732 à 1753", "Philadelphia, 1732 to 1753", "La Déclaration d’indépendance y est adoptée en 1776, puis la Constitution en 1787. Le clocher actuel date de 1828.", "The Declaration of Independence is adopted here in 1776, then the Constitution in 1787. The present steeple dates from 1828.", wk("Independence Hall", "Independence_Hall", "Independence Hall")],
+    ["washington", 1776, 37.6, -83.4, .95, "George Washington", "George Washington", "1732 à 1799", "1732 to 1799", "Commandant de l’armée continentale, il chasse les Britanniques de Boston en mars 1776. Premier président des États-Unis (1789 à 1797), il possède aussi des esclaves.", "Commander of the Continental Army, he drives the British from Boston in March 1776. First US president (1789 to 1797), he is also a slaveholder.", wk("George Washington", "George_Washington", "George Washington")],
+    ["endeavour", 1788, -45, 160, .86, "L’Endeavour de Cook", "Cook’s Endeavour", "voyage de 1768 à 1771", "voyage of 1768 to 1771", "James Cook cartographie la Nouvelle-Zélande et accoste à Botany Bay, près de l’actuelle Sydney, en avril 1770.", "James Cook charts New Zealand and lands at Botany Bay, near present-day Sydney, in April 1770.", wk("Endeavour (voilier)", "HMS_Endeavour", "HMS Endeavour")],
+    ["napoleon", 1812, 55.52, 35.82, 1, "Napoléon", "Napoleon", "1769 à 1821", "1769 to 1821", "Il bat les Russes à Borodino, la Moskova, le 7 septembre 1812, ici sur la carte, avant la retraite. Pose inspirée du tableau de David (1801).", "He defeats the Russians at Borodino on 7 September 1812, marked here, before the retreat. Pose inspired by David’s painting (1801).", wk("Napoléon Ier", "Napoleon", "Napoleon")],
+    ["bolivar", 1825, 10.5, -66.9, 1, "Simón Bolívar", "Simón Bolívar", "1783 à 1830", "1783 to 1830", "Né à Caracas, le Libertador mène l’indépendance du Venezuela, de la Colombie, de l’Équateur, du Pérou et de la Bolivie.", "Born in Caracas, the Libertador leads Venezuela, Colombia, Ecuador, Peru, and Bolivia to independence.", wk("Simón Bolívar", "Sim%C3%B3n_Bol%C3%ADvar", "Simón Bolívar")],
+    ["mineur", 1851, -37.56, 143.85, 1, "Chercheur d’or", "Gold Digger", "Ballarat, à partir de 1851", "Ballarat, from 1851", "En 1854, les mineurs de Ballarat se soulèvent contre les taxes et l’arbitraire : c’est la révolte d’Eureka.", "In 1854, the Ballarat miners rise up against licence fees and abuses: the Eureka Rebellion.", wk("Révolte d’Eureka", "Eureka_Rebellion", "Eureka Rebellion")],
+    ["capitole", 1863, 38.89, -77.01, .85, "Le Capitole", "The US Capitol", "coupole achevée en 1863", "dome completed in 1863", "Le chantier de la coupole continue pendant la guerre. La statue de la Liberté armée est posée au sommet le 2 décembre 1863.", "Work on the dome goes on during the war. The Statue of Freedom is set on top on 2 December 1863.", wk("Capitole des États-Unis", "United_States_Capitol", "United States Capitol")],
+    ["lincoln", 1863, 39.8, -89.65, .95, "Abraham Lincoln", "Abraham Lincoln", "président de 1861 à 1865", "president 1861 to 1865", "Avocat à Springfield, dans l’Illinois, ici sur la carte. Il proclame l’émancipation, prononce le discours de Gettysburg le 19 novembre 1863 et meurt assassiné le 15 avril 1865.", "A lawyer in Springfield, Illinois, marked here. He proclaims emancipation, delivers the Gettysburg Address on 19 November 1863, and is assassinated, dying on 15 April 1865.", wk("Abraham Lincoln", "Abraham_Lincoln", "Abraham Lincoln")],
+    ["liberte", 1900, 40.69, -74.04, .9, "Statue de la Liberté", "Statue of Liberty", "inaugurée en 1886", "inaugurated in 1886", "Œuvre de Bartholdi, avec une structure de Gustave Eiffel, offerte par la France. Les émigrants la voient avant Ellis Island.", "By Bartholdi, with a frame by Gustave Eiffel, a gift from France. Emigrants see it before Ellis Island.", wk("Statue de la Liberté", "Statue_of_Liberty", "Statue of Liberty")],
+    ["exposition", 1901, -37.8, 144.97, .95, "Palais royal des expositions", "Royal Exhibition Building", "Melbourne, 1880", "Melbourne, 1880", "Le premier Parlement d’Australie y est ouvert le 9 mai 1901. Melbourne sert de capitale jusqu’en 1927.", "The first Parliament of Australia opens here on 9 May 1901. Melbourne serves as the capital until 1927.", wk("Palais royal des expositions", "Royal_Exhibition_Building", "Royal Exhibition Building")],
+    ["celsus", 129, 37.94, 27.34, .7, "Bibliothèque de Celsus", "Library of Celsus", "Éphèse, vers 114 à 135", "Ephesus, c. 114 to 135", "Élevée par la famille de Celsus, ancien proconsul d’Asie, dont elle abrite le tombeau. Éphèse se trouve à environ 60 km au sud d’İzmir, l’antique Smyrne.", "Built by the family of Celsus, a former proconsul of Asia, whose tomb it contains. Ephesus lies about 60 km south of İzmir, ancient Smyrna.", wk("Bibliothèque de Celsus", "Library_of_Celsus", "Library of Celsus")],
+    ["saintjean", 1025, 37.95, 27.37, .85, "Basilique Saint-Jean d’Éphèse", "Basilica of St John, Ephesus", "VIe siècle, sous Justinien", "6th century, under Justinian", "Grand lieu de pèlerinage byzantin, élevé sur le tombeau attribué à l’apôtre Jean, au sud de Smyrne (İzmir). Élévation restituée, le nombre et la forme des coupoles sont approximatifs.", "A major Byzantine pilgrimage site, built over the tomb attributed to the apostle John, south of Smyrna (İzmir). Reconstructed elevation; the number and shape of the domes are approximate.", wk("Basilique Saint-Jean d’Éphèse", "Basilica_of_St._John", "Basilica of St. John")],
+    ["florence", 1436, 43.77, 11.26, .85, "Santa Maria del Fiore", "Florence Cathedral", "coupole achevée en 1436", "dome completed in 1436", "Brunelleschi élève sans cintre au sol la plus grande coupole en maçonnerie du monde, large d’environ 45 mètres.", "Brunelleschi raises the world’s largest masonry dome, about 45 meters wide, without ground-supported centering.", wk("Cathédrale Santa Maria del Fiore", "Florence_Cathedral", "Florence Cathedral")],
+    ["lucerne", 1515, 47.05, 8.31, .85, "Pont de la Chapelle, Lucerne", "Chapel Bridge, Lucerne", "XIVe siècle", "14th century", "Pont couvert en bois sur la Reuss, avec sa tour octogonale. Reconstruit en 1994 après un incendie.", "Covered wooden bridge over the Reuss, with its octagonal tower. Rebuilt in 1994 after a fire.", wk("Kapellbrücke", "Kapellbr%C3%BCcke", "Kapellbrücke")],
+    ["habitation", 1608, 46.81, -71.21, 1, "Habitation de Québec", "Quebec Habitation", "1608", "1608", "Logements, magasin et palissade bâtis par Champlain au pied du cap Diamant. Dessin inspiré de sa gravure de 1613.", "Lodgings, storehouse, and palisade built by Champlain below Cape Diamond. Drawing based on his 1613 engraving.", wk("Histoire de Québec", "History_of_Quebec_City", "History of Quebec City")],
+    ["pantheon", 1789, 48.85, 2.35, .92, "Panthéon de Paris", "Panthéon, Paris", "1764 à 1790", "1764 to 1790", "Église Sainte-Geneviève voulue par Louis XV, à peine finie quand la Révolution en fait le temple des grands hommes, en 1791.", "The church of Sainte-Geneviève, commissioned by Louis XV, barely finished when the Revolution turned it into a temple to great men in 1791.", wk("Panthéon (Paris)", "Panth%C3%A9on", "Panthéon")],
+    ["maisonblanche", 1803, 38.9, -77.04, .9, "La Maison-Blanche", "The White House", "1792 à 1800", "1792 to 1800", "Thomas Jefferson y réside quand il achète la Louisiane. Construite en partie par des esclaves. Le portique sud date des années 1820.", "Thomas Jefferson lives there when he buys Louisiana. Built partly by enslaved workers. The south portico dates from the 1820s.", wk("Maison-Blanche", "White_House", "White House")],
+    ["ottawa", 1867, 45.42, -75.7, .95, "Parlement d’Ottawa", "Parliament, Ottawa", "1859 à 1866, tour achevée en 1878", "1859 to 1866, tower finished in 1878", "Édifice néogothique d’origine, détruit par un incendie en 1916 et remplacé par le bâtiment actuel.", "The original Gothic Revival building, destroyed by fire in 1916 and replaced by the present one.", wk("Colline du Parlement", "Parliament_Hill", "Parliament Hill")],
+    ["harbour", 1932, -33.85, 151.21, .95, "Pont du port de Sydney", "Sydney Harbour Bridge", "1923 à 1932", "1923 to 1932", "Arche d’acier de 503 mètres de portée, construite pendant la crise par environ 1 400 ouvriers. Seize y perdent la vie.", "A steel arch with a 503-meter span, built during the Depression by about 1,400 workers. Sixteen lose their lives.", wk("Harbour Bridge", "Sydney_Harbour_Bridge", "Sydney Harbour Bridge")],
+    ["stonehenge", -2600, 51.18, -1.83, 1, "Stonehenge", "Stonehenge", "vers 2500 av. J.-C.", "c. 2500 BCE", "Les grands blocs de sarsen sont dressés au milieu du IIIe millénaire, sur un site aménagé dès 3000 av. J.-C.", "The great sarsen stones are raised in the mid-3rd millennium BCE, on a site in use since 3000 BCE.", wk("Stonehenge", "Stonehenge", "Stonehenge")],
+    ["cnossos", -1600, 35.3, 25.16, 1, "Palais de Cnossos", "Palace of Knossos", "à partir de 1900 av. J.-C.", "from 1900 BCE", "Le plus vaste palais minoen de Crète, plusieurs fois reconstruit. Élévation restituée.", "The largest Minoan palace in Crete, rebuilt several times. Reconstructed elevation.", wk("Cnossos", "Knossos", "Knossos")],
+    ["parthenon", -450, 37.97, 23.73, 1, "Parthénon", "Parthenon", "447 à 438 av. J.-C.", "447 to 438 BCE", "Temple d’Athéna élevé sur l’Acropole à l’initiative de Périclès.", "Temple of Athena raised on the Acropolis at the initiative of Pericles.", wk("Parthénon", "Parthenon", "Parthenon")],
+    ["colisee", 117, 41.89, 12.49, 1.1, "Colisée", "Colosseum", "vers 70 à 80", "c. 70 to 80", "Le plus grand amphithéâtre romain, commencé sous Vespasien et inauguré par Titus.", "The largest Roman amphitheatre, begun under Vespasian and inaugurated by Titus.", wk("Colisée", "Colosseum", "Colosseum")],
+    ["pontgard", 117, 43.95, 4.54, .72, "Pont du Gard", "Pont du Gard", "Ier siècle", "1st century", "Pont-aqueduc à trois niveaux d’arches qui alimentait Nîmes en eau.", "Three-tiered aqueduct bridge that carried water to Nîmes.", wk("Pont du Gard", "Pont_du_Gard", "Pont du Gard")],
+    ["sophie", 565, 41.01, 28.98, 1, "Sainte-Sophie", "Hagia Sophia", "532 à 537", "532 to 537", "Basilique de Justinien à Constantinople, représentée sans les minarets, ajoutés après 1453.", "Justinian’s basilica in Constantinople, shown without the minarets, added after 1453.", wk("Sainte-Sophie", "Hagia_Sophia", "Hagia Sophia")],
+    ["aix", 800, 50.77, 6.08, .95, "Chapelle palatine d’Aix", "Palatine Chapel, Aachen", "vers 792 à 805", "c. 792 to 805", "Chapelle du palais de Charlemagne, consacrée en 804. Élévation restituée.", "Chapel of Charlemagne’s palace, consecrated in 804. Reconstructed elevation.", wk("Chapelle palatine d’Aix-la-Chapelle", "Palatine_Chapel,_Aachen", "Palatine Chapel, Aachen")],
+    ["notredame", 1215, 48.85, 2.35, 1, "Notre-Dame de Paris", "Notre-Dame de Paris", "1163 à 1345 environ", "1163 to c. 1345", "Lancée par l’évêque Maurice de Sully, la cathédrale gothique demande près de deux siècles de travaux.", "Launched by Bishop Maurice de Sully, the Gothic cathedral takes nearly two centuries to build.", wk("Cathédrale Notre-Dame de Paris", "Notre-Dame_de_Paris", "Notre-Dame de Paris")],
+    ["pise", 1350, 43.72, 10.4, .95, "Tour de Pise", "Leaning Tower of Pisa", "1173 à 1372", "1173 to 1372", "Le campanile penche dès le troisième étage, vers 1178. Le chantier s’arrête deux fois.", "The bell tower starts leaning at the third floor, around 1178. Work stops twice.", wk("Tour de Pise", "Leaning_Tower_of_Pisa", "Leaning Tower of Pisa")],
+    ["florence", 1453, 43.77, 11.26, 1, "Santa Maria del Fiore", "Florence Cathedral", "1296 à 1436", "1296 to 1436", "La coupole de Brunelleschi, achevée en 1436, ouvre l’architecture de la Renaissance.", "Brunelleschi’s dome, completed in 1436, opens Renaissance architecture.", wk("Cathédrale Santa Maria del Fiore", "Florence_Cathedral", "Florence Cathedral")],
+    ["saintpierre", 1580, 41.9, 12.45, 1, "Basilique Saint-Pierre", "St Peter’s Basilica", "1506 à 1626", "1506 to 1626", "Le chantier dure cent vingt ans. En 1580, la coupole n’est pas encore élevée.", "Construction lasts 120 years. In 1580 the dome has not yet been raised.", wk("Basilique Saint-Pierre", "St._Peter%27s_Basilica", "St. Peter's Basilica")],
+    ["basile", 1580, 55.75, 37.62, .95, "Saint-Basile, Moscou", "Saint Basil’s, Moscow", "1555 à 1561", "1555 to 1561", "Église votive d’Ivan IV après la prise de Kazan. Les couleurs vives des dômes sont plus tardives.", "Ivan IV’s votive church after the capture of Kazan. The bright dome colours came later.", wk("Cathédrale Saint-Basile-le-Bienheureux", "Saint_Basil%27s_Cathedral", "Saint Basil's Cathedral")],
+    ["versailles", 1682, 48.8, 2.12, 1.05, "Château de Versailles", "Palace of Versailles", "résidence royale en 1682", "royal seat in 1682", "Louis XIV y installe la cour et le gouvernement en 1682. La chapelle, à droite, date de 1710.", "Louis XIV moves court and government there in 1682. The chapel, on the right, dates from 1710.", wk("Château de Versailles", "Palace_of_Versailles", "Palace of Versailles")],
+    ["arc", 1812, 48.87, 2.3, .85, "Arc de triomphe", "Arc de Triomphe", "1806 à 1836", "1806 to 1836", "Décidé par Napoléon en 1806, achevé sous Louis-Philippe. En 1814, il ne s’élève encore que jusqu’aux voûtes.", "Ordered by Napoleon in 1806, completed under Louis-Philippe. In 1814 it still only reaches the vaults.", wk("Arc de triomphe de l’Étoile", "Arc_de_Triomphe", "Arc de Triomphe")],
+    ["brandebourg", 1812, 52.52, 13.38, .9, "Porte de Brandebourg", "Brandenburg Gate", "1788 à 1791", "1788 to 1791", "Porte néoclassique de Langhans, inspirée des Propylées d’Athènes.", "Langhans’s neoclassical gate, inspired by the Propylaea of Athens.", wk("Porte de Brandebourg", "Brandenburg_Gate", "Brandenburg Gate")],
+    ["westminster", 1840, 51.5, -.12, 1, "Palais de Westminster", "Palace of Westminster", "à partir de 1840", "from 1840", "Reconstruit après l’incendie de 1834. La première pierre est posée en 1840.", "Rebuilt after the fire of 1834. The first stone is laid in 1840.", wk("Palais de Westminster", "Palace_of_Westminster", "Palace of Westminster")],
+    ["cologne", 1871, 50.94, 6.96, 1, "Cathédrale de Cologne", "Cologne Cathedral", "1248 à 1880", "1248 to 1880", "Commencée au XIIIe siècle, longtemps interrompue, achevée sous l’Empire allemand.", "Begun in the 13th century, long interrupted, completed under the German Empire.", wk("Cathédrale de Cologne", "Cologne_Cathedral", "Cologne Cathedral")],
+    ["sagrada", 1900, 41.4, 2.17, 1, "Sagrada Família", "Sagrada Família", "commencée en 1882", "begun in 1882", "L’œuvre de Gaudí. En 1900, seules la crypte et une partie de la façade de la Nativité sortent de terre.", "Gaudí’s masterpiece. In 1900 only the crypt and part of the Nativity façade stand.", wk("Sagrada Família", "Sagrada_Fam%C3%ADlia", "Sagrada Família")]
   ].map(m => ({ k: m[0], yr: m[1], la: m[2], lo: m[3], sc: m[4], nf: m[5], ne: m[6], wf: m[7], we: m[8], df: m[9], de: m[10], src: ["a", m[11]] }));
   /* Affichage : un calque au-dessus des cartes, ancré aux coordonnées réelles */
   const monLayer = document.getElementById("mon-layer");
@@ -3059,7 +3124,7 @@
     document.getElementById("ic-badge").textContent = MON_FIG.has(m.k) ? (m.k === "mineur" ? (l ? "Daily life" : "Vie quotidienne") : l ? "Great figure" : "Grande figure") : MON_NAV.has(m.k) ? (l ? "Ship" : "Navire") : "Monument";
     document.getElementById("ic-title").textContent = l ? m.ne : m.nf;
     document.getElementById("ic-sub").innerHTML = `<strong>${l ? m.we : m.wf}</strong><br>${l ? m.de : m.df}` + (BUL[m.k] ? `<span class="ic-cit"><i>${bulQ(BUL[m.k][l], l)}</i><br>${BUL[m.k][4 + l]}</span>` : "");
-    document.getElementById("ic-src").innerHTML = `<a href="${m.src[1][1]}" target="_blank" rel="noopener noreferrer">${m.src[1][0]}</a>`;
+    document.getElementById("ic-src").innerHTML = `<a href="${m.src[1][1]}" target="_blank" rel="noopener noreferrer">${m.src[1][L0() && m.src[1][2] ? 2 : 0]}</a>`;
     document.getElementById("inspect-card").hidden = false;
   }
   /* Images figées pour l'affiche */
@@ -3646,9 +3711,13 @@
   }
 
   const tipEl = document.getElementById("hover-tooltip");
+  /* sources historiques par étape : voir build/archives.js */
+  const ARCH = {"Athènes classique":[["Thucydide, La Guerre du Péloponnèse","Thucydides, The Peloponnesian War","Projet Gutenberg, en anglais","Project Gutenberg","https://www.gutenberg.org/ebooks/7142"]],"Empire d’Alexandre":[["Arrien, L’Anabase d’Alexandre","Arrian, The Anabasis of Alexander","Projet Gutenberg, en anglais","Project Gutenberg","https://www.gutenberg.org/ebooks/46976"]],"Les Celtes d’Orient":[["Pausanias, Description de la Grèce, livre X","Pausanias, Description of Greece, Book 10","Theoi, en anglais","Theoi","https://www.theoi.com/Text/Pausanias10B.html"]],"Rome & Carthage":[["Polybe, Histoires","Polybius, The Histories","Projet Gutenberg, en anglais","Project Gutenberg","https://www.gutenberg.org/ebooks/44125"]],"Les Helvètes":[["César, La Guerre des Gaules, livre I","Caesar, The Gallic War, Book 1","Projet Gutenberg, en anglais","Project Gutenberg","https://www.gutenberg.org/ebooks/10657"]],"Jules César":[["César, La Guerre des Gaules","Caesar, The Gallic War","Projet Gutenberg, en anglais","Project Gutenberg","https://www.gutenberg.org/ebooks/10657"]],"Chute de Rome":[["Jordanès, Histoire des Goths","Jordanes, The Origin and Deeds of the Goths","Projet Gutenberg, en anglais","Project Gutenberg","https://www.gutenberg.org/ebooks/14809"]],"Conquête omeyyade":[["Trois récits de la bataille de Poitiers","Three accounts of the battle of Tours","Université Fordham, en anglais","Fordham University","https://sourcebooks.fordham.edu/source/732tours.asp"]],"Empire carolingien":[["Éginhard, Vie de Charlemagne","Einhard, The Life of Charlemagne","Université Fordham, en anglais","Fordham University","https://sourcebooks.fordham.edu/basis/einhard.asp"]],"L’Empire byzantin à son apogée":[["Michel Psellos, Chronographie, Basile II","Michael Psellus, Chronographia, Basil II","Université Fordham, en anglais","Fordham University","https://sourcebooks.fordham.edu/basis/psellus-chrono01.asp"]],"Mosaïque médiévale":[["Grande Charte de 1215, texte","Magna Carta, 1215, text","Digithèque MJP, université de Perpignan","MJP digital library, University of Perpignan, in French","https://mjp.univ-perp.fr/constit/uk1215.htm"],["La Grande Charte, 1214 à 1225, documents","Magna Carta, 1214 to 1225, documents","Archives nationales britanniques, en anglais","The National Archives, UK","https://www.nationalarchives.gov.uk/education/teaching-resources/magna-carta-1214-1225/"]],"Naissance de la Confédération suisse":[["Pacte de 1291, texte","Federal Charter of 1291, text","Digithèque MJP, université de Perpignan","MJP digital library, University of Perpignan, in French","https://mjp.univ-perp.fr/constit/ch1291.htm"],["Pactes fédéraux","Federal charters","Dictionnaire historique de la Suisse","Historical Dictionary of Switzerland, in French","https://hls-dhs-dss.ch/fr/articles/009600/"]],"Grandes Découvertes":[["Traité de Tordesillas, 1494","Treaty of Tordesillas, 1494","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/15th_century/mod001.asp"]],"Les Suisses, de Milan":[["Bataille de Marignan","Battle of Marignano","Dictionnaire historique de la Suisse","Historical Dictionary of Switzerland, in French","https://hls-dhs-dss.ch/fr/articles/008896/"]],"Union ibérique":[["Las Casas, Très brève relation de la destruction des Indes, 1552","Las Casas, A Brief Account of the Destruction of the Indies, 1552","Projet Gutenberg, en anglais","Project Gutenberg","https://www.gutenberg.org/ebooks/20321"]],"Québec & les débuts":[["Samuel de Champlain","Samuel de Champlain","Dictionnaire biographique du Canada","Dictionary of Canadian Biography, in French","http://www.biographi.ca/fr/bio/champlain_samuel_de_1F.html"]],"Nouvelle-France, 13 Colonies":[["Première charte de Virginie, 1606","First Charter of Virginia, 1606","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/17th_century/va01.asp"],["Base de données de la traite atlantique","Database of the Atlantic slave trade","SlaveVoyages, en anglais","SlaveVoyages","https://www.slavevoyages.org/"]],"Le Refuge huguenot":[["L’édit de Fontainebleau, 1685","The Edict of Fontainebleau, 1685","Musée protestant","Musée protestant, in French","https://museeprotestant.org/notice/ledit-de-fontainebleau-ou-la-revocation-1685/"]],"Naissance des États-Unis":[["Déclaration d’indépendance, 1776","Declaration of Independence, 1776","Archives nationales des États-Unis, en anglais","US National Archives","https://www.archives.gov/founding-docs/declaration-transcript"],["Traité d’alliance avec la France, 1778","Treaty of Alliance with France, 1778","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/18th_century/fr1788-2.asp"]],"États-Unis, Voyages de Cook":[["Instructions secrètes à Cook, 1768","Secret Instructions to Cook, 1768","Documenting Democracy, archives australiennes, en anglais","Documenting Democracy, Australian archives","https://www.foundingdocs.gov.au/item-did-34.html"],["Instructions au gouverneur Phillip, 1787","Governor Phillip’s Instructions, 1787","Documenting Democracy, archives australiennes, en anglais","Documenting Democracy, Australian archives","https://www.foundingdocs.gov.au/item-did-35.html"]],"La Révolution française":[["Déclaration des droits de l’homme et du citoyen, 1789","Declaration of the Rights of Man and of the Citizen, 1789","Conseil constitutionnel","Conseil constitutionnel, in French","https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/declaration-des-droits-de-l-homme-et-du-citoyen-de-1789"]],"L’achat de la Louisiane":[["Traité de cession de la Louisiane, 1803","Louisiana Purchase Treaty, 1803","Archives nationales des États-Unis, en anglais","US National Archives","https://www.archives.gov/milestone-documents/louisiana-purchase-treaty"]],"Apogée de l’Empire napoléonien":[["29e Bulletin de la Grande Armée, 3 décembre 1812","29th Bulletin of the Grande Armée, 3 December 1812","Fondation Napoléon","Fondation Napoléon, in French","https://www.napoleon.org/histoire-des-2-empires/articles/29e-bulletin-de-la-grande-armee-molodetchna-3-decembre-1812/"]],"Europe des nations":[["Traité de Waitangi, 1840, texte","Treaty of Waitangi, 1840, text","Digithèque MJP, université de Perpignan","MJP digital library, University of Perpignan, in French","https://mjp.univ-perp.fr/constit/nz1840.htm"],["Le traité, versions maorie et anglaise","The Treaty, Māori and English versions","Tribunal de Waitangi, en anglais","Waitangi Tribunal","https://www.waitangitribunal.govt.nz/en/about/the-treaty/about-the-treaty"]],"La Suisse devient":[["Constitution fédérale de 1848, texte","Federal Constitution of 1848, text","Digithèque MJP, université de Perpignan","MJP digital library, University of Perpignan, in French","https://mjp.univ-perp.fr/constit/ch1848.htm"],["Constitution fédérale","Federal Constitution","Dictionnaire historique de la Suisse","Historical Dictionary of Switzerland, in French","https://hls-dhs-dss.ch/fr/articles/009811/"]],"La guerre de Sécession":[["Déclaration de sécession du Mississippi, 1861","Mississippi Declaration of Secession, 1861","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/19th_century/csa_missec.asp"],["Proclamation d’émancipation, 1863","Emancipation Proclamation, 1863","Archives nationales des États-Unis, en anglais","US National Archives","https://www.archives.gov/exhibits/featured-documents/emancipation-proclamation"]],"La Confédération canadienne":[["Loi de 1867 sur l’Amérique du Nord britannique","British North America Act, 1867","Ministère de la Justice du Canada","Department of Justice Canada, in French","https://www.justice.gc.ca/fra/pr-rp/sjc-csj/constitution/loireg-lawreg/p1t11.html"]],"Unifications allemande":[["Constitution de l’Empire allemand, 1871","Constitution of the German Empire, 1871","Digithèque MJP, université de Perpignan","MJP digital library, University of Perpignan, in French","https://mjp.univ-perp.fr/constit/de1871.htm"]],"L’Australie fédérée":[["Loi constitutionnelle de l’Australie, 1900","Commonwealth of Australia Constitution Act, 1900","Documenting Democracy, archives australiennes, en anglais","Documenting Democracy, Australian archives","https://www.foundingdocs.gov.au/item-did-11.html"]],"Première Guerre mondiale":[["Archives et registres de l’armée française","French army archives and registers","Mémoire des hommes, ministère des Armées","Mémoire des hommes, French Ministry of Armed Forces","https://www.memoiredeshommes.defense.gouv.fr/"],["Documents diplomatiques et militaires, 1914 à 1918","Diplomatic and military documents, 1914 to 1918","Université Brigham Young, en anglais","Brigham Young University","https://wwi.lib.byu.edu/index.php/Main_Page"],["L’Australie dans la guerre","Australia in the war","Australian War Memorial, en anglais","Australian War Memorial","https://www.awm.gov.au/articles/atwar/first-world-war"]],"Europe redessinée":[["Traité de Versailles, 1919, clauses territoriales","Treaty of Versailles, 1919, territorial clauses","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/imt/partiii.asp"],["Traité de Trianon, 1920","Treaty of Trianon, 1920","Université Brigham Young, en anglais","Brigham Young University","https://wwi.lib.byu.edu/index.php/Treaty_of_Trianon"],["Traité de Lausanne, 1923","Treaty of Lausanne, 1923","Université Brigham Young, en anglais","Brigham Young University","https://wwi.lib.byu.edu/index.php/Treaty_of_Lausanne"]],"Sydney & les dominions":[["Statut de Westminster, 1931","Statute of Westminster, 1931","Législation britannique, en anglais","UK legislation","https://www.legislation.gov.uk/ukpga/Geo5/22-23/4/contents"]],"Seconde Guerre mondiale : Expansion":[["Pacte tripartite, 27 septembre 1940","Three-Power Pact, 27 September 1940","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/wwii/triparti.asp"],["Déclaration des Nations unies, 1er janvier 1942","Declaration by the United Nations, 1 January 1942","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/20th_century/decade03.asp"]],"Alliés, collaborateurs":[["Convention d’armistice franco-allemande, juin 1940","Franco-German Armistice, June 1940","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/wwii/frgearm.asp"],["Appel du 18 juin 1940","Appeal of 18 June 1940","Fondation Charles de Gaulle","Fondation Charles de Gaulle, in French","https://www.charles-de-gaulle.org/wp-content/uploads/2017/03/Appel-a-la-resistance-sur-les-ondes-de-la-BBC-Londres.pdf"],["Actes constitutionnels de Vichy, 1940 à 1944","Constitutional acts of Vichy, 1940 to 1944","Digithèque MJP, université de Perpignan","MJP digital library, University of Perpignan, in French","https://mjp.univ-perp.fr/france/co1940.htm"],["La Suisse et la Seconde Guerre mondiale, rapport final","Switzerland and the Second World War, final report","Commission indépendante d’experts, 2002","Independent Commission of Experts, 2002, in French","https://www.uek.ch/fr/schlussbericht/synthese/uekf.pdf"]],"Le génocide des Juifs":[["Procès-verbal de la conférence de Wannsee, 20 janvier 1942","Minutes of the Wannsee Conference, 20 January 1942","Mémorial de la conférence de Wannsee, Berlin","House of the Wannsee Conference, Berlin","https://www.ghwk.de/en/conference/protocol-and-documents"],["Jugement du tribunal de Nuremberg, 1946","Judgment of the Nuremberg Tribunal, 1946","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/imt/judwarcr.asp"]],"Libération, Déplacements":[["Accords de Potsdam, 1945","Potsdam Agreement, 1945","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/20th_century/decade17.asp"],["Plan Marshall, loi du 3 avril 1948","Marshall Plan, Act of 3 April 1948","Archives nationales des États-Unis, en anglais","US National Archives","https://www.archives.gov/milestone-documents/marshall-plan"]],"Guerre froide":[["Traité de l’Atlantique Nord, 1949","North Atlantic Treaty, 1949","OTAN","NATO, in French","https://www.nato.int/fr/about-us/official-texts-and-resources/official-texts/1949/04/04/the-north-atlantic-treaty"],["Pacte de Varsovie, 1955","Warsaw Pact, 1955","Université Yale, en anglais","Avalon Project, Yale University","https://avalon.law.yale.edu/20th_century/warsaw.asp"],["Traité de Rome, 1957","Treaty of Rome, 1957","Journal officiel, EUR-Lex","Official Journal, EUR-Lex","https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=celex:11957E/TXT"]],"Chute du Mur":[["Traité de Maastricht, 1992","Maastricht Treaty, 1992","Journal officiel, EUR-Lex","Official Journal, EUR-Lex","https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=celex:11992M/TXT"]],"Grand élargissement":[["Traité d’adhésion des dix nouveaux États, 2003","Accession Treaty of the ten new members, 2003","Journal officiel, EUR-Lex","Official Journal, EUR-Lex","https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=celex:12003T/TXT"]],"2026 :":[["Traité sur l’Union européenne, version consolidée","Treaty on European Union, consolidated version","Journal officiel, EUR-Lex","Official Journal, EUR-Lex","https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=celex:12016M/TXT"]]};
+  const archDe = (sc) => { const k = Object.keys(ARCH).find(t => sc.tf.replace(/'/g, "’").startsWith(t)); return k ? ARCH[k] : []; };
+  const archBloc = (sc, l) => { const a = archDe(sc); return a.length ? `<div class="src-h">${l ? "Historical sources" : "Sources historiques"}</div><ul class="arch">${a.map(s => `<li><a href="${s[4]}" target="_blank" rel="noopener noreferrer">${s[l]}</a><span>${s[2 + l]}</span></li>`).join("")}</ul>` : ""; };
   function srcLine(src) {
     if (!src) return "";
-    return `<span class="cert cert-${src[0]}">${TX.cert[src[0]][L0()]}</span><a href="${src[1][1]}" target="_blank" rel="noopener noreferrer">${src[1][0]}</a>`;
+    return `<span class="cert cert-${src[0]}">${TX.cert[src[0]][L0()]}</span><a href="${src[1][1]}" target="_blank" rel="noopener noreferrer">${src[1][L0() && src[1][2] ? 2 : 0]}</a>`;
   }
   function hitMeta(hit) {
     const l = L0();
@@ -3773,12 +3842,13 @@
       card.addEventListener("click", () => { if (map) map.flyTo(it.ctr, 4.5, { duration: 1.4 }); });
       list.appendChild(card);
     }
+    list.insertAdjacentHTML("beforeend", archBloc(sc, l));
     const ms = monsOf(sc);
     if (ms.length) {
       list.insertAdjacentHTML("beforeend", `<div class="src-h">${TX.monT[l]}</div>`);
       for (const m of ms) {
         const c = document.createElement("div"); c.className = "t-card t-mon";
-        c.innerHTML = `<div class="t-top"><span class="t-name"><span class="t-dot" style="background:#C69643"></span>${l ? m.ne : m.nf}</span><span class="t-tag">${l ? m.we : m.wf}</span></div><div class="t-sub">${l ? m.de : m.df}</div><div class="src-line" style="margin-top:5px"><a href="${m.src[1][1]}" target="_blank" rel="noopener noreferrer">${m.src[1][0]}</a></div>`;
+        c.innerHTML = `<div class="t-top"><span class="t-name"><span class="t-dot" style="background:#C69643"></span>${l ? m.ne : m.nf}</span><span class="t-tag">${l ? m.we : m.wf}</span></div><div class="t-sub">${l ? m.de : m.df}</div><div class="src-line" style="margin-top:5px"><a href="${m.src[1][1]}" target="_blank" rel="noopener noreferrer">${m.src[1][L0() && m.src[1][2] ? 2 : 0]}</a></div>`;
         c.addEventListener("click", (e) => { if (e.target.closest("a")) return; if (map) map.flyTo([m.la, m.lo], Math.max(5.5, map.getZoom()), { duration: 1.4 }); const el = monEls.find(x => x.m === m); if (el) monBuild(el, 0.9); });
         list.appendChild(c);
       }
@@ -3831,6 +3901,7 @@
     const avant = S.idx;
     S.idx = Math.max(0, Math.min(SCENES.length - 1, idx));
     sonScene(S.idx !== avant);
+    if (S.idx !== avant) invEtape();
     S.hiId = null; S.hoverHit = null; tipEl.hidden = true;
     document.getElementById("inspect-card").hidden = true;
     syncUI();
@@ -3859,7 +3930,7 @@
     ["eroica", 0.8, "Beethoven, marche funèbre de la Symphonie « Héroïque », 1804", "Beethoven, funeral march from the “Eroica” Symphony, 1804"],
     ["satie", 0.85, "Satie, Gymnopédie n° 1, 1888", "Satie, Gymnopédie No. 1, 1888"],
   ];
-  /* sons de scène, par date : un seul passage à l'arrivée. Jamais en 1916 ni en 1942 */
+  /* sons de scène, par date : un seul passage à l'arrivée. */
   /* musiques propres à certaines scènes ; sinon, celle du chapitre */
   const SON_AN = {
     1025: ["znamenny", 0.8, "Chant znamenny « Bogoroditsé Diévo », tradition née de Byzance", "Znamenny chant “Bogoroditse Devo”, a tradition born of Byzantium"],
@@ -3880,15 +3951,21 @@
     1992: ["grieg", 0.8, "Grieg, « Au matin », Peer Gynt, 1875", "Grieg, “Morning Mood”, Peer Gynt, 1875"],
   };
   SON_AN[1453] = SON_AN[1025]; SON_AN[1871] = SON_AN[1840]; SON_AN[2004] = SON_AN[2026] = SON_AN[1992]; SON_AN[1812] = SON_MUS[6];
+  SON_AN[1942] = ["egmont", 0.8, "Beethoven, ouverture d’« Egmont », 1810", "Beethoven, “Egmont” Overture, 1810"];
+  const SON_GENOCIDE = ["aase", 0.62, "Grieg, « La mort d’Åse », Peer Gynt, 1875", "Grieg, “The Death of Åse”, Peer Gynt, 1875"], sonGenocide = (sc) => !!sc && sc.yr === 1942 && /génocide/i.test(sc.tf);
+  /* bruits de guerre, brefs, à l'arrivée sur l'étape */
+  const SON_ARME = {}; for (const [n, l] of [["epees", [-1200, -323, -278, -264, -146, -58, -44, 395, 476, 732, 1025, 1241, 1291, 1350, 1453, 1515]], ["mousquets", [1776, 1789, 1812, 1825, 1848, 1863, 1871]], ["fusils", [1916, 1942]]]) for (const y of l) SON_ARME[y] = n;
+  const SON_VOL_ARME = { epees: 0.64, mousquets: 0.3, fusils: 0.26 };
+  const sonArme = (i) => { const sc = SCENES[i]; return !sc || (sc.yr === 1942 && SCENES[i - 1].yr === 1942) ? undefined : SON_ARME[sc.yr]; }; /* 1942 : seulement la première des trois étapes */
   const SON_LIEU = { "-323": "cheval", 568: "cheval", 732: "cheval", 800: "cloches", 895: "cheval", 1215: "cloches", 1241: "cheval", 1350: "glas", 1812: "cheval", 1840: "train", 1863: "train", 1871: "train", 1900: "paquebot", 1901: "paquebot" };
   const SON_VOL = { cheval: 0.6, cloches: 0.5, glas: 0.38, train: 0.5, paquebot: 0.42 };
-  const sonLieu = (i) => { const sc = SCENES[i]; return sc && !([1916, 1942].includes(sc.yr)) ? SON_LIEU[sc.yr] : undefined; };
+  const sonLieu = (i) => { const sc = SCENES[i]; return sc && SON_LIEU[sc.yr]; };
   /* on = musique ou bruitages ; choix = dernier réglage non vide ("m", "f" ou "mf"), repris quand on réactive le son */
-  const son = { on: true, mus: true, fx: true, choix: "mf", ctx: null, buf: {}, cur: null, mer: null, lieu: null, pos: {}, tok: 0, page: 0, pierre: 0 };
+  const son = { on: true, mus: true, fx: true, choix: "mf", ctx: null, buf: {}, cur: null, mer: null, lieu: null, arme: null, pos: {}, tok: 0, page: 0, pierre: 0 };
   try { son.on = localStorage.getItem("ef-son") !== "0"; const c = localStorage.getItem("ef-son-choix"); if (["m", "f", "mf"].includes(c)) son.choix = c; } catch (_) {}
   son.mus = son.on && son.choix.includes("m"); son.fx = son.on && son.choix.includes("f");
-  const sonGrave = () => [1916, 1942].includes(SCENES[S.idx].yr); /* aucun bruitage */
-  const sonMusDe = (sc) => !sc || sc.yr === 1942 ? null : SON_AN[sc.yr] || SON_MUS[sc.ch]; /* 1942 : silence */
+  const sonGrave = () => sonGenocide(SCENES[S.idx]); /* aucun bruitage */
+  const sonMusDe = (sc) => !sc ? null : sonGenocide(sc) ? SON_GENOCIDE : SON_AN[sc.yr] || SON_MUS[sc.ch];
   const sonPiste = () => sonMusDe(SCENES[S.idx]);
   function sonCharge(n) {
     if (!son.buf[n]) son.buf[n] = fetch("sons/" + n + ".mp3?v=1").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
@@ -3902,7 +3979,9 @@
     s.buffer = buf; s.loop = boucle; g.gain.value = d ? 0 : vol; s.connect(g); g.connect(bus || son.busF); s.start(0, ou); if (d) sonRampe(g, vol, d);
     return { s, g };
   }
+  const sonBus = (d) => { sonRampe(son.busM, +(son.mus && !S.jeu), d); sonRampe(son.busF, +(son.fx && !S.jeu), d); sonRampe(son.busQ, son.fx ? 0.55 : 0, 0.15); };
   function sonTitre() {
+    jSonBouton();
     const l = L0(), p = sonPiste(), t = son.on ? (l ? "Mute sound" : "Couper le son") : (l ? "Turn sound on" : "Activer le son"), tx = (id, v) => { document.getElementById(id).textContent = v; };
     for (const b of document.querySelectorAll(".son-b")) b.classList.toggle("coupe", !son.on);
     tx("txSon", t); tx("txSon0", t); tx("txSonM", l ? "Music" : "Musique"); tx("txSonF", l ? "Sound effects" : "Bruitages");
@@ -3910,48 +3989,49 @@
     tx("son-titre", !son.on ? (l ? "Sound is off." : "Le son est coupé.") : !son.mus && !sonGrave() ? (l ? "Sound effects only." : "Bruitages seuls, sans musique.") : p && son.mus ? (l ? "Music: " : "Musique : ") + p[2 + l] : (l ? "This scene is silent." : "Cette scène est silencieuse."));
   }
   function sonArrivee() {
-    if (son.lieu) { sonFin(son.lieu, 0.7); son.lieu = null; }
-    const i = S.idx, n = sonLieu(i), t0 = performance.now(); if (!son.fx || document.hidden) return;
-    if (n) sonCharge(n).then(b => { if (b) setTimeout(() => { if (son.fx && S.idx === i && !son.lieu && !document.hidden) son.lieu = sonJoue(b, SON_VOL[n], false, 0); }, Math.max(0, 1300 - (performance.now() - t0))); });
-    const nx = sonLieu(i + 1); if (nx) setTimeout(() => { if (son.fx && S.idx === i) sonCharge(nx); }, 3000);
+    if (son.lieu) { sonFin(son.lieu, 0.7); son.lieu = null; } if (son.arme) { sonFin(son.arme, 0.4); son.arme = null; }
+    const i = S.idx, n = sonLieu(i), t0 = performance.now(); if (!son.fx || document.hidden || S.jeu) return;
+    const a = sonArme(i); if (a) sonCharge(a).then(b => { if (b) setTimeout(() => { if (son.fx && !S.jeu && S.idx === i && !son.arme && !document.hidden) { son.arme = sonJoue(b, SON_VOL_ARME[a], false, 0); son.arme.s.playbackRate.value = [1, 0.91, 1.08][i % 3]; } }, Math.max(0, 1000 - (performance.now() - t0))); });
+    if (n) sonCharge(n).then(b => { if (b) setTimeout(() => { if (son.fx && !S.jeu && S.idx === i && !son.lieu && !document.hidden) son.lieu = sonJoue(b, SON_VOL[n], false, 0); }, Math.max(0, (a && n !== "cheval" ? 3400 : 1300) - (performance.now() - t0))); });
+    for (const nx of [sonLieu(i + 1), sonArme(i + 1)]) if (nx) setTimeout(() => { if (son.fx && S.idx === i) sonCharge(nx); }, 3000);
   }
   async function sonScene(change) {
     sonTitre();
     if (!son.ctx || !son.on) return;
     if (change) sonArrivee();
-    const p = son.mus ? sonPiste() : null, n = p && p[0], tok = ++son.tok;
-    if (change && son.fx && !sonGrave() && performance.now() - son.page > 350) { son.page = performance.now(); sonCharge("page").then(b => { if (b && son.fx) sonJoue(b, 0.32, false, 0); }); }
-    const mer = son.fx && !sonGrave() && S.flowsOn && (SCENES[S.idx].flows || []).some(f => f.type === "sea" || f.type === "migsea");
+    const p = son.mus && !S.jeu ? sonPiste() : null, n = p && p[0], tok = ++son.tok;
+    if (change && son.fx && !S.jeu && !sonGrave() && performance.now() - son.page > 350) { son.page = performance.now(); sonCharge("page").then(b => { if (b && son.fx) sonJoue(b, 0.32, false, 0); }); }
+    const mer = son.fx && !S.jeu && !sonGrave() && S.flowsOn && (SCENES[S.idx].flows || []).some(f => f.type === "sea" || f.type === "migsea");
     if (mer && !son.mer) sonCharge("mer").then(b => { if (b && tok === son.tok && !son.mer) son.mer = sonJoue(b, 0.22, true, 2.5); });
-    else if (!mer && son.mer) { sonFin(son.mer, 2.5); son.mer = null; }
+    else if (!mer && son.mer) { sonFin(son.mer, S.jeu ? 0.4 : 2.5); son.mer = null; }
     if (son.cur && son.cur.n === n) return;
     if (son.cur) son.pos[son.cur.n] = son.ctx.currentTime - son.cur.t0; /* pour reprendre au même endroit */
-    if (!n) { sonFin(son.cur, 3); son.cur = null; return; }
+    if (!n) { sonFin(son.cur, S.jeu ? 0.4 : 3); son.cur = null; return; }
     const b = await sonCharge(n);
     if (!b || tok !== son.tok || (son.cur && son.cur.n === n)) return;
     sonFin(son.cur, 3); const ou = (son.pos[n] || 0) % b.duration;
     son.cur = Object.assign(sonJoue(b, p[1] * 0.55, true, 3, son.busM, ou), { n, t0: son.ctx.currentTime - ou });
     /* la piste suivante est préparée, les anciennes sont oubliées (mémoire des téléphones) */
-    const nx = sonMusDe(SCENES[S.idx + 1]), garde = [n, nx && nx[0], "page", "mer", "pierre", sonLieu(S.idx), sonLieu(S.idx + 1)];
+    const nx = sonMusDe(SCENES[S.idx + 1]), garde = [n, nx && nx[0], "page", "mer", "pierre", sonLieu(S.idx), sonLieu(S.idx + 1), sonArme(S.idx), sonArme(S.idx + 1)];
     for (const k in son.buf) if (!garde.includes(k)) delete son.buf[k];
     if (nx) setTimeout(() => { if (son.mus && son.cur && son.cur.n === n) sonCharge(nx[0]); }, 2500);
   }
   function sonPierre(d) {
-    if (!son.ctx || !son.fx || sonGrave() || sonLieu(S.idx) || performance.now() - son.pierre < 400) return;
+    if (!son.ctx || !son.fx || S.jeu || sonGrave() || sonLieu(S.idx) || sonArme(S.idx) || performance.now() - son.pierre < 400) return;
     son.pierre = performance.now(); const i = S.idx;
     sonCharge("pierre").then(b => { if (b) for (const [t, v] of [[0.1, 0.2], [0.95, 0.15], [1.8, 0.2]]) setTimeout(() => { if (son.fx && S.idx === i && !document.hidden) sonJoue(b, v, false, 0); }, (d + t / S.speed) * 1000); });
   }
   /* à appeler pendant un clic : les navigateurs interdisent le son avant */
   function sonDemarre() {
-    if (!son.on || S.hold) return; /* rien avant « Commencer » */
+    if (!son.on || (S.hold && !S.jeu)) return; /* rien avant « Commencer », sauf dans le quiz */
     if (!son.ctx) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
       try { son.ctx = new A(); } catch (_) { return; }
       const lim = son.ctx.createDynamicsCompressor(); son.sortie = son.ctx.createGain(); son.sortie.connect(lim); lim.connect(son.ctx.destination);
-      for (const k of ["busM", "busF"]) { son[k] = son.ctx.createGain(); son[k].connect(son.sortie); }
+      for (const k of ["busM", "busF", "busQ"]) { son[k] = son.ctx.createGain(); son[k].connect(son.sortie); }
     }
     if (son.ctx.state !== "running") son.ctx.resume().catch(() => {});
-    sonRampe(son.sortie, 1, 0.25); sonRampe(son.busM, +son.mus, 0.25); sonRampe(son.busF, +son.fx, 0.25); sonScene(false);
+    sonRampe(son.sortie, 1, 0.25); sonBus(0.25); sonScene(false);
   }
   function sonRegle(mus, fx) {
     son.mus = mus; son.fx = fx; son.on = mus || fx; if (son.on) son.choix = (mus ? "m" : "") + (fx ? "f" : "");
@@ -3968,6 +4048,43 @@
   document.addEventListener("visibilitychange", () => { if (son.ctx) { if (document.hidden) son.ctx.suspend(); else if (son.on) son.ctx.resume().catch(() => {}); } });
   /* iPhone : après un appel ou une autre app, le son reprend au premier toucher */
   document.addEventListener("click", () => { if (son.ctx && son.on && !document.hidden && son.ctx.state !== "running") son.ctx.resume().catch(() => {}); }, true);
+
+  /* ===== INVITATION À JOUER ===== */
+  const invEl = document.getElementById("inv"), INV_APRES = 5, INV = { vues: 0, faite: false, reste: 0, reprend: false };
+  const invGrave = () => [1916, 1932, 1942, 1945, 1948].includes(SCENES[S.idx].yr);
+  /* le moment convient : rien d'ouvert, bouton Quiz visible, étape qui s'y prête */
+  function invLibre() {
+    if (S.hold || S.jeu || document.hidden || !tutoEl.hidden || !backdrop.hidden || [...document.querySelectorAll(".modal-sheet")].some(m => !m.hidden) || invGrave()) return false;
+    const r = document.getElementById("btn-jeu").getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!e && !!e.closest("#btn-jeu");
+  }
+  function invEtape() {
+    if (!invEl.hidden) { if (--INV.reste <= 0 || invGrave()) invFerme(); return; }
+    if (S.hold || S.jeu || INV.faite || ++INV.vues < INV_APRES) return;
+    const i = S.idx; setTimeout(() => { if (S.idx === i && !INV.faite && invLibre()) invMontre(); }, 2600); /* une fois la carte posée */
+  }
+  function invPlace() {
+    if (invEl.hidden) return;
+    const r = document.getElementById("btn-jeu").getBoundingClientRect(), cote = isMob(), w = invEl.offsetWidth, H = invEl.offsetHeight, s = invEl.style;
+    invEl.className = "ui-stop " + (cote ? "cote" : "haut");
+    if (cote) { const y = Math.max(10, Math.min(innerHeight - H - 10, r.top + r.height / 2 - H / 2)); s.left = r.left - 13 - w + "px"; s.top = y + "px"; s.setProperty("--fl", r.top + r.height / 2 - y - 7.5 + "px"); }
+    else { const x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)); s.left = x + "px"; s.top = r.bottom + 13 + "px"; s.setProperty("--fl", x + w - r.left - r.width / 2 - 7.5 + "px"); }
+  }
+  function invMontre() {
+    let vu = 0, joue = null; try { vu = +localStorage.getItem("ef-invite") || 0; joue = localStorage.getItem("ef-jeu-rec") || localStorage.getItem("ef-jeu-vus"); } catch (_) {}
+    INV.faite = true; if (joue || Date.now() - vu < 6048e5) return;
+    try { localStorage.setItem("ef-invite", Date.now()); } catch (_) {}
+    const l = L0(), t = (id, x) => { document.getElementById(id).textContent = x; };
+    document.getElementById("inv-art").innerHTML = monSvg(MONS.find(m => m.k === "lincoln"), false);
+    invEl.hidden = false; INV.reste = 2;
+    t("inv-t", l ? "Fancy a game?" : "Envie de jouer ?"); t("inv-p", l ? "Three games to test what you have just seen." : "Trois jeux pour tester ce que vous venez de voir."); t("inv-go", l ? "See the games" : "Voir les jeux"); document.getElementById("inv-x").setAttribute("aria-label", l ? "Close" : "Fermer");
+    invPlace();
+  }
+  function invFerme(net) { if (invEl.hidden) return; if (net) { invEl.hidden = true; return; } invEl.classList.add("part"); setTimeout(() => { invEl.hidden = true; }, 200); }
+  document.getElementById("inv-x").addEventListener("click", () => invFerme());
+  document.getElementById("inv-go").addEventListener("click", () => { const on = S.playing; jOuvre(); INV.reprend = on; });
+  document.getElementById("map").addEventListener("pointerdown", () => invFerme());
+  window.addEventListener("resize", invPlace);
 
   function stopPlay() {
     camStop();
@@ -4114,6 +4231,7 @@
   const backdrop = document.getElementById("backdrop");
   function closeModals() { backdrop.hidden = true; document.querySelectorAll(".modal-sheet").forEach(m => (m.hidden = true)); if (S.pendingStart) { S.pendingStart = false; begin(); } }
   function openModal(id) {
+    invFerme(true);
     closeModals(); backdrop.hidden = false; document.getElementById(id).hidden = false;
     if (id === "modal-sommaire") renderSommaire();
     if (id === "modal-share") renderPoster();
@@ -4322,6 +4440,7 @@
   window.addEventListener("keydown", (e) => {
     if (S.hold) return;
     if (!document.getElementById("modal-news").hidden && e.key !== "Escape") return;
+    if (e.key === "Escape" && !invEl.hidden) { invFerme(); return; }
     if (e.key === "Escape") closeModals();
     else if (e.code === "Space" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { e.preventDefault(); if (S.playing) stopPlay(); else startPlay(); }
     else if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) sonBascule();
@@ -4329,6 +4448,59 @@
     else if (e.key === "ArrowLeft") { stopPlay(); renderEra(S.idx - 1, true); }
   });
 
+  /* ---------- sons du quiz (V33) : lyre, cloche de bronze, tambour, calculés sur l'appareil, aucun fichier ---------- */
+  const jBuf = {}, jHz = (n) => 293.66 * 2 ** ((Math.floor(n / 5) * 12 + [0, 2, 4, 7, 9][((n % 5) + 5) % 5]) / 12); /* n : degré d'une gamme de cinq notes sur ré */
+  function jTampon(cle, s, f) {
+    if (jBuf[cle]) return jBuf[cle];
+    const sr = son.ctx.sampleRate, n = Math.round(s * sr), b = son.ctx.createBuffer(1, n, sr), d = b.getChannelData(0); let g = 7;
+    f(d, sr, () => (g = (g * 16807) % 2147483647) / 1073741823.5 - 1); let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(d[i]));
+    const q = Math.round(0.03 * sr); for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / q) / (m || 1);
+    return jBuf[cle] = b;
+  }
+  /* corde pincée ; « sourd » = corde étouffée */
+  const jCorde = (hz, sourd) => jTampon("c" + hz.toFixed(1) + (sourd ? "s" : ""), sourd ? 0.7 : 2.6, (d, sr, al) => {
+    const T = sr / hz - 0.5, N = Math.floor(T), fr = T - N, L1 = new Float32Array(N + 1), e = new Float32Array(N + 1); let lp = 0;
+    for (let i = 0; i <= N; i++) { lp += (al() - lp) * (sourd ? 0.22 : 0.42); e[i] = lp; }
+    const pc = Math.max(1, Math.round(N * 0.17)); let my = 0; for (let i = 0; i <= N; i++) { L1[i] = e[i] - e[(i + N + 1 - pc) % (N + 1)]; my += L1[i] / (N + 1); }
+    for (let i = 0; i <= N; i++) L1[i] -= my;
+    const g = 10 ** (-3 / (hz * (sourd ? 0.35 : 2.9))); let k = 0, av = 0;
+    for (let i = 0; i < d.length; i++) { const a = L1[k], b = L1[(k + 1) % (N + 1)], x = a + (b - a) * (1 - fr); d[i] = x; L1[k] = g * 0.5 * (x + av); av = x; k = (k + 1) % (N + 1); }
+  });
+  const jCloche = (hz) => jTampon("b" + hz.toFixed(1), 3, (d, sr) => {
+    for (const [r, a, t] of [[0.5, 0.25, 1.1], [1, 1, 0.95], [1.19, 0.3, 0.6], [2, 0.5, 0.55], [2.74, 0.28, 0.32], [3.76, 0.16, 0.2], [5.4, 0.08, 0.1]]) if (hz * r < sr * 0.4)
+      for (let i = 0; i < d.length; i++) d[i] += a * Math.sin(6.28318 * hz * r * i / sr) * Math.exp(-i / sr / t) * Math.min(1, i / sr / 0.003);
+  });
+  const jTambour = () => jTampon("t", 0.7, (d, sr, al) => { let p = 0, lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; p += 6.28318 * (92 + 85 * Math.exp(-t / 0.035)) / sr; lp += (al() - lp) * 0.12; d[i] = (Math.sin(p) + 0.45 * Math.sin(2.1 * p)) * Math.exp(-t / 0.15) + lp * 1.3 * Math.exp(-t / 0.02); } });
+  const jBois = () => jTampon("w", 0.12, (d, sr, al) => { for (let i = 0; i < d.length; i++) { const t = i / sr; d[i] = Math.sin(6.28318 * 1180 * t) * Math.exp(-t / 0.013) + 0.6 * Math.sin(6.28318 * 640 * t) * Math.exp(-t / 0.02) + 0.25 * al() * Math.exp(-t / 0.003); } });
+  /* souffle qui accompagne le mouvement de la carte */
+  const jAir = () => jTampon("a", 1, (d, sr, al) => { let b = 0, l = 0; for (let i = 0; i < d.length; i++) { const t = i / d.length, w = 2 * Math.sin(3.1416 * (380 + 900 * Math.sin(3.1416 * t)) / sr), x = al(); l += w * b; b += w * (x - l - 0.9 * b); d[i] = b * Math.sin(3.1416 * t) ** 2; } });
+  function jSalle() { /* léger écho de salle de pierre */
+    if (son.salle) return son.salle;
+    const c = son.salle = son.ctx.createConvolver(), sr = son.ctx.sampleRate, n = Math.round(1.5 * sr), b = son.ctx.createBuffer(2, n, sr);
+    for (let v = 0; v < 2; v++) { const d = b.getChannelData(v); let g = 11 + v * 90, lp = 0; for (let i = 0; i < n; i++) { g = (g * 16807) % 2147483647; lp += (g / 1073741823.5 - 1 - lp) * 0.35; d[i] = lp * Math.exp(-i / sr / 0.3); } }
+    c.buffer = b; const g = son.ctx.createGain(); g.gain.value = 0.3; c.connect(g); g.connect(son.busQ); return c;
+  }
+  function jNote(b, t, v, ecart = 0) {
+    const c = son.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); let f = g;
+    if (ecart && c.createStereoPanner) { f = c.createStereoPanner(); f.pan.value = ecart; g.connect(f); }
+    f.connect(son.busQ); f.connect(jSalle()); s.start(c.currentTime + 0.01 + t);
+  }
+  const jSuiteNotes = (l, pas, v, t = 0) => l.forEach((n, i) => jNote(jCorde(jHz(n)), t + i * pas, v, -0.3 + 0.6 * i / Math.max(1, l.length - 1)));
+  const JSON_Q = {
+    entree: (_, t) => { jNote(jTambour(), t, 0.75); jSuiteNotes([-5, -2, 0, 2, 5], 0.11, 0.42, t + 0.12); jNote(jCloche(jHz(10)), t + 0.72, 0.16); },
+    sortie: (_, t) => jSuiteNotes([5, 2, 0], 0.1, 0.34, t),
+    touche: (_, t) => jNote(jBois(), t, 0.3),
+    depart: (_, t) => { jNote(jTambour(), t, 0.6); jSuiteNotes([0, 5], 0.13, 0.4, t + 0.1); },
+    question: (i, t) => jNote(jCorde(jHz(-4 + i)), t, 0.36), /* monte d'un degré à chaque question */
+    pose: (_, t) => jNote(jBois(), t, 0.42),
+    assise: (_, t) => jNote(jBois(), t, 0.1), /* une rangée de pierres posée */
+    bon: (k, t) => { k = Math.min(k, 5); jSuiteNotes([k, k + 2, k + 4], 0.085, 0.42, t); jNote(jCloche(jHz(k + 5)), t + 0.17, 0.2); }, /* k : bonnes réponses d'affilée */
+    presque: (_, t) => jSuiteNotes([2, 3], 0.13, 0.4, t),
+    faux: (_, t) => { jNote(jTambour(), t, 0.7); jNote(jCorde(174.61, true), t + 0.03, 0.55); jNote(jCorde(164.81, true), t + 0.2, 0.55); },
+    carte: (_, t) => jNote(jAir(), t, 0.16),
+    fin: (p, t) => { const l = p >= 0.9 ? [0, 2, 4, 5, 7, 10] : p >= 0.6 ? [0, 2, 4, 5] : p >= 0.35 ? [0, 2, 3] : [2, 1, 0]; jNote(jTambour(), t, 0.7); jSuiteNotes(l, 0.12, 0.42, t + 0.1); if (p >= 0.6) [0, 2, 5].forEach(n => jNote(jCorde(jHz(n)), t + 0.25 + l.length * 0.12, 0.3)); },
+    record: (_, t) => [5, 7, 9, 10].forEach((n, i) => jNote(jCloche(jHz(n)), t + i * 0.15, 0.2)),
+  };
   /* ===== V30 : PAGE DE JEU ===== questions tirées des textes de l'atlas ; 1942 n'y figure pas */
   /* [étape, question fr, en, réponses fr (la bonne en premier), en (null = identiques), explication fr, en] */
   const JQUIZ = [
@@ -4400,9 +4572,10 @@
     [1840, -35.27, 174.08, "Waitangi", "Waitangi", "Traité de 1840 avec des chefs maoris", "Treaty of 1840 with Māori chiefs", 1], [1867, 45.42, -75.7, "Ottawa", "Ottawa", "Le Parlement du Canada", "The Parliament of Canada", 1],
   ];
   const JX = {
-    btn: ["Quiz", "Quiz"], ret: ["Retour à l’atlas", "Back to the atlas"], t: ["Le jeu de l’atlas", "The atlas game"], s: ["Trois façons de tester ce que vous avez vu sur la carte.", "Three ways to test what you have seen on the map."],
+    btn: ["Quiz", "Quiz"], ret: ["Retour à l’atlas", "Back to the atlas"], t: ["Le jeu de l’atlas", "The atlas game"], s: ["Choisissez votre mode de jeu.", "Choose your game mode."], go: ["Jouer", "Play"], aut: ["Changer de mode", "Try another mode"],
     q: ["Le quiz", "The quiz"], qd: ["10 questions : dates, monuments et paroles célèbres.", "10 questions: dates, monuments and famous words."], f: ["La frise", "The timeline"], fd: ["Placez 12 événements dans l’ordre, avec 3 erreurs permises.", "Put 12 events in order, with 3 mistakes allowed."], c: ["Sur la carte", "On the map"], cd: ["Trouvez 5 lieux historiques sur une carte sans noms.", "Find 5 historic places on a map without names."],
-    rec: ["Record", "Best"], neuf: ["Pas encore joué", "Not played yet"], menu: ["Tous les jeux", "All games"], next: ["Question suivante", "Next question"], nextL: ["Lieu suivant", "Next place"], res: ["Voir le résultat", "See the result"], ok: ["Bonne réponse", "Correct"], ko: ["Raté", "Not quite"], vise: ["Bien visé", "Well aimed"], loin: ["Pas loin", "Not far"], gag: ["Frise terminée", "Timeline complete"], per: ["Trois erreurs, la partie s’arrête", "Three mistakes, game over"],
+    m: ["Les monuments", "The monuments"], md: ["Reconnaissez 8 monuments avant la fin du chantier.", "Name 8 monuments before they are fully built."], mq: ["Quel monument se construit ?", "Which monument is being built?"], nextM: ["Monument suivant", "Next monument"],
+    rec: ["Record", "Best"], neuf: ["Pas encore joué", "Not played yet"], menu: ["Tous les modes", "All modes"], next: ["Question suivante", "Next question"], nextL: ["Lieu suivant", "Next place"], res: ["Voir le résultat", "See the result"], ok: ["Bonne réponse", "Correct"], ko: ["Raté", "Not quite"], vise: ["Bien visé", "Well aimed"], loin: ["Pas loin", "Not far"], gag: ["Frise terminée", "Timeline complete"], per: ["Trois erreurs, la partie s’arrête", "Three mistakes, game over"],
     qui: ["Qui a dit cela ?", "Who said this?"], mon: ["Quel est ce monument ?", "Which monument is this?"], fig: ["Qui est ce personnage ?", "Who is this figure?"], pl: ["Où placer cet événement ?", "Where does this event go?"], ici: ["Placer ici", "Place here"], err: ["Erreurs", "Mistakes"], tap: ["Touchez la carte pour poser votre repère.", "Tap the map to drop your pin."], val: ["Valider", "Confirm"],
     re: ["Rejouer", "Play again"], sh: ["Partager mon score", "Share my score"], cop: ["Score copié", "Score copied"], nr: ["Nouveau record !", "New best score!"], rev: ["À revoir dans l’atlas", "See these again in the atlas"], fin: ["Tester vos connaissances", "Test your knowledge"], pts: ["points", "points"], carteEn: ["La carte en", "The map in"],
   };
@@ -4428,7 +4601,7 @@
     vus[nom] = [...v.filter(k => !pris.some(x => cle(x) === k)), ...pris.map(cle)].slice(-Math.max(0, liste.length - n)); jEcrit("ef-jeu-vus", vus);
     return jHaz(pris);
   }
-  const jMax = { q: 10, f: 12, c: 500 }, jRec = () => jLit("ef-jeu-rec", {});
+  const jMax = { q: 10, f: 12, c: 500, m: 800 }, jModes = ["q", "m", "f", "c"], jRec = () => jLit("ef-jeu-rec", {});
   let jPartie = null, jMap = null, jVue = null;
   const jIco = {
     q: '<path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-.9.5-1.5 1.1-1.5 2.2M12 17.4v.1"/><circle cx="12" cy="12" r="9.2"/>',
@@ -4436,10 +4609,25 @@
     c: '<path d="M12 21s6.6-6 6.6-11a6.6 6.6 0 1 0-13.2 0c0 5 6.6 11 6.6 11z"/><circle cx="12" cy="10" r="2.3"/>',
   };
   const jSvg = (p, t = 24) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  /* un son du quiz ; si le navigateur attend encore un geste, il est abandonné plutôt que joué en retard */
+  function jSon(n, x, d = 0) {
+    if (!son.fx || document.hidden) return; if (!son.ctx) sonDemarre(); if (!son.ctx) return;
+    const t = performance.now(), f = () => { if (son.fx && !document.hidden && performance.now() - t < 500) JSON_Q[n](x, d); };
+    if (son.ctx.state === "running") f(); else son.ctx.resume().then(f).catch(() => {});
+  }
+  /* les notes sont calculées d'avance, une par une, pour que les réponses sonnent sans attente */
+  function jPrepare() {
+    const l = [jBois, jAir, () => jCorde(174.61, true), () => jCorde(164.81, true)]; for (let n = -4; n < 11; n++) l.push(() => jCorde(jHz(n))); for (let n = 5; n < 11; n++) l.push(() => jCloche(jHz(n)));
+    const pas = () => { if (!S.jeu || !son.fx || !son.ctx || !l.length) return; l.shift()(); setTimeout(pas, 40); }; setTimeout(pas, 1400);
+  }
+  function jSonBouton() { const b = document.getElementById("jeu-son"), l = L0(), t = son.fx ? (l ? "Mute sound" : "Couper le son") : (l ? "Turn sound on" : "Activer le son"); b.classList.toggle("coupe", !son.fx); b.title = t; b.setAttribute("aria-label", t); }
+  /* ici, « activer » remet les bruitages, dont font partie les sons du quiz ; « couper » coupe tout, comme dans l'atlas */
+  function jSonBascule() { if (son.fx) sonRegle(false, false); else { sonRegle(son.on ? son.mus : son.choix.includes("m"), true); jSon("touche", 0, 0.28); } }
+  const jSerie = (r) => { let n = 0; while (n < r.length && r[r.length - 1 - n]) n++; return Math.max(0, n - 1); };
   function jMontre(html, vue) {
     if (jMap) { jMap.remove(); jMap = null; } jScene = null;
-    jVue = vue; jeu.className = "v-" + vue + (vue === "q" || vue === "c" ? " duo" : ""); jv.innerHTML = html; jeu.scrollTop = 0; jv.classList.remove("in"); void jv.offsetWidth; jv.classList.add("in");
-    document.getElementById("jeu-menu").hidden = vue === "menu"; document.getElementById("jeu-menu").textContent = jx("menu"); document.getElementById("txJeuR").textContent = jx("ret");
+    jVue = vue; jeu.className = "v-" + vue + ("qcm".includes(vue) ? " duo" : ""); jv.innerHTML = html; jeu.scrollTop = 0; jv.classList.remove("in"); void jv.offsetWidth; jv.classList.add("in");
+    document.getElementById("jeu-menu").hidden = vue === "menu"; document.getElementById("jeu-menu").textContent = jx("menu"); document.getElementById("jeu-nom").textContent = jPartie && vue !== "fin" ? jx(jPartie.k) : ""; document.getElementById("txJeuR").textContent = jx("ret");
     const h = jv.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
   /* petite carte gravée : terres et frontières de la date, sans aucun nom ; « or » = État doré */
@@ -4491,14 +4679,22 @@
   }
 
   function jMenu() {
-    jPartie = null; const r = jRec(), dessin = (k) => monSvg(MONS.find(m => m.k === k), false);
-    const art = { q: `<span class="j-ombre">${dessin("lincoln")}</span><span class="j-bul">?</span>`, f: ["notredame", "liberte"].map(dessin).join(""), c: `<canvas></canvas><span class="j-ep"><i></i></span>` };
-    jMontre(`<h2 class="j-gt">${jx("t")}</h2><p class="j-gs">${jx("s")}</p><div class="j-menu">` + ["q", "f", "c"].map(k => `<button type="button" class="j-jeu" data-jeu="${k}"><span class="j-art a-${k}" aria-hidden="true">${art[k]}</span><span class="j-des"><b>${jx(k)}</b><span>${jx(k + "d")}</span><i>${r[k] === undefined ? jx("neuf") : `${jx("rec")}${L0() ? ":" : " :"} ${r[k]}/${jMax[k]}`}</i></span></button>`).join("") + "</div>", "menu");
-    const a = jv.querySelector(".a-c"), s = jScene = { el: a };
-    const pose = () => { if (jScene !== s || !a.clientWidth) return; jGrave(a.firstChild, null, jCam({ ...jCadre([[36, 0], [47, 20]], a.clientWidth, a.clientHeight, 0.9), x: WX(12.5), y: WY(41.9), ay: 0.56 }, a.clientWidth, a.clientHeight)); if (!S.geoVer) setTimeout(pose, 400); };
+    jPartie = null;
+    jMontre(`<h2 class="j-gt">${jx("t")}</h2><p class="j-gs">${jx("s")}</p><div class="j-menu">` + jModes.map(k => jMode(k)).join("") + "</div>", "menu"); jArtCarte();
+  }
+  /* carte d'un mode : grande au menu, petite (sans description) au résultat */
+  function jMode(k, petit) {
+    const r = jRec(), g = (c, m) => `<span class="${c}">${monSvg(MONS.find(x => x.k === m), false)}</span>`, d = (x, y) => `<u style="left:${x}%">${jAn(y)}</u>`;
+    const art = { m: `<span class="ech"></span>` + g("g1", "florence"), q: g("g1", "cesar") + g("g3", "washington") + g("g2", "lincoln") + `<span class="j-bul">?</span>`, f: `<span class="tr"></span>` + g("g1", "parthenon") + g("g3", "liberte") + g("g2", "notredame") + d(19, -438) + `<u style="left:52%">?</u>` + d(83, 1886), c: `<canvas></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24 33L50 56" fill="none" stroke="#1a1712" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span class="j-ep moi"><i></i></span><span class="j-ep but"><i></i></span>` };
+    const rec = `<i>${r[k] === undefined ? jx("neuf") : `${jx("rec")}${L0() ? ":" : " :"} ${r[k]}/${jMax[k]}`}</i>`;
+    return `<button type="button" class="j-md" data-jeu="${k}"><span class="j-art a-${k}" aria-hidden="true">${art[k]}</span><span class="j-des"><b>${jx(k)}</b>${petit ? rec : `<span>${jx(k + "d")}</span><span class="j-ba">${rec}<em>${jx("go")}</em></span>`}</span></button>`;
+  }
+  function jArtCarte() {
+    const a = jv.querySelector(".a-c"); if (!a) return; const s = jScene = { el: a };
+    const pose = () => { if (jScene !== s || !a.clientWidth) return; jGrave(a.firstChild, null, jCam({ ...jCadre([[36, -4], [50, 24]], a.clientWidth, a.clientHeight, 0.85), x: WX(12.5), y: WY(41.9), ay: 0.56 }, a.clientWidth, a.clientHeight)); if (!S.geoVer) setTimeout(pose, 400); };
     new ResizeObserver((_, ob) => { if (jScene !== s) ob.disconnect(); else pose(); }).observe(a);
   }
-  function jLance(k) { if (k === "q") jQuiz(); else if (k === "f") jFrise(); else jCarte(); }
+  function jLance(k) { jSon("depart"); if (k === "q") jQuiz(); else if (k === "f") jFrise(); else if (k === "m") jMonuments(); else jCarte(); }
   const jBarre = (i, n, txt, res = []) => `<div class="j-av"><div class="j-seg">${Array.from({ length: n }, (_, k) => `<i class="${k < res.length ? (res[k] ? "ok" : "ko") : k === i ? "on" : ""}"></i>`).join("")}</div><span>${txt}</span></div>`;
 
   /* ---------- quiz ---------- */
@@ -4515,16 +4711,22 @@
     jPartie = { k: "q", L: jHaz(L), i: 0, s: 0, rate: [], res: [] }; jQuestion();
   }
   function jQuestion() {
+    if (jPartie.i) jSon("question", jPartie.i);
     const P = jPartie, l = L0(), Q = P.L[P.i], ord = jHaz([0, 1, 2, 3]), sc = SCENES[jEtape(Q.yr)], date = !Q.svg && !Q.rep.some(r => r[0] === String(Q.yr));
     jMontre(jBarre(P.i, 10, `${P.i + 1}/10`, P.res) + `<div class="j-stage ${Q.cit ? "parole" : Q.svg ? "objet" : "lieu"}"><canvas aria-hidden="true"></canvas>` + (date ? `<span class="j-an">${jx("carteEn")} ${jAn(Q.yr)}</span>` : "") + (Q.svg ? `<div class="j-obj">${Q.svg}</div>` : "") + (Q.cit ? `<div class="j-bul">${bulQ(Q.cit[l], l)}</div>` : "")
       + `</div><h2 class="j-q">${Q.q[l]}</h2><div class="j-bas"><div class="j-rep">${ord.map(o => `<button type="button" data-o="${o}">${Q.rep[o][l]}</button>`).join("")}</div><div class="j-ex" aria-live="polite" hidden></div></div>`, "q");
     jStage(sc, Q.ou);
-    const B = [...jv.querySelectorAll(".j-rep button")];
+    jReponses((bon) => { if (bon) P.s++; else P.rate.push([Q.yr, Q.t, Q.juste && Q.rep[0]]); if (!Q.svg) jSon("carte", 0, 0.05); }, Q.ex[l], P.i === 9 ? "res" : "next", () => { if (++P.i < 10) jQuestion(); else jFin(); });
+  }
+  /* quatre réponses, la bonne porte data-o="0" ; quiz et monuments */
+  function jReponses(note, txt, cle, suite) {
+    const B = [...jv.querySelectorAll(".j-rep button")], P = jPartie;
     B.forEach(b => b.addEventListener("click", () => {
-      const bon = b.dataset.o === "0", y = B.map(x => x.getBoundingClientRect().top); P.res.push(bon); if (bon) P.s++; else P.rate.push([Q.yr, Q.t, Q.juste && Q.rep[0]]);
+      const bon = b.dataset.o === "0", y = B.map(x => x.getBoundingClientRect().top); P.res.push(bon);
+      jSon(bon ? "bon" : "faux", jSerie(P.res)); note(bon);
       B.forEach(x => { x.disabled = true; const k = x.dataset.o === "0" ? "bon" : x === b ? "faux" : "non"; x.classList.add(k); if (k !== "non") x.insertAdjacentHTML("beforeend", jSvg(k === "bon" ? '<path d="M5 12.5l4.6 4.6L19 7.5"/>' : '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', 22)); });
       const seg = jv.querySelector(".j-seg .on"); if (seg) seg.className = bon ? "ok" : "ko";
-      jSuite(bon, Q.ex[l], P.i === 9 ? "res" : "next", () => { if (++P.i < 10) jQuestion(); else jFin(); });
+      jSuite(bon, txt, cle, suite);
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) B.forEach((x, i) => { const d = y[i] - x.getBoundingClientRect().top; if (x.offsetHeight && Math.abs(d) > 1) x.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(0.2,0.8,0.2,1)" }); });
       jRevele();
     }));
@@ -4533,6 +4735,49 @@
     const e = jv.querySelector(".j-ex"); e.hidden = false; e.className = "j-ex " + (bon ? "bon" : "faux");
     e.innerHTML = `<div><b>${jx(titre || (bon ? "ok" : "ko"))}</b><p>${txt}</p></div><button type="button" class="j-or">${jx(cle)}</button>`;
     const b = e.querySelector("button"), t = performance.now(); b.addEventListener("click", () => { if (performance.now() - t > 250) f(); }); b.focus({ preventScroll: true }); e.scrollIntoView({ block: "nearest" });
+  }
+
+  /* ---------- monuments (V39) : le dessin monte assise par assise, les points baissent en même temps ---------- */
+  /* familles d'allure proche : deux des trois mauvaises réponses en viennent, pour que la base du monument ne suffise pas */
+  const JFAM = ["sophie saintjean aix florence saintpierre pantheon capitole exposition", "notredame cologne sagrada westminster ottawa basile pise", "parthenon celsus maisonblanche brandebourg arc colisee pantheon capitole", "versailles independence maisonblanche exposition habitation westminster ottawa", "pontgard harbour lucerne colisee", "stonehenge cnossos habitation liberte pise"].map(x => x.split(" "));
+  const JDUREE = 15000, JPLEIN = 100, JBAS = 40; /* 40 points une fois fini : répondre au hasard tout de suite rapporte moins en moyenne */
+  function jMonuments() {
+    const bats = MONS.filter((m, i) => MONS.findIndex(x => x.k === m.k) === i && !MON_FIG.has(m.k) && !MON_NAV.has(m.k));
+    jPartie = { k: "m", i: 0, s: 0, rate: [], res: [], L: jTire("ch", bats, 8, m => m.k).map(m => {
+      const pr = jHaz(bats.filter(x => x !== m && JFAM.some(f => f.includes(m.k) && f.includes(x.k)))).slice(0, 2);
+      return { m, rep: [m, ...pr, ...jHaz(bats.filter(x => x !== m && !pr.includes(x))).slice(0, 3 - pr.length)] };
+    }) }; jChantier();
+  }
+  /* prépare le dessin : renvoie la fonction qui le montre construit à t (0 à 1) */
+  function jEchaf(svg) {
+    const ns = "http://www.w3.org/2000/svg", g = svg.querySelector(":scope > g"), w = document.createElementNS(ns, "g"), cp = document.createElementNS(ns, "clipPath"), cl = document.createElementNS(ns, "path"), e = document.createElementNS(ns, "path");
+    g.before(w); w.appendChild(g); const b = w.getBBox(), x0 = b.x - 3, W = b.width + 6, y0 = b.y - 2, H = b.height + 6, nc = Math.max(6, Math.round(W / 13)), nr = Math.max(12, Math.round(H / 7)), dec = Array.from({ length: nc }, () => Math.random() * 1.8);
+    let d = ""; const c = Math.max(3, Math.round(W / 20)); for (let i = 0; i <= c; i++) d += `M${(x0 + W * i / c).toFixed(1)} ${y0 + H - 4}V${y0}`; for (let y = y0 + H - 16; y > y0; y -= 15) d += `M${x0 - 3} ${y.toFixed(1)}h${W + 6}`;
+    e.setAttribute("d", d); e.setAttribute("class", "j-echaf"); w.before(e); cp.id = "j-clip"; cp.appendChild(cl); svg.prepend(cp); w.setAttribute("clip-path", "url(#j-clip)");
+    return (t) => {
+      if (t >= 1) { w.removeAttribute("clip-path"); e.classList.add("fini"); return nr; }
+      const n = t * (nr + 1.8); let p = ""; for (let i = 0; i < nc; i++) { const h = Math.max(0, Math.min(nr, Math.floor(n - dec[i]))) * H / nr; if (h) p += `M${(x0 + W * i / nc).toFixed(2)} ${y0 + H}v${(-h).toFixed(2)}h${(W / nc + 0.05).toFixed(2)}v${h.toFixed(2)}z`; }
+      cl.setAttribute("d", p || "M0 0"); return Math.floor(n);
+    };
+  }
+  function jChantier() {
+    if (jPartie.i) jSon("question", jPartie.i);
+    const P = jPartie, l = L0(), { m, rep } = P.L[P.i], pts = (n) => `${n} ${jx("pts")}`;
+    jMontre(jBarre(P.i, 8, pts(P.s), P.res) + `<div class="j-stage objet chantier"><canvas aria-hidden="true"></canvas><div class="j-obj">${monSvg(m, false)}</div><span class="j-an">${pts(JPLEIN)}</span></div><h2 class="j-q">${jx("mq")}</h2><div class="j-bas"><div class="j-rep">${jHaz([0, 1, 2, 3]).map(o => `<button type="button" data-o="${o}">${l ? rep[o].ne : rep[o].nf}</button>`).join("")}</div><div class="j-ex" aria-live="polite" hidden></div></div>`, "m");
+    jStage(SCENES[jEtape(m.yr)], [[m.la, m.lo]]);
+    const s = jScene, pose = jEchaf(s.obj), puce = jv.querySelector(".j-an"); let t = 0, av = 0, rang = 0, vaut = JPLEIN, fait = false; pose(0);
+    const pas = (n) => {
+      if (jScene !== s) return; const dt = av ? Math.min(100, n - av) : 0; av = n;
+      if (S.jeu && !document.hidden) {
+        t = Math.min(1, t + dt / (fait ? 700 : JDUREE)); const r = pose(t);
+        if (!fait) { if (r > rang) { rang = r; jSon("assise"); } const v = JPLEIN - 5 * Math.round((JPLEIN - JBAS) * t / 5); if (v !== vaut) { vaut = v; puce.textContent = pts(v); } }
+      }
+      if (t < 1) requestAnimationFrame(pas);
+    }; requestAnimationFrame(pas);
+    jReponses((bon) => {
+      fait = true; const p = bon ? vaut : 0; P.s += p; if (!bon) P.rate.push([m.yr, [m.nf, m.ne]]);
+      puce.textContent = p ? "+" + pts(p) : l ? "0 points" : "0 point"; puce.classList.toggle("zero", !p); jv.querySelector(".j-av span").textContent = pts(P.s);
+    }, l ? `${m.ne}, ${m.we.replace(/\.$/, "")}. ${m.de}` : `${m.nf}, ${m.wf.replace(/\.$/, "")}. ${m.df}`, P.i === 7 ? "res" : "nextM", () => { if (++P.i < 8) jChantier(); else jFin(); });
   }
 
   /* ---------- frise ---------- */
@@ -4548,7 +4793,7 @@
     jv.querySelectorAll(".j-trou").forEach(b => b.addEventListener("click", () => {
       const k = +b.dataset.k, juste = P.pos.filter(e => e[0] < E[0]).length, ok = k === juste;
       P.pos.splice(juste, 0, E); P.res.push(ok); if (ok) P.s++; else { P.err++; P.rate.push([E[1], [E[2], E[3]]]); }
-      P.i++; jCarteFrise(E, ok);
+      jSon("pose"); jSon(ok ? "bon" : "faux", jSerie(P.res), 0.09); P.i++; jCarteFrise(E, ok);
     }));
   }
 
@@ -4558,16 +4803,18 @@
     jPartie = { k: "c", L: [...jTire("e", JLIEUX.filter(x => !x[7]), 3, x => x[3]), ...jTire("w", JLIEUX.filter(x => x[7]), 2, x => x[3])], i: 0, s: 0, rate: [], res: [] }; jLieu();
   }
   function jLieu() {
+    if (jPartie.i) jSon("question", jPartie.i * 2);
     const P = jPartie, l = L0(), E = P.L[P.i], but = [E[1], E[2]]; let mk = null;
     jMontre(jBarre(P.i, 5, `${P.s} ${jx("pts")}`, P.res) + `<div id="j-map"></div><div class="j-q"><h2>${E[3 + l]}</h2><p>${E[5 + l]}</p></div><div class="j-bas"><div class="j-ex" aria-live="polite"><p>${jx("tap")}</p><button type="button" class="j-or" disabled>${jx("val")}</button></div></div>`, "c");
     jMap = L.map("j-map", { zoomControl: false, attributionControl: false, minZoom: 1, maxZoom: 7, maxBounds: [[-75, -180], [84, 180]], maxBoundsViscosity: 0.8 });
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}", { noWrap: true, bounds: [[-85, -179.9], [85, 179.9]], maxZoom: 7 }).addTo(jMap);
     if (E[7]) jMap.fitBounds([[-48, -128], [62, 178]]); else jMap.fitBounds([[30, -11], [60, 42]]);
     const pin = (c) => L.divIcon({ className: "j-pin " + c, iconSize: [22, 22], iconAnchor: [11, 11] }), bt = jv.querySelector(".j-ex button");
-    jMap.on("click", (e) => { if (bt.dataset.fait) return; if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng, { icon: pin("moi"), interactive: false }).addTo(jMap); bt.disabled = false; });
+    jMap.on("click", (e) => { if (bt.dataset.fait) return; jSon("pose"); if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng, { icon: pin("moi"), interactive: false }).addTo(jMap); bt.disabled = false; });
     bt.addEventListener("click", () => {
       if (!mk || bt.dataset.fait) return; bt.dataset.fait = 1;
       const km = jMap.distance(mk.getLatLng(), but) / 1000, p = km < (E[7] ? 120 : 50) ? 100 : Math.round(100 * Math.exp(-km / (E[7] ? 1500 : 600))); P.s += p; P.res.push(p >= 60); jv.querySelector(".j-seg .on").className = p >= 60 ? "ok" : "ko"; jv.querySelector(".j-av span").textContent = P.s + " " + jx("pts"); if (p < 60) P.rate.push([E[0], [E[3], E[4]]]);
+      jSon(p >= 60 ? "bon" : p >= 25 ? "presque" : "faux", jSerie(P.res)); jSon("carte");
       L.polyline([mk.getLatLng(), but], { color: "#f0d28c", weight: 3, dashArray: "2 7", interactive: false }).addTo(jMap);
       L.marker(but, { icon: pin("but"), interactive: false }).addTo(jMap).bindTooltip(E[3 + l], { permanent: true, direction: "top", offset: [0, -10], className: "j-tip" }).openTooltip();
       jSuite(p >= 60, (km < 10 ? (l ? "Right on the spot." : "En plein dans le mille.") : l ? `You were ${Math.round(km).toLocaleString("en")} km away.` : `Vous étiez à ${Math.round(km).toLocaleString("fr")} km.`) + ` <strong>+${p}</strong>`, P.i === 4 ? "res" : "nextL", () => { if (++P.i < 5) jLieu(); else jFin(); }, p >= 60 ? "vise" : p >= 25 ? "loin" : "ko");
@@ -4579,45 +4826,50 @@
   const jUrl = "https://lhumainfr-collab.github.io/europae-filius/#quiz";
   function jFin() {
     const P = jPartie, l = L0(), k = P.k, max = jMax[k], r = jRec(), neuf = P.s > (r[k] ?? 0), part = P.s / max; if (r[k] === undefined || neuf) { r[k] = P.s; jEcrit("ef-jeu-rec", r); }
+    jSon("fin", part); if (neuf) jSon("record", 0, 1.1);
     const mot = part >= 0.9 ? ["Magistral, l’histoire n’a plus de secret pour vous.", "Masterful, history holds no secrets for you."] : part >= 0.6 ? ["Belle maîtrise de l’histoire européenne.", "A fine command of European history."] : part >= 0.35 ? ["Bon début. L’atlas a encore des choses à vous montrer.", "A good start. The atlas has more to show you."] : ["Un tour dans l’atlas, et vous prendrez votre revanche.", "Take a tour of the atlas and come back for a rematch."];
     const vu = new Set(), rate = P.rate.filter(x => jEtape(x[0]) >= 0 && !vu.has(x[1][0]) && vu.add(x[1][0]));
     jMontre(`<div class="j-fin"><p class="j-nom">${jx(k)}</p><h2 class="j-sc">${P.s}<span>/${max}</span></h2>${neuf ? `<p class="j-nr">${jx("nr")}</p>` : `<p class="j-nr non">${jx("rec")}${l ? ":" : " :"} ${r[k]}/${max}</p>`}<p class="j-mot">${mot[l]}</p><div class="j-seg" aria-hidden="true">${P.res.map(x => `<i class="${x ? "ok" : "ko"}"></i>`).join("")}</div><div class="j-act"><button type="button" class="j-or" id="j-re">${jx("re")}</button><button type="button" class="j-sec" id="j-sh">${jx("sh")}</button></div></div>`
-      + (rate.length ? `<div class="j-rev"><h3 class="j-rt">${jx("rev")}</h3><div class="j-rl">${rate.map(x => `<button type="button" data-et="${jEtape(x[0])}"><b>${jAn(x[0])}</b><span>${x[1][l]}${x[2] ? `<strong>${x[2][l]}</strong>` : ""}</span></button>`).join("")}</div></div>` : ""), "fin");
+      + (rate.length ? `<div class="j-rev"><h3 class="j-rt">${jx("rev")}</h3><div class="j-rl">${rate.map(x => `<button type="button" data-et="${jEtape(x[0])}"><b>${jAn(x[0])}</b><span>${x[1][l]}${x[2] ? `<strong>${x[2][l]}</strong>` : ""}</span></button>`).join("")}</div></div>` : "") + `<div class="j-aut"><h3 class="j-rt">${jx("aut")}</h3><div class="j-2">${jModes.filter(x => x !== k).map(x => jMode(x, true)).join("")}</div></div>`, "fin"); jArtCarte();
     document.getElementById("j-re").addEventListener("click", () => jLance(k));
     document.getElementById("j-sh").addEventListener("click", async (e) => {
       const b = e.currentTarget, text = l ? `${P.s}/${max} at “${jx(k)}” on Europae Filius, the atlas of European civilization. Your turn!` : `${P.s}/${max} à « ${jx(k)} » sur Europae Filius, l’atlas de la civilisation européenne. À vous !`;
       if (navigator.share) { try { await navigator.share({ title: "Europae Filius", text, url: jUrl }); } catch (_) {} return; }
       try { await navigator.clipboard.writeText(text + " " + jUrl); b.textContent = jx("cop"); setTimeout(() => { b.textContent = jx("sh"); }, 1800); } catch (_) {}
     });
-    jv.querySelectorAll("[data-et]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.et; jFerme(); renderEra(i, true); }));
+    jv.querySelectorAll("[data-et]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.et; INV.reprend = false; jFerme(); renderEra(i, true); }));
   }
 
   /* ---------- ouverture, fermeture, adresse #quiz ---------- */
   function jOuvre(hist = true) {
     if (!jeu.hidden) return;
     closeModals(); if (!tutoEl.hidden) return; stopPlay();
-    S.jeu = true; jeu.hidden = false; document.getElementById("app").inert = true; gate.inert = true;
+    invFerme(true); INV.faite = true; INV.reprend = false; S.jeu = true; sonDemarre(); setTimeout(() => { if (S.jeu) { jSon("entree"); jPrepare(); } }, 60); jeu.hidden = false; document.getElementById("app").inert = true; gate.inert = true;
     if (hist && location.hash !== "#quiz") history.pushState({ jeu: 1 }, "", "#quiz");
     if (jVue === null || jVue === "menu") jMenu(); else if (jMap) jMap.invalidateSize();
   }
+  /* la musique de l'étape revient une fois le son de sortie posé ; rien avant « Commencer » */
+  function jRetour() { setTimeout(() => { if (!S.jeu) sonDemarre(); }, 450); }
   function jFerme() {
     if (jeu.hidden) return;
-    jeu.hidden = true; S.jeu = false; gate.inert = false; document.getElementById("app").inert = S.hold;
+    jeu.hidden = true; S.jeu = false; jSon("sortie"); jRetour(); gate.inert = false; document.getElementById("app").inert = S.hold;
     if (location.hash === "#quiz") history.replaceState(null, "", location.pathname + location.search);
     reqDraw(); if (!S.hold) document.getElementById("btn-jeu").focus({ preventScroll: true });
+    if (INV.reprend) { INV.reprend = false; startPlay(); }
   }
   function jTextes() {
-    document.getElementById("txJeu").textContent = jx("btn"); document.getElementById("btn-jeu-fin").textContent = jx("fin");
+    document.getElementById("txJeu").textContent = jx("btn"); jSonBouton(); document.getElementById("btn-jeu-fin").textContent = jx("fin");
     const b = document.getElementById("btn-jeu"); b.title = jx("t"); b.setAttribute("aria-label", jx("t"));
   }
   document.body.appendChild(jeu);
   document.getElementById("btn-jeu").addEventListener("click", () => jOuvre());
   document.getElementById("btn-jeu-fin").addEventListener("click", () => jOuvre());
   document.getElementById("jeu-x").addEventListener("click", jFerme);
-  document.getElementById("jeu-menu").addEventListener("click", jMenu);
+  document.getElementById("jeu-menu").addEventListener("click", () => { jSon("touche"); jMenu(); });
+  document.getElementById("jeu-son").addEventListener("click", jSonBascule);
   jv.addEventListener("click", (e) => { const b = e.target.closest("[data-jeu]"); if (b) jLance(b.dataset.jeu); });
   window.addEventListener("popstate", () => { if (location.hash === "#quiz") jOuvre(false); else jFerme(); });
-  window.addEventListener("keydown", (e) => { if (jeu.hidden) return; e.stopImmediatePropagation(); if (e.key === "Escape") jFerme(); }, true);
+  window.addEventListener("keydown", (e) => { if (jeu.hidden) return; e.stopImmediatePropagation(); if (e.key === "Escape") jFerme(); else if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey) jSonBascule(); }, true);
   if (location.hash === "#quiz") setTimeout(() => jOuvre(false), 2700);
 
   if (window.innerWidth <= 820) {
