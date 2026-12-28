@@ -444,6 +444,7 @@
     .j-art { position: relative; display: block; flex: none; height: clamp(190px, 33vh, 300px); overflow: hidden; container-type: size; background: #eadfc2; color: #2a2010; }
     .j-art svg { display: block; width: auto; height: 100%; } .j-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .j-des { display: flex; flex-direction: column; flex: 1; padding: 15px 18px 18px; } .j-des > b { font-family: "EF Titre", Georgia, serif; font-size: 32px; line-height: 1.05; } .j-des > span:not(.j-ba) { margin: 5px 0 16px; font-size: 15.5px; line-height: 1.4; color: #cfc4ab; text-wrap: balance; }
+    #jeu .j-md s { text-decoration: none; }
     .j-ba { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; } .j-ba i { font-style: normal; font-size: 14.5px; font-weight: 700; color: #f0d28c; } .j-ba em { min-width: 112px; box-sizing: border-box; padding: 13px 22px; border-radius: 12px; background: #e6bf6c; color: #171510; font-style: normal; font-size: 16px; line-height: 1.2; font-weight: 800; text-align: center; transition: background 0.2s; }
     /* le quiz : des silhouettes à reconnaître */
     .a-q { background: #d9ae58; } .a-q > span { position: absolute; bottom: 5%; transform: translateX(-50%); transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1); } .a-q svg { filter: brightness(0) opacity(0.88); transition: filter 0.4s ease; }
@@ -536,7 +537,15 @@
       #jeu.v-f #jeu-vue { max-width: 1080px; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 48px; align-items: start; padding-top: 24px; } .j-tete { top: calc(var(--jt) + 24px); margin: 0; padding: 0; border: 0; } .j-ev { padding: 24px 22px; font-size: 32px; } .j-tete .j-q { font-size: 32px; margin: 24px 0 16px; } .j-tete .j-q.petit { margin: 24px 0 10px; font-size: 16px; }
       #jeu.v-fin #jeu-vue { padding-top: 40px; } .j-sc { font-size: 150px; } .j-sc span { font-size: 60px; } #jeu.v-fin #jeu-vue:has(.j-rev) { max-width: 1080px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; } .j-rev .j-rt { margin-top: 6px; font-size: 32px; }
     }
-    @media (min-width: 821px) and (max-width: 1180px) { .j-menu:not(.j-3) { grid-template-columns: 1fr 1fr; } .j-menu:not(.j-3) .j-md:nth-child(3) { grid-column: 1 / -1; } .j-menu:not(.j-3) .j-md:nth-child(3) .j-art { min-height: 260px; } .j-menu:not(.j-3) .j-des > span:not(.j-ba) { min-height: 0; } .j-aut .j-2 { grid-template-columns: 1fr; } }
+    @media (min-width: 821px) and (max-width: 1180px) { .j-menu:not(.j-3) { grid-template-columns: repeat(6, 1fr); } .j-menu:not(.j-3) .j-md { grid-column: span 2; } .j-menu:not(.j-3) .j-md:nth-child(n+4) { grid-column: span 3; } .j-menu:not(.j-3) .j-art { flex-basis: 120px; min-height: 120px; } .j-menu:not(.j-3) .j-des { padding: 14px 16px 16px; } .j-menu:not(.j-3) .j-des > span:not(.j-ba) { min-height: 0; margin-bottom: 12px; } .j-menu:not(.j-3) .j-ba .neuf { display: none; } .j-aut .j-2 { grid-template-columns: 1fr; } }
+    /* V42, téléphone : tous les modes tiennent sur un écran, l'image à gauche */
+    @media (max-width: 820px) {
+      #jeu.v-menu #jeu-vue, #jeu.v-recits #jeu-vue { min-height: calc(100% - var(--jt)); padding-bottom: calc(14px + var(--sb)); display: flex; flex-direction: column; }
+      .v-menu .j-gs, .v-recits .j-gs { margin-bottom: 12px; } .j-menu { flex: 1; gap: 8px; grid-auto-rows: minmax(88px, 1fr); max-height: 860px; }
+      #jeu .j-menu .j-md { flex-direction: row; border-radius: 14px; } .j-menu .j-art { width: 29%; max-width: 170px; height: auto; } .j-menu .j-des { min-width: 0; justify-content: center; padding: 6px 12px 7px 14px; }
+      .j-menu .j-des > b { font-size: 24px; } .j-menu .j-des > span:not(.j-ba) { margin: 3px 0 0; font-size: 14px; line-height: 1.3; text-wrap: wrap; } .j-menu .j-ba { margin: 0; position: absolute; right: 14px; top: 10px; } .j-menu .j-ba em, .j-menu .j-ba .neuf, .j-menu .j-ba s, .j-menu u { display: none; } .j-menu .j-ba i { font-size: 14px; }
+      .j-menu .a-c .j-ep i { left: -9px; top: -9px; width: 18px; height: 18px; border-width: 4px; }
+    }
     /* seuil : rejoué à chaque entrée, puisque #jeu passe de caché à visible */
     #jeu-seuil { position: fixed; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; animation: jsFin 0.01s linear 1.3s forwards; }
     #jeu-seuil::before, #jeu-seuil::after { content: ""; position: absolute; left: 0; right: 0; height: 50.2%; background: #0f0d09; animation: jsHaut 0.5s cubic-bezier(0.7,0,0.25,1) 0.78s forwards; }
@@ -4777,7 +4786,7 @@
   function jMode(k, petit) {
     const r = jRec(), g = (c, m) => `<span class="${c}">${monSvg(MONS.find(x => x.k === m), false)}</span>`, d = (x, y) => `<u style="left:${x}%">${jAn(y)}</u>`;
     const art = { y: jGrv("i", 7), m: `<span class="ech"></span>` + g("g1", "florence"), q: g("g1", "cesar") + g("g3", "washington") + g("g2", "lincoln") + `<span class="j-bul">?</span>`, f: `<span class="tr"></span>` + g("g1", "parthenon") + g("g3", "liberte") + g("g2", "notredame") + d(19, -438) + `<u style="left:52%">?</u>` + d(83, 1886), c: `<canvas></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24 33L50 56" fill="none" stroke="#1a1712" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span class="j-ep moi"><i></i></span><span class="j-ep but"><i></i></span>` };
-    const rec = `<i>${r[k] === undefined ? jx("neuf") : `${jx("rec")}${L0() ? ":" : " :"} ${r[k]}/${jMax[k]}`}</i>`;
+    const rec = r[k] === undefined ? `<i class="neuf">${jx("neuf")}</i>` : `<i><s>${jx("rec")}${L0() ? ":" : " :"} </s>${r[k]}/${jMax[k]}</i>`;
     return `<button type="button" class="j-md" data-jeu="${k}"><span class="j-art a-${k}" aria-hidden="true">${art[k]}</span><span class="j-des"><b>${jx(k)}</b>${petit ? rec : `<span>${jx(k + "d")}</span><span class="j-ba">${rec}<em>${jx("go")}</em></span>`}</span></button>`;
   }
   function jArtCarte() {
@@ -4908,7 +4917,7 @@
   const jGrv = (k, n) => `<img src="mythes/${k}${n}.webp" alt="" onerror="this.remove()">`, jRecM = () => jLit("ef-jeu-mythes", {});
   /* choix du récit ; petit = proposé au résultat */
   function jRecit(k, petit) {
-    const M = JMYT[k], l = L0(), r = jRecM()[k], rec = `<i>${r === undefined ? jx("neuf") : `${jx("rec")}${l ? ":" : " :"} ${r}/8`}</i>`;
+    const M = JMYT[k], l = L0(), r = jRecM()[k], rec = r === undefined ? `<i class="neuf">${jx("neuf")}</i>` : `<i><s>${jx("rec")}${l ? ":" : " :"} </s>${r}/8</i>`;
     return `<button type="button" class="j-md" data-recit="${k}"><span class="j-art a-y" aria-hidden="true">${jGrv(k, M.une)}</span><span class="j-des"><b>${M.nom[l]}</b>${petit ? rec : `<span>${M.de[l]}</span><span class="j-ba">${rec}<em>${jx("go")}</em></span>`}</span></button>`;
   }
   function jRecits() { jPartie = null; jMontre(`<h2 class="j-gt">${jx("y")}</h2><p class="j-gs">${jx("ys")}</p><div class="j-menu j-3">${["i", "o", "e"].map(k => jRecit(k)).join("")}</div>`, "recits"); }
