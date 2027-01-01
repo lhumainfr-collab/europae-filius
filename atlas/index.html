@@ -747,6 +747,8 @@
     @media (max-width: 380px) { #accueil .acc-bt button { padding: 0 13px; font-size: 15.5px; } }
     @media (min-width: 821px) and (max-width: 1100px) { .at-f span { font-size: 12.5px; } #accueil .gal-v { height: 360px; } }
     @media (prefers-reduced-motion: reduce) { #acc-figs span { animation: none; } .at-f i::after { animation: none !important; } #accueil.part, #accueil *, .pied * { transition: none !important; } #lec-flash { animation: none; } }
+    #accueil .acc-bt #acc-son { flex: none; display: grid; place-items: center; width: 56px; padding: 0; border: 1.5px solid #a98d52; background: var(--b); color: var(--o); } #accueil .acc-bt #acc-son:not(.coupe) { background: #171510; border-color: #171510; color: #f0d28c; } html.theme-dark #accueil .acc-bt #acc-son:not(.coupe) { background: #f0d28c; border-color: #f0d28c; color: #171510; } @media (hover: hover) { #accueil .acc-bt #acc-son:hover { border-color: var(--o); } }
+    @media (max-width: 820px) { #accueil .acc-bt { flex-wrap: nowrap; max-width: 440px; } #accueil .acc-bt button { padding: 0 12px; white-space: nowrap; } #accueil .acc-bt #acc-son { width: 52px; } } @media (max-width: 380px) { #accueil .acc-bt { gap: 7px; } #accueil .acc-bt button { padding: 0 9px; font-size: 15px; } #accueil .acc-bt #acc-son { width: 48px; } } @media (max-width: 345px) { #accueil .acc-bt { gap: 5px; } #accueil .acc-bt button { padding: 0 5px; font-size: 14px; } #accueil .acc-bt #acc-son { width: 46px; } }
   </style>
 </head>
 <body>
@@ -850,7 +852,7 @@
     <div class="acc-txt">
       <h1>Europae Filius</h1>
       <p id="acc-ph"></p>
-      <div class="acc-bt"><button type="button" id="acc-go"></button><button type="button" id="acc-jeux"></button></div>
+      <div class="acc-bt"><button type="button" id="acc-go"></button><button type="button" id="acc-jeux"></button><button type="button" id="acc-son" class="son-b coupe"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" stroke-width="1.4"/><path class="son-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="son-off" d="m16 9.5 5 5m0-5-5 5"/></svg></button></div>
     </div>
   </div>
   <div class="acc-bas">
@@ -4721,12 +4723,14 @@
   const SON_VOL = { cheval: 0.6, cloches: 0.5, glas: 0.38, train: 0.5, paquebot: 0.42 };
   const sonLieu = (i) => { const sc = SCENES[i]; return sc && SON_LIEU[sc.yr]; };
   /* on = musique ou bruitages ; choix = dernier réglage non vide ("m", "f" ou "mf"), repris quand on réactive le son */
-  const son = { on: true, mus: true, fx: true, choix: "mf", ctx: null, buf: {}, cur: null, mer: null, lieu: null, arme: null, pos: {}, tok: 0, page: 0, pierre: 0 };
+  const son = { acc: false, on: true, mus: true, fx: true, choix: "mf", ctx: null, buf: {}, cur: null, mer: null, lieu: null, arme: null, pos: {}, tok: 0, page: 0, pierre: 0 };
   try { son.on = localStorage.getItem("ef-son") !== "0"; const c = localStorage.getItem("ef-son-choix"); if (["m", "f", "mf"].includes(c)) son.choix = c; } catch (_) {}
   son.mus = son.on && son.choix.includes("m"); son.fx = son.on && son.choix.includes("f");
   const sonGrave = () => sonGenocide(SCENES[S.idx]); /* aucun bruitage */
   const sonMusDe = (sc) => !sc ? null : sonGenocide(sc) ? SON_GENOCIDE : SON_AN[sc.yr] || SON_MUS[sc.ch];
-  const sonPiste = () => sonMusDe(SCENES[S.idx]);
+  const SON_ACC = ["grieg", 0.8, "Grieg, « Au matin », Peer Gynt, 1875", "Grieg, “Morning Mood”, Peer Gynt, 1875"];
+  const sonAcc = () => document.documentElement.classList.contains("acc"); /* page d'accueil affichée ; son.acc = son activé par son bouton */
+  const sonPiste = () => sonAcc() ? (son.acc ? SON_ACC : null) : sonMusDe(SCENES[S.idx]);
   function sonCharge(n) {
     if (!son.buf[n]) son.buf[n] = fetch("/sons/" + n + ".mp3?v=1").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(b => new Promise((ok, ko) => son.ctx.decodeAudioData(b, ok, ko))).catch(() => { delete son.buf[n]; return null; });
@@ -4739,18 +4743,18 @@
     s.buffer = buf; s.loop = boucle; g.gain.value = d ? 0 : vol; s.connect(g); g.connect(bus || son.busF); s.start(0, ou); if (d) sonRampe(g, vol, d);
     return { s, g };
   }
-  const sonBus = (d) => { sonRampe(son.busM, +(son.mus && !S.jeu), d); sonRampe(son.busF, +(son.fx && !S.jeu), d); sonRampe(son.busQ, son.fx ? 0.55 : 0, 0.15); };
+  const sonBus = (d) => { sonRampe(son.busM, +((sonAcc() ? son.acc : son.mus) && !S.jeu), d); sonRampe(son.busF, +(son.fx && !S.jeu && !sonAcc()), d); sonRampe(son.busQ, son.fx ? 0.55 : 0, 0.15); };
   function sonTitre() {
     jSonBouton();
     const l = L0(), p = sonPiste(), t = son.on ? (l ? "Mute sound" : "Couper le son") : (l ? "Turn sound on" : "Activer le son"), tx = (id, v) => { document.getElementById(id).textContent = v; };
-    for (const b of document.querySelectorAll(".son-b")) b.classList.toggle("coupe", !son.on);
+    for (const b of document.querySelectorAll(".son-b:not(#acc-son)")) b.classList.toggle("coupe", !son.on);
     tx("txSon", t); tx("txSon0", t); tx("txSonM", l ? "Music" : "Musique"); tx("txSonF", l ? "Sound effects" : "Bruitages");
     document.getElementById("son-mus").checked = son.mus; document.getElementById("son-fx").checked = son.fx;
     tx("son-titre", !son.on ? (l ? "Sound is off." : "Le son est coupé.") : !son.mus && !sonGrave() ? (l ? "Sound effects only." : "Bruitages seuls, sans musique.") : p && son.mus ? (l ? "Music: " : "Musique : ") + p[2 + l] : (l ? "This scene is silent." : "Cette scène est silencieuse."));
   }
   function sonArrivee() {
     if (son.lieu) { sonFin(son.lieu, 0.7); son.lieu = null; } if (son.arme) { sonFin(son.arme, 0.4); son.arme = null; }
-    const i = S.idx, n = sonLieu(i), t0 = performance.now(); if (!son.fx || document.hidden || S.jeu) return;
+    const i = S.idx, n = sonLieu(i), t0 = performance.now(); if (!son.fx || document.hidden || S.jeu || sonAcc()) return;
     const a = sonArme(i); if (a) sonBataille(a, i, t0);
     if (n) sonCharge(n).then(b => { if (b) setTimeout(() => { if (son.fx && !S.jeu && S.idx === i && !son.lieu && !document.hidden) son.lieu = sonJoue(b, SON_VOL[n], false, 0); }, Math.max(0, (a && n !== "cheval" ? 3400 : 1300) - (performance.now() - t0))); });
     for (const nx of [sonLieu(i + 1), ...(sonArme(i + 1) || [])]) if (nx) setTimeout(() => { if (son.fx && S.idx === i) sonCharge(nx); }, 3000);
@@ -4759,14 +4763,14 @@
     sonTitre();
     if (!son.ctx || !son.on) return;
     if (change) sonArrivee();
-    const p = son.mus && !S.jeu ? sonPiste() : null, n = p && p[0], tok = ++son.tok;
-    if (change && son.fx && !S.jeu && !sonGrave() && performance.now() - son.page > 350) { son.page = performance.now(); sonCharge("page").then(b => { if (b && son.fx) sonJoue(b, 0.32, false, 0); }); }
-    const mer = son.fx && !S.jeu && !sonGrave() && S.flowsOn && (SCENES[S.idx].flows || []).some(f => f.type === "sea" || f.type === "migsea");
+    const ac = sonAcc(), p = (son.mus || ac) && !S.jeu ? sonPiste() : null, n = p && p[0], tok = ++son.tok;
+    if (change && son.fx && !S.jeu && !ac && !sonGrave() && performance.now() - son.page > 350) { son.page = performance.now(); sonCharge("page").then(b => { if (b && son.fx) sonJoue(b, 0.32, false, 0); }); }
+    const mer = son.fx && !S.jeu && !ac && !sonGrave() && S.flowsOn && (SCENES[S.idx].flows || []).some(f => f.type === "sea" || f.type === "migsea");
     if (mer && !son.mer) sonCharge("mer").then(b => { if (b && tok === son.tok && !son.mer) son.mer = sonJoue(b, 0.22, true, 2.5); });
-    else if (!mer && son.mer) { sonFin(son.mer, S.jeu ? 0.4 : 2.5); son.mer = null; }
+    else if (!mer && son.mer) { sonFin(son.mer, S.jeu || ac ? 0.4 : 2.5); son.mer = null; }
     if (son.cur && son.cur.n === n) return;
     if (son.cur) son.pos[son.cur.n] = son.ctx.currentTime - son.cur.t0; /* pour reprendre au même endroit */
-    if (!n) { sonFin(son.cur, S.jeu ? 0.4 : 3); son.cur = null; return; }
+    if (!n) { sonFin(son.cur, S.jeu || ac ? 0.4 : 3); son.cur = null; return; }
     const b = await sonCharge(n);
     if (!b || tok !== son.tok || (son.cur && son.cur.n === n)) return;
     sonFin(son.cur, 3); const ou = (son.pos[n] || 0) % b.duration;
@@ -4783,7 +4787,7 @@
   }
   /* à appeler pendant un clic : les navigateurs interdisent le son avant */
   function sonDemarre() {
-    if (!son.on || (S.hold && !S.jeu)) return; /* rien avant « Commencer », sauf dans le quiz */
+    if (!son.on || (S.hold && !S.jeu && !(sonAcc() && son.acc))) return; /* rien avant « Commencer », sauf dans le quiz */
     if (!son.ctx) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
       try { son.ctx = new A(); } catch (_) { return; }
@@ -4800,7 +4804,13 @@
     else if (son.ctx) { sonRampe(son.sortie, 0, 0.12); setTimeout(() => { if (!son.on) son.ctx.suspend(); }, 200); }
     sonTitre();
   }
-  const sonBascule = () => son.on ? sonRegle(false, false) : sonRegle(son.choix.includes("m"), son.choix.includes("f"));
+  function sonAccueil() {
+    son.acc = !son.acc; if (son.acc && !son.on) sonRegle(son.choix.includes("m"), son.choix.includes("f")); /* coupé partout : on le rétablit */
+    if (son.acc) sonDemarre(); else sonAccMuet(); sonAccBouton();
+  }
+  const sonAccMuet = () => { if (son.ctx) { sonBus(0.4); sonScene(false); } };
+  function sonAccBouton() { const b = document.getElementById("acc-son"), l = L0(), t = son.acc ? (l ? "Mute sound" : "Couper le son") : l ? "Turn sound on" : "Activer le son"; b.classList.toggle("coupe", !son.acc); b.title = t; b.setAttribute("aria-label", t); }
+  const sonBascule = () => sonAcc() && !S.jeu ? sonAccueil() : son.on ? sonRegle(false, false) : sonRegle(son.choix.includes("m"), son.choix.includes("f"));
   document.getElementById("btn-son").addEventListener("click", sonBascule);
   document.getElementById("btn-son0").addEventListener("click", sonBascule);
   document.getElementById("son-mus").addEventListener("change", (e) => sonRegle(e.target.checked, son.fx));
@@ -6231,7 +6241,7 @@
     const cle = [L0(), ACC.deja, S.theme].join(); if (ACC.cle === cle) return; ACC.cle = cle; /* appelée à chaque étape : ne rien refaire pour rien */
     const l = L0(), t = (id, x) => { document.getElementById(id).textContent = x; }, h = (id, x) => { document.getElementById(id).innerHTML = x; }, an = (y) => fmtYr(y), nS = SCENES.length;
     t("acc-ph", l ? `The animated atlas of European civilization, in ${nS} stages, from 5500 BCE to today.` : `L’atlas animé de la civilisation européenne, en ${nS} étapes, de 5500\u00a0av.\u00a0J.\u2011C. à aujourd’hui.`);
-    t("acc-go", ACC.deja ? (l ? "Back to the atlas" : "Reprendre l’atlas") : l ? "Enter the atlas" : "Entrer dans l’atlas"); t("acc-jeux", l ? "See the games" : "Voir les jeux"); t("acc-partT", l ? "Share" : "Partager");
+    t("acc-go", ACC.deja ? (l ? "Back to the atlas" : "Reprendre l’atlas") : l ? "Enter the atlas" : "Entrer dans l’atlas"); t("acc-jeux", l ? "See the games" : "Voir les jeux"); sonAccBouton(); t("acc-partT", l ? "Share" : "Partager");
     /* 1. aperçu de l'atlas ; 2. cartes des personnalités et des monuments ; 3. les autres jeux */
     t("acc-t1", l ? `${nS} stages, ${CHAPS.length} eras` : `${nS} étapes, ${CHAPS.length} époques`); t("acc-c1", l ? "Peoples, empires, journeys and borders move on the map." : "Les peuples, les empires, les voyages et les frontières bougent sur la carte.");
     h("at-go", `${l ? "See this stage" : "Voir cette étape"}${accFl}`); document.getElementById("at-v").setAttribute("aria-label", l ? "Open the atlas at this stage" : "Ouvrir l’atlas à cette étape");
@@ -6264,10 +6274,10 @@
   }
   function accOuvre() {
     accVers(false);
-    closeModals(); invFerme(true); stopPlay(); S.hold = true; document.getElementById("app").inert = true; accR.classList.remove("direct"); accR.classList.add("acc"); accEl.scrollTop = 0; accTextes(); accCarte(); accCartes(); atMontre(ATE.i); accFocus();
+    closeModals(); invFerme(true); stopPlay(); S.hold = true; document.getElementById("app").inert = true; accR.classList.remove("direct"); accR.classList.add("acc"); if (son.lieu) { sonFin(son.lieu, 0.4); son.lieu = null; } if (son.arme) { sonFin(son.arme, 0.4); son.arme = null; } sonAccMuet(); accEl.scrollTop = 0; accTextes(); accCarte(); accCartes(); atMontre(ATE.i); accFocus();
   }
   document.getElementById("acc-go").addEventListener("click", () => accEntre());
-  document.getElementById("acc-jeux").addEventListener("click", () => jOuvre());
+  document.getElementById("acc-jeux").addEventListener("click", () => jOuvre()); document.getElementById("acc-son").addEventListener("click", sonAccueil);
   document.getElementById("at-v").addEventListener("click", atEntre); document.getElementById("at-go").addEventListener("click", atEntre);
   document.getElementById("at-p").addEventListener("click", () => { ATE.joue = !ATE.joue; ATE.t = Date.now() - 4200; atBouton(); });
   document.getElementById("at-f").addEventListener("click", (e) => { const b = e.target.closest("[data-at-i]"); if (b) { ATE.joue = false; ATE.vu = true; atBouton(); atMontre(+b.dataset.atI); } });
